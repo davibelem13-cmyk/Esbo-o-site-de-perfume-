@@ -147,6 +147,8 @@ window.LOJA = {
     { de: "lumiere-blanche", para: "rose-velours", ida: "", volta: "", idaPc: "assets/video/pc-t1.mp4", voltaPc: "assets/video/pc-t1-volta.mp4" },
     { de: "rose-velours", para: "eclat-ambre", ida: "", volta: "", idaPc: "assets/video/pc-t2.mp4", voltaPc: "assets/video/pc-t2-volta.mp4" },
     { de: "eclat-ambre", para: "noir-intense", ida: "", volta: "", idaPc: "assets/video/pc-t3.mp4", voltaPc: "assets/video/pc-t3-volta.mp4" },
+    // teste ElevenLabs (Kling 2.5): desliza para o lado
+    { de: "iris-argente", para: "vanille-imperiale", ida: "", volta: "", idaPc: "assets/video/pc-iris-vanille.mp4", voltaPc: "assets/video/pc-iris-vanille-volta.mp4" },
     { de: "noir-intense", para: "lumiere-blanche", ida: "", volta: "", idaPc: "assets/video/pc-t4.mp4", voltaPc: "assets/video/pc-t4-volta.mp4" }
   ]
 };

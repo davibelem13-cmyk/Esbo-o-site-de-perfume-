@@ -109,6 +109,7 @@
   function assentar(p) {
     $("#inicio").classList.toggle("cheia", usaPc(p));
     foto.src = fotoDe(p); foto.alt = "Frasco do perfume " + p.nome;
+    foto.classList.remove("sai");
     fotoNova.classList.remove("entra"); fotoNova.style.opacity = 0;
     iniciarLoop(p);
     ocupado = false;
@@ -143,6 +144,7 @@
       return;
     }
     const de = P[atual], p = P[i];
+    ultimaDir = dir || 1;
     atual = i;
     ocupado = true;
     mostrarInfo(p);
@@ -177,9 +179,13 @@
   }
 
   // sem vídeo de transição: a nova cena surge por cima com um brilho
+  let ultimaDir = 1;
   function trocaSimples(p) {
     pararLoop();
     aplicarTema(p, 1.2);
+    fotoNova.style.setProperty("--dx", (ultimaDir * 5) + "%");
+    foto.style.setProperty("--dx", (ultimaDir * -4) + "%");
+    foto.classList.remove("sai"); void foto.offsetWidth; foto.classList.add("sai");
     fotoNova.src = fotoDe(p);
     $("#inicio").classList.toggle("cheia", usaPc(p));
     fotoNova.classList.remove("entra"); void fotoNova.offsetWidth; fotoNova.classList.add("entra");
@@ -222,6 +228,47 @@
     if (document.hidden) pararLoop(); else if ($("#modal").hidden && !ocupado) iniciarLoop(P[atual]);
   });
   telaPc.addEventListener("change", () => { if (!ocupado) { pararLoop(); assentar(P[atual]); } });
+
+  /* ---------- imersão: a cena acompanha o mouse e tem poeira de luz ---------- */
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  palco.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || calmo) return;
+    const r = palco.getBoundingClientRect();
+    cena.style.setProperty("--px", ((e.clientX - r.left) / r.width - .5).toFixed(3));
+    cena.style.setProperty("--py", ((e.clientY - r.top) / r.height - .5).toFixed(3));
+  });
+  palco.addEventListener("pointerleave", () => { cena.style.setProperty("--px", 0); cena.style.setProperty("--py", 0); });
+  const poeira = $("#poeira");
+  if (poeira && !calmo) {
+    const ctx = poeira.getContext("2d");
+    let W = 0, H = 0, visivel = true, cor = "255,240,210";
+    const pts = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .00025 + Math.random() * .0006, f: Math.random() * 6.28, d: (Math.random() - .5) * .0003 }));
+    const medir = () => { const d = Math.min(devicePixelRatio || 1, 2); W = poeira.width = poeira.offsetWidth * d; H = poeira.height = poeira.offsetHeight * d; };
+    medir(); addEventListener("resize", medir);
+    new IntersectionObserver(es => { visivel = es[0].isIntersecting; }).observe(palco);
+    const corTema = () => {
+      const c = getComputedStyle(root).getPropertyValue("--destaque").trim();
+      const m = c.match(/^#([0-9a-f]{6})$/i);
+      if (m) { const n = parseInt(m[1], 16); cor = `${n >> 16},${(n >> 8) & 255},${n & 255}`; }
+    };
+    setInterval(corTema, 700); corTema();
+    const quadro = t => {
+      requestAnimationFrame(quadro);
+      if (!visivel || document.hidden) return;
+      ctx.clearRect(0, 0, W, H);
+      const d = Math.min(devicePixelRatio || 1, 2);
+      for (const p of pts) {
+        p.y -= p.v; p.x += p.d + Math.sin(t / 2400 + p.f) * .00012;
+        if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); }
+        const a = .25 + .45 * (.5 + .5 * Math.sin(t / 900 + p.f * 3));
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r * d, 0, 6.283);
+        ctx.fillStyle = `rgba(${cor},${a.toFixed(2)})`;
+        ctx.shadowColor = `rgba(${cor},.9)`; ctx.shadowBlur = 6 * d;
+        ctx.fill();
+      }
+    };
+    requestAnimationFrame(quadro);
+  }
 
   /* ---------- famílias e grade ---------- */
   const fam = $("#familias");

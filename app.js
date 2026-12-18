@@ -183,8 +183,9 @@
   function trocaSimples(p) {
     pararLoop();
     aplicarTema(p, 1.2);
-    fotoNova.style.setProperty("--dx", (ultimaDir * 5) + "%");
-    foto.style.setProperty("--dx", (ultimaDir * -4) + "%");
+    // avançar: o atual sai para a direita e o novo entra pela esquerda; voltar: o contrário
+    fotoNova.style.setProperty("--dx", (ultimaDir * -100) + "%");
+    foto.style.setProperty("--dx", (ultimaDir * 100) + "%");
     foto.classList.remove("sai"); void foto.offsetWidth; foto.classList.add("sai");
     fotoNova.src = fotoDe(p);
     $("#inicio").classList.toggle("cheia", usaPc(p));

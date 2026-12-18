@@ -39,14 +39,14 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .ambiente{position:absolute;inset:0}
 .ambiente img{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:saturate(1.1);opacity:.85;transition:opacity var(--troca) ease}
 .ambiente::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,transparent 30%,color-mix(in srgb,var(--fundo2) 70%,transparent) 100%)}
-.cena{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);aspect-ratio:9/16;height:100%;
+.cena{position:absolute;overflow:hidden;top:0;bottom:0;left:50%;transform:translateX(-50%);aspect-ratio:9/16;height:100%;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .foto,.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}
 .foto--nova{opacity:0}
-.foto--nova.entra{animation:fotoEntra var(--troca) ease forwards}
-@keyframes fotoEntra{0%{opacity:0;filter:blur(16px) brightness(1.3);transform:scale(1.14) translateX(var(--dx,0))}100%{opacity:1;filter:none;transform:none}}
-.foto.sai{animation:fotoSai var(--troca) ease forwards}
-@keyframes fotoSai{to{opacity:.35;filter:blur(8px);transform:scale(1.1) translateX(var(--dx,0))}}
+.foto--nova.entra{animation:fotoEntra var(--troca) cubic-bezier(.7,0,.25,1) forwards}
+@keyframes fotoEntra{0%{opacity:1;transform:translateX(var(--dx,0))}100%{opacity:1;transform:none}}
+.foto.sai{animation:fotoSai var(--troca) cubic-bezier(.7,0,.25,1) forwards}
+@keyframes fotoSai{to{transform:translateX(var(--dx,0))}}
 /* foto sem vídeo: câmera respira devagar e acompanha o mouse */
 .foto{translate:calc(var(--px,0) * -18px) calc(var(--py,0) * -12px);transition:translate .8s cubic-bezier(.2,.7,.2,1)}
 .cena.sem-loop .foto:not(.foto--nova):not(.sai){animation:respira 16s ease-in-out infinite alternate}

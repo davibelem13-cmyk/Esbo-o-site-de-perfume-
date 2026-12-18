@@ -15,7 +15,7 @@
   const loopDe = p => usaPc(p) ? (p.pc.loop || "") : (p.loop || "");
 
   /* ---------- palco: a cena do perfume vira o fundo do site ---------- */
-  const cena = $("#cena"), foto = $("#foto"), fotoNova = $("#fotoNova"), trans = $("#trans");
+  const cena = $("#cena"), foto = $("#foto"), fotoNova = $("#fotoNova");
   const vids = [...cena.querySelectorAll(".vid:not(.vid--trans)")];
   const amb = $("#ambiente"), pontos = $("#pontos");
   let atual = 0, ocupado = false;
@@ -106,38 +106,67 @@
     iniciarLoop(p);
     ocupado = false;
     preparar();
+    if (fila.length) setTimeout(() => { if (!ocupado && fila.length) ir(atual + fila[0], fila.shift()); }, 30);
   }
+
+  // vídeos de transição já carregados (um elemento por arquivo, prontos para tocar na hora)
+  const pool = {};
+  function transEl(arq) {
+    if (pool[arq]) return pool[arq];
+    const v = document.createElement("video");
+    v.className = "vid vid--trans";
+    Object.assign(v, { muted: true, playsInline: true, preload: "auto", src: arq });
+    v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+    cena.appendChild(v);
+    v.load();
+    return pool[arq] = v;
+  }
+
+  // gestos rápidos entram numa fila e tocam um atrás do outro (mais rápido quando há fila)
+  const fila = [];
+  let transAtual = null;
 
   function ir(i, dir) {
     i = (i % P.length + P.length) % P.length;
-    if (i === atual || ocupado) return;
+    if (i === atual) return;
     if (!dir) dir = (i - atual + P.length) % P.length === 1 ? 1 : (atual - i + P.length) % P.length === 1 ? -1 : 0;
+    if (ocupado) {
+      if (dir && fila.length < 3) fila.push(dir);
+      if (transAtual) transAtual.playbackRate = 2;
+      return;
+    }
     const de = P[atual], p = P[i];
     atual = i;
     ocupado = true;
     mostrarInfo(p);
     const arq = dir ? videoTransicao(de.id, p.id, dir) : "";
-    if (arq) {
-      // vídeo de transição do Flow: começa no perfume atual e termina no próximo
-      trans.src = arq;
-      trans.currentTime = 0;
-      let pronto = false;
-      const comecar = () => {
-        if (pronto) return; pronto = true;
-        trans.style.opacity = 1;
-        pararLoop(); cena.classList.remove("sem-loop");
-        aplicarTema(p, Math.max(1, (trans.duration || 6) * .8));
-        trans.play().catch(() => { trans.style.opacity = 0; trocaSimples(p); });
-      };
-      trans.oncanplay = comecar;
-      if (trans.readyState >= 3) comecar();
-      trans.onended = () => {
-        foto.src = fotoDe(p);
-        const fim = () => { trans.style.opacity = 0; assentar(p); };
-        foto.decode ? foto.decode().then(fim, fim) : fim();
-      };
-      setTimeout(() => { if (!pronto) { pronto = true; trocaSimples(p); } }, 2500);
-    } else trocaSimples(p);
+    if (!arq) {
+      if (transAtual) { transAtual.classList.remove("on", "emenda"); transAtual = null; }
+      return trocaSimples(p);
+    }
+    // vídeo de transição do Flow: começa no perfume atual e termina no próximo
+    const el = transEl(arq), anterior = transAtual;
+    transAtual = el;
+    el.playbackRate = fila.length ? 2 : 1;
+    el.currentTime = 0;
+    let pronto = false;
+    const comecar = () => {
+      if (pronto) return; pronto = true;
+      el.classList.toggle("emenda", !!anterior); // vindo de outra transição: entra sem fusão
+      el.classList.add("on");
+      pararLoop(); cena.classList.remove("sem-loop");
+      aplicarTema(p, Math.max(.8, (el.duration || 5) * .7 / el.playbackRate));
+      el.play().catch(() => { el.classList.remove("on"); transAtual = null; trocaSimples(p); });
+      if (anterior && anterior !== el) setTimeout(() => { anterior.classList.remove("on", "emenda"); anterior.pause(); }, 60);
+    };
+    if (el.readyState >= 3) comecar(); else el.addEventListener("canplay", comecar, { once: true });
+    el.onended = () => {
+      if (fila.length) { ocupado = false; ir(atual + fila[0], fila.shift()); return; }
+      foto.src = fotoDe(p);
+      const fim = () => { el.classList.remove("on", "emenda"); transAtual = null; assentar(p); };
+      foto.decode ? foto.decode().then(fim, fim) : fim();
+    };
+    setTimeout(() => { if (!pronto) { pronto = true; transAtual = null; if (anterior) anterior.classList.remove("on"); trocaSimples(p); } }, 3000);
   }
 
   // sem vídeo de transição: a nova cena surge por cima com um brilho
@@ -147,15 +176,16 @@
     fotoNova.src = fotoDe(p);
     $("#inicio").classList.toggle("cheia", usaPc(p));
     fotoNova.classList.remove("entra"); void fotoNova.offsetWidth; fotoNova.classList.add("entra");
-    setTimeout(() => assentar(p), 1250);
+    setTimeout(() => assentar(p), fila.length ? 600 : 1250);
   }
 
-  // deixa os vídeos do vizinho já baixando
+  // deixa os vídeos de transição dos vizinhos já carregados
   function preparar() {
-    [1, -1].forEach(d => {
-      const v = P[(atual + d + P.length) % P.length];
-      const a = videoTransicao(P[atual].id, v.id, d);
-      if (a) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = a; document.head.appendChild(l); }
+    [1, -1, 2, -2].forEach(d => {
+      const k = (atual + d + P.length) % P.length, sinal = Math.sign(d);
+      const de = P[(k - sinal + P.length) % P.length], v = P[k];
+      const a = videoTransicao(de.id, v.id, sinal);
+      if (a) transEl(a);
       const im = new Image(); im.src = fotoDe(v);
     });
   }
@@ -282,7 +312,44 @@
     history.replaceState(null, "", location.pathname + location.search);
     if (!ocupado) iniciarLoop(P[atual]);
   }
-  modal.querySelectorAll("[data-fechar]").forEach(b => b.onclick = fechar);
+  // no celular a janela desce antes de fechar
+  const caixa = modal.querySelector(".modal-caixa");
+  const celular = () => !telaPc.matches;
+  function fecharAnimado() {
+    if (!celular()) return fechar();
+    caixa.style.transition = "transform .45s cubic-bezier(.4,0,.2,1)";
+    caixa.style.transform = "translateY(105%)";
+    setTimeout(() => { caixa.style.transition = caixa.style.transform = ""; caixa.classList.remove("grande"); fechar(); }, 450);
+  }
+  modal.querySelectorAll("[data-fechar]").forEach(b => b.onclick = fecharAnimado);
+
+  // alça: arrastar para baixo fecha, para cima aumenta a janela; tocar alterna o tamanho
+  const alca = modal.querySelector(".alca");
+  let yIni = null, dy = 0, arrastando = false;
+  const inicioArraste = e => { if (!celular()) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} yIni = e.clientY; dy = 0; arrastando = false; caixa.style.transition = "none"; };
+  const moveArraste = e => {
+    if (yIni === null) return;
+    dy = e.clientY - yIni;
+    if (Math.abs(dy) > 6) arrastando = true;
+    if (arrastando) { e.preventDefault(); caixa.style.transform = `translateY(${Math.max(dy, -40)}px)`; }
+  };
+  const fimArraste = () => {
+    if (yIni === null) return;
+    yIni = null;
+    caixa.style.transition = "transform .35s cubic-bezier(.2,.8,.2,1)";
+    if (!arrastando) { caixa.style.transform = ""; return; }
+    if (dy > 110) return fecharAnimado();
+    if (dy < -30) caixa.classList.add("grande");
+    else if (dy > 40 && caixa.classList.contains("grande")) caixa.classList.remove("grande");
+    caixa.style.transform = "";
+  };
+  [alca, $("#mMidia")].forEach(el => {
+    el.addEventListener("pointerdown", inicioArraste);
+    el.addEventListener("pointermove", moveArraste);
+    el.addEventListener("pointerup", fimArraste);
+    el.addEventListener("pointercancel", fimArraste);
+  });
+  alca.addEventListener("click", () => { if (!arrastando) caixa.classList.toggle("grande"); });
   $("#menos").onclick = () => { if (qtd > 1) { qtd--; $("#qtd").textContent = qtd; atualizarPreco(); } };
   $("#mais").onclick = () => { qtd++; $("#qtd").textContent = qtd; atualizarPreco(); };
   $("#addSacola").onclick = () => { adicionar(aberto.id, qtd); fechar(); abrirSacola(); };
@@ -329,7 +396,7 @@
   document.querySelectorAll("[data-fechar-busca]").forEach(b => b.onclick = () => busca.hidden = true);
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
-    if (!modal.hidden) fechar();
+    if (!modal.hidden) fecharAnimado();
     busca.hidden = true;
     if (!$("#sacola").hidden) { $("#sacola").hidden = true; document.body.style.overflow = ""; }
   });

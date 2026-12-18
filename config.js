@@ -3,6 +3,9 @@
 // loop: vídeo do Flow com a mesma imagem no começo e no fim (fica rodando)
 // pc: { cena, loop } versão 16:9 para o computador (tela inteira). Vazio = usa a versão em pé.
 // tema: cores do site naquele perfume
+// Perfumes só de catálogo (aparecem em "Perfumes", sem vídeo no topo): use destaque: false e foto: "assets/catalogo/arquivo.webp", ex.:
+// { id: "nome-do-perfume", destaque: false, foto: "assets/catalogo/nome.webp", nome: "Nome", familia: "Floral", publico: "Feminino",
+//   tipo: "Eau de Parfum", ml: 100, preco: 199.90, notas: { saida: "", coracao: "", fundo: "" }, texto: "" }
 window.LOJA = {
   nome: "Maison Aura",               // provisório (veio do modelo)
   whatsapp: "5587991704414",          // provisório

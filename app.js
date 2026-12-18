@@ -1,12 +1,19 @@
 (() => {
-  const L = window.LOJA, P = L.perfumes, n = P.length;
+  const L = window.LOJA;
+  const TODOS = L.perfumes;                              // catálogo completo (grade, busca, sacola)
+  const P = TODOS.filter(p => p.destaque !== false && p.cena); // os que aparecem no topo, com vídeo
   const $ = (s, r = document) => r.querySelector(s);
   const real = v => "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   const zap = txt => `https://wa.me/${L.whatsapp}?text=${encodeURIComponent(txt)}`;
-  const porId = id => P.find(p => p.id === id);
+  const porId = id => TODOS.find(p => p.id === id);
   const FADE = 0.7; // segundos de fusão para esconder a emenda do loop
 
-  P.forEach(p => { p.img = p.cena + "-p.webp"; p.grande = p.cena + ".webp"; p.borrada = p.cena + "-blur.webp"; p.pc = p.pc || {}; });
+  TODOS.forEach(p => {
+    p.img = p.foto || p.cena + "-p.webp";
+    p.grande = p.foto || p.cena + ".webp";
+    p.borrada = p.cena ? p.cena + "-blur.webp" : p.img;
+    p.pc = p.pc || {};
+  });
   // versão 16:9 (vídeos do Flow): tela inteira no computador e recortada no celular.
   // Se um dia houver versões em pé para o celular, troque usaPc para: p => telaPc.matches && !!p.pc.cena
   const telaPc = matchMedia("(min-width: 901px)");
@@ -218,14 +225,15 @@
 
   /* ---------- famílias e grade ---------- */
   const fam = $("#familias");
-  [...new Set(P.map(p => p.familia))].forEach(f => {
+  [...new Set(TODOS.map(p => p.familia))].forEach(f => {
     const b = document.createElement("button");
     b.textContent = f;
     b.dataset.f = f;
     b.onclick = () => {
       const i = P.findIndex(p => p.familia === f);
       if (i >= 0) ir(i);
-      $("#inicio").scrollIntoView({ behavior: "smooth" });
+      filtrar({ familia: f });
+      $("#perfumes").scrollIntoView({ behavior: "smooth" });
     };
     fam.appendChild(b);
   });
@@ -237,8 +245,9 @@
 
   const grade = $("#grade");
   function filtrar(f = {}) {
-    const lista = P.filter(p => (!f.familia || p.familia === f.familia) && (!f.publico || p.publico === f.publico));
-    $("#filtroAtual").innerHTML = f.publico ? `Coleção ${f.publico} · <button class="limpar" style="text-decoration:underline">ver todas</button>` : "Todas as famílias";
+    const lista = TODOS.filter(p => (!f.familia || p.familia === f.familia) && (!f.publico || p.publico === f.publico));
+    $("#filtroAtual").innerHTML = f.familia ? `Família ${f.familia} · <button class="limpar">ver todos</button>`
+      : f.publico ? `Coleção ${f.publico} · <button class="limpar" style="text-decoration:underline">ver todas</button>` : "Todas as famílias";
     const lp = $("#filtroAtual .limpar"); if (lp) lp.onclick = () => filtrar();
     grade.innerHTML = lista.length ? lista.map(p => `
       <article class="cartao" data-id="${p.id}" tabindex="0">
@@ -386,7 +395,7 @@
   const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function buscar() {
     const q = norm(campo.value.trim());
-    const lista = P.filter(p => !q || norm([p.nome, p.familia, p.publico, p.notas && Object.values(p.notas).join(" ")].join(" ")).includes(q));
+    const lista = TODOS.filter(p => !q || norm([p.nome, p.familia, p.publico, p.notas && Object.values(p.notas).join(" ")].join(" ")).includes(q));
     $("#resultados").innerHTML = lista.map(p => `<li><button data-id="${p.id}"><img src="${p.img}" alt=""><span><strong>${p.nome}</strong><br><small>${p.familia} · ${real(p.preco)}</small></span></button></li>`).join("")
       || `<li style="padding:.6rem;color:var(--suave)">Nada encontrado.</li>`;
     $("#resultados").querySelectorAll("button").forEach(b => b.onclick = () => { busca.hidden = true; abrir(b.dataset.id); });
@@ -413,8 +422,9 @@
   desenharSacola();
   const inicial = P.findIndex(p => "#" + p.id === location.hash);
   atual = inicial >= 0 ? inicial : 0;
+  const doCatalogo = TODOS.find(p => "#" + p.id === location.hash);
   aplicarTema(P[atual], .01);
   mostrarInfo(P[atual]);
   assentar(P[atual]);
-  if (inicial >= 0) abrir(P[inicial].id);
+  if (doCatalogo) abrir(doCatalogo.id);
 })();

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison Aura · Perfumaria</title>
+<meta name="claude:search" content="Site de perfumaria em que cada frasco aparece sobre pedestal de pedra e seda, e as cores do site mudam com o perfume escolhido. O cliente desliza entre perfumes, filtra por família olfativa, abre o detalhe com notas e monta a sacola para pedir pelo WhatsApp. Parecido com uma loja online de perfumes de luxo.">
+<meta name="description" content="Perfumes que contam quem você é. Escolha por família olfativa e peça pelo WhatsApp.">
+<meta name="theme-color" content="#d9bf9f">
+<meta property="og:title" content="Maison Aura · Encontre a sua essência">
+<meta property="og:description" content="Deslize e descubra sua próxima fragrância.">
+<meta property="og:image" content="assets/cena/lumiere-blanche-p.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/cena/lumiere-blanche.webp">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <button class="icone so-cel" id="abrirMenu" aria-label="Abrir menu">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <a class="marca" href="#inicio" aria-label="Início">MAISON AURA</a>
+  <nav class="menu" id="menu">
+    <a href="#inicio" class="ativo">Início</a>
+    <a href="#perfumes">Perfumes</a>
+    <a href="#colecoes">Coleções</a>
+  </nav>
+  <div class="acoes">
+    <button class="icone" id="abrirBusca" aria-label="Buscar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+    </button>
+    <button class="icone sacola-btn" id="abrirSacola" aria-label="Sacola">
+      <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="conta" id="contaSacola" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="inicio" aria-roledescription="carrossel" aria-label="Perfumes em destaque">
+    <div class="ambiente" id="ambiente" aria-hidden="true"></div>
+    <div class="cena" id="cena">
+      <img class="foto" id="foto" alt="" draggable="false">
+      <img class="foto foto--nova" id="fotoNova" alt="" draggable="false">
+      <video class="vid" muted playsinline preload="none"></video>
+      <video class="vid" muted playsinline preload="none"></video>
+      <video class="vid vid--trans" id="trans" muted playsinline preload="auto"></video>
+    </div>
+    <div class="hero-texto">
+      <h1>Encontre a sua essência.</h1>
+      <p class="sub">Deslize e descubra sua próxima fragrância.</p>
+    </div>
+    <button class="seta seta--esq" id="anterior" aria-label="Perfume anterior">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="seta seta--dir" id="proximo" aria-label="Próximo perfume">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="info" id="info" aria-live="polite">
+      <p class="familia-tag" id="infoFamilia"></p>
+      <h2 id="infoNome"></h2>
+      <p class="tipo" id="infoTipo"></p>
+      <p class="preco" id="infoPreco"></p>
+      <button class="btn" id="verPerfume">Ver perfume</button>
+      <div class="pontos" id="pontos"></div>
+      <p class="dica">
+        <svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1.5m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.6 14a1.5 1.5 0 0 1 2.5-1.6L9 15"/><path d="M3 5h3M3 5l1.5-1.5M3 5l1.5 1.5M21 5h-3m3 0-1.5-1.5M21 5l-1.5 1.5"/></svg>
+        Deslize para explorar
+      </p>
+    </div>
+  </section>
+
+  <nav class="familias" aria-label="Explore por família olfativa">
+    <h2>Explore por família olfativa</h2>
+    <div class="familias-lista" id="familias"></div>
+  </nav>
+
+  <section class="secao" id="perfumes">
+    <div class="secao-topo">
+      <h2>Perfumes</h2>
+      <p id="filtroAtual">Todas as famílias</p>
+    </div>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <section class="secao" id="colecoes">
+    <div class="secao-topo">
+      <h2>Coleções</h2>
+      <p>Escolha por quem vai usar.</p>
+    </div>
+    <div class="colecoes">
+      <button class="colecao" data-publico="Feminino"><span>Para ela</span><small>Florais e delicados</small></button>
+      <button class="colecao" data-publico="Masculino"><span>Para ele</span><small>Amadeirados e intensos</small></button>
+      <button class="colecao" data-publico="Unissex"><span>Para todos</span><small>Ambarados e marcantes</small></button>
+    </div>
+  </section>
+
+  <section class="secao contato">
+    <h2>Ficou em dúvida?</h2>
+    <p>Conte o que você gosta de usar e a gente indica o perfume certo pelo WhatsApp.</p>
+    <a class="btn" id="linkDuvida" target="_blank" rel="noopener">Falar no WhatsApp</a>
+  </section>
+</main>
+
+<footer class="rodape">
+  <span class="marca">MAISON AURA</span>
+  <p>Perfumaria · Pedidos pelo WhatsApp</p>
+</footer>
+
+<!-- Detalhe do perfume -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-fundo" data-fechar></div>
+  <article class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="mNome">
+    <button class="icone fechar" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="modal-midia" id="mMidia"></div>
+    <div class="modal-texto">
+      <p class="familia-tag" id="mFamilia"></p>
+      <h2 id="mNome"></h2>
+      <p class="tipo" id="mTipo"></p>
+      <p id="mTexto"></p>
+      <dl class="notas" id="mNotas"></dl>
+      <div class="compra">
+        <div class="linha-preco">
+          <p class="preco" id="mPreco"></p>
+          <div class="qtd">
+            <button id="menos" aria-label="Menos">−</button><span id="qtd">1</span><button id="mais" aria-label="Mais">+</button>
+          </div>
+        </div>
+        <button class="btn" id="addSacola">Colocar na sacola</button>
+        <a class="btn btn--claro" id="comprarJa" target="_blank" rel="noopener">Pedir agora pelo WhatsApp</a>
+      </div>
+    </div>
+  </article>
+</div>
+
+<!-- Sacola -->
+<aside class="gaveta" id="sacola" hidden>
+  <div class="modal-fundo" data-fechar-sacola></div>
+  <div class="gaveta-caixa" role="dialog" aria-modal="true" aria-label="Sacola">
+    <div class="gaveta-topo"><h2>Sacola</h2><button class="icone" data-fechar-sacola aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <ul id="itensSacola"></ul>
+    <div class="gaveta-pe">
+      <p class="total">Total <strong id="totalSacola">R$ 0,00</strong></p>
+      <a class="btn" id="finalizar" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+    </div>
+  </div>
+</aside>
+
+<!-- Busca -->
+<div class="busca" id="busca" hidden>
+  <div class="modal-fundo" data-fechar-busca></div>
+  <div class="busca-caixa">
+    <input id="campoBusca" type="search" placeholder="Buscar perfume, nota ou família" aria-label="Buscar">
+    <ul id="resultados"></ul>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

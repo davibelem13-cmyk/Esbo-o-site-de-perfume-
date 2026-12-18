@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison Aura · Perfumaria</title>
+<meta name="claude:search" content="Loja de perfumes árabes com topo escuro e dourado que pergunta qual é a sua essência e desliza entre frascos de luxo sobre pedra, com nome, preço e botão de cada perfume. O cliente vê os queridinhos do momento, filtra por masculinos, femininos e perfumes árabes, abre o detalhe com notas e monta a sacola para pedir pelo WhatsApp.">
+<meta name="description" content="O melhor da perfumaria árabe, mais perto de você. Peça pelo WhatsApp, pague com Pix ou cartão.">
+<meta name="theme-color" content="#15110d">
+<meta property="og:title" content="Maison Aura · Perfumaria">
+<meta property="og:description" content="Sua presença. Sua assinatura.">
+<meta property="og:image" content="img/cena-sultan-noir.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cinzel:wght@400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/cena-sultan-noir.webp">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <button class="icone so-cel" id="abrirMenu" aria-label="Abrir menu">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <nav class="menu so-pc" aria-label="Principal">
+    <div class="cai">
+      <button class="cai-btn" aria-expanded="false" aria-haspopup="true">Perfumes <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="cai-lista">
+        <a href="#colecao" data-cat="">Todos</a>
+        <a href="#colecao" data-cat="masculino">Masculinos</a>
+        <a href="#colecao" data-cat="feminino">Femininos</a>
+        <a href="#colecao" data-cat="arabe">Perfumes árabes</a>
+      </div>
+    </div>
+    <a href="#marca">A Marca</a>
+    <a href="#experiencia">Experiência Árabe</a>
+  </nav>
+  <a class="logo" href="#inicio" aria-label="Maison Aura, início">
+    <svg class="arco" viewBox="0 0 40 30"><path d="M6 29V17c0-7 6-12 14-15 8 3 14 8 14 15v12"/><path d="M11 29V18c0-4 4-8 9-10 5 2 9 6 9 10v11"/></svg>
+    <span class="logo-nome">MAISON AURA</span>
+    <span class="logo-sub">PERFUMARIA</span>
+  </a>
+  <div class="acoes">
+    <button class="ajuda so-pc" data-ajuda>Central de Ajuda</button>
+    <button class="icone" id="abrirBusca" aria-label="Buscar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+    </button>
+    <button class="icone so-pc" data-ajuda aria-label="Minha conta">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/></svg>
+    </button>
+    <button class="icone sacola-btn" id="abrirSacola" aria-label="Sacola">
+      <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="conta" id="contaSacola">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="inicio" aria-roledescription="carrossel" aria-label="Perfumes em destaque">
+    <div class="cenas" id="cenas"></div>
+    <h1 class="pergunta">Qual é a sua <em>essência?</em></h1>
+    <button class="seta seta--esq" id="anterior" aria-label="Perfume anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <button class="seta seta--dir" id="proximo" aria-label="Próximo perfume"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+    <div class="navega">
+      <div class="pontos" id="pontos"></div>
+      <p class="deslize">Deslize para explorar</p>
+    </div>
+    <div class="painel-perfume" id="infoPerfume" aria-live="polite">
+      <h2 id="iNome"></h2>
+      <p class="i-tipo" id="iTipo"></p>
+      <p class="i-preco" id="iPreco"></p>
+      <button class="btn-ouro" id="iVer">Conhecer perfume <svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+    </div>
+    <a class="desce" href="#queridinhos" aria-label="Ver mais"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></a>
+  </section>
+
+  <section class="faixa" id="queridinhos">
+    <h2 class="titulo-linhas">Escolha sua fragrância</h2>
+    <div class="cartoes" id="cartoes"></div>
+  </section>
+
+  <section class="faixa faixa--escura" id="colecao">
+    <h2 class="titulo-linhas" id="tituloColecao">Coleção completa</h2>
+    <div class="filtros" id="filtros">
+      <button data-cat="" class="on">Todos</button>
+      <button data-cat="masculino">Masculinos</button>
+      <button data-cat="feminino">Femininos</button>
+      <button data-cat="arabe">Perfumes árabes</button>
+    </div>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <section class="faixa sobre" id="marca">
+    <div>
+      <h2>A Marca</h2>
+      <p>A Maison Aura nasceu para trazer a perfumaria árabe para perto de você: frascos de luxo, fragrâncias intensas e um atendimento que ajuda a escolher o perfume certo.</p>
+    </div>
+  </section>
+  <section class="faixa sobre sobre--escura" id="experiencia">
+    <div>
+      <h2>Experiência Árabe</h2>
+      <p>Os perfumes árabes são feitos com oud, âmbar, especiarias e madeiras nobres. São mais concentrados, duram o dia inteiro e deixam rastro. Dica: borrife no pescoço e nos pulsos, sem esfregar, e deixe a fragrância se abrir aos poucos.</p>
+    </div>
+  </section>
+  <section class="faixa vantagens">
+    <div><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><strong>Pix e cartão</strong><span>Pague do jeito que preferir.</span></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Perfumes originais</strong><span>Frascos lacrados, com nota.</span></div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg><strong>Atendimento no WhatsApp</strong><span>A gente ajuda você a escolher.</span></div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <span class="logo"><span class="logo-nome">MAISON AURA</span><span class="logo-sub">PERFUMARIA</span></span>
+  <p>Perfumes árabes, masculinos e femininos · Pedidos pelo WhatsApp</p>
+</footer>
+
+<!-- Menu do celular -->
+<div class="painel" id="menuCel" hidden>
+  <div class="fundo" data-fechar></div>
+  <nav class="painel-caixa painel--esq" aria-label="Menu">
+    <button class="icone fechar" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <a href="#inicio" data-cat="">Início</a>
+    <a href="#colecao" data-cat="masculino">Masculinos</a>
+    <a href="#colecao" data-cat="feminino">Femininos</a>
+    <a href="#colecao" data-cat="arabe">Perfumes árabes</a>
+    <a href="#marca">A Marca</a>
+    <a href="#experiencia">Experiência Árabe</a>
+    <button class="extra" data-ajuda>Central de Ajuda</button>
+  </nav>
+</div>
+
+<!-- Detalhe do perfume -->
+<div class="painel" id="modal" hidden>
+  <div class="fundo" data-fechar></div>
+  <article class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="mNome">
+    <button class="icone fechar" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="modal-foto"><img id="mFoto" alt=""></div>
+    <div class="modal-texto">
+      <p class="tag" id="mTag"></p>
+      <h2 id="mNome"></h2>
+      <p class="tipo" id="mTipo"></p>
+      <p id="mResumo"></p>
+      <dl class="notas" id="mNotas"></dl>
+      <div class="linha-preco">
+        <p class="preco" id="mPreco"></p>
+        <div class="qtd"><button id="menos" aria-label="Menos">−</button><span id="qtd">1</span><button id="mais" aria-label="Mais">+</button></div>
+      </div>
+      <button class="btn-preto" id="addSacola"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Colocar na sacola</button>
+      <a class="btn-ouro" id="comprarJa" target="_blank" rel="noopener">Pedir agora pelo WhatsApp</a>
+    </div>
+  </article>
+</div>
+
+<!-- Sacola -->
+<div class="painel" id="sacola" hidden>
+  <div class="fundo" data-fechar></div>
+  <div class="painel-caixa painel--dir" role="dialog" aria-modal="true" aria-label="Sacola">
+    <div class="sacola-topo"><h2>Sacola</h2><button class="icone" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <ul id="itensSacola"></ul>
+    <div class="sacola-pe">
+      <p class="total">Total <strong id="totalSacola">R$ 0,00</strong></p>
+      <p class="pag">Pague com Pix ou cartão. Combinamos a entrega no WhatsApp.</p>
+      <a class="btn-ouro" id="finalizar" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<!-- Central de Ajuda -->
+<div class="painel" id="ajuda" hidden>
+  <div class="fundo" data-fechar></div>
+  <div class="aviso" role="dialog" aria-modal="true" aria-labelledby="aTitulo">
+    <button class="icone fechar" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 id="aTitulo">Central de Ajuda</h2>
+    <dl class="faq">
+      <dt>Como faço o pedido?</dt><dd>Coloque os perfumes na sacola e toque em "Enviar pedido pelo WhatsApp". A gente confirma tudo por lá.</dd>
+      <dt>Como pago?</dt><dd>Pix ou cartão de crédito, combinado no WhatsApp.</dd>
+      <dt>Os perfumes são originais?</dt><dd>Sim, frascos lacrados.</dd>
+    </dl>
+    <a class="btn-ouro" id="linkAtendimento" target="_blank" rel="noopener">Falar no WhatsApp</a>
+  </div>
+</div>
+
+<!-- Busca -->
+<div class="painel" id="busca" hidden>
+  <div class="fundo" data-fechar></div>
+  <div class="busca-caixa">
+    <input id="campoBusca" type="search" placeholder="Buscar perfume ou nota" aria-label="Buscar">
+    <ul id="resultados"></ul>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

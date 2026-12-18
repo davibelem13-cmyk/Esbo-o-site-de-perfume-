@@ -9,9 +9,11 @@
 window.LOJA = {
   nome: "Maison Aura",               // provisório (veio do modelo)
   whatsapp: "5587991704414",          // provisório
+  // famílias olfativas na ordem da barra "Explore por família olfativa"
+  familias: ["Floral", "Ambarada", "Amadeirada", "Cítrica", "Oriental", "Fresca"],
   perfumes: [
     {
-      id: "lumiere-blanche", nome: "Lumière Blanche", familia: "Floral branca", publico: "Feminino",
+      id: "lumiere-blanche", nome: "Lumière Blanche", familia: "Floral", publico: "Feminino",
       tipo: "Eau de Parfum", ml: 100, preco: 279.90,
       cena: "assets/cena/lumiere-blanche", loop: "",
       pc: { cena: "assets/cena/pc-lumiere-blanche.webp", loop: "assets/video/pc-lumiere-blanche-loop.mp4" },

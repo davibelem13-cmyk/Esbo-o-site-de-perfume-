@@ -225,18 +225,23 @@
 
   /* ---------- famílias e grade ---------- */
   const fam = $("#familias");
-  [...new Set(TODOS.map(p => p.familia))].forEach(f => {
+  const familias = L.familias || [...new Set(TODOS.map(p => p.familia))];
+  TODOS.forEach(p => { if (!familias.includes(p.familia)) familias.push(p.familia); });
+  const botaoFam = (rotulo, f, qtd) => {
     const b = document.createElement("button");
-    b.textContent = f;
     b.dataset.f = f;
+    b.innerHTML = `${rotulo}<small>${qtd ? qtd : "em breve"}</small>`;
+    if (!qtd) b.classList.add("vazia");
     b.onclick = () => {
-      const i = P.findIndex(p => p.familia === f);
-      if (i >= 0) ir(i);
-      filtrar({ familia: f });
+      if (f) { const i = P.findIndex(p => p.familia === f); if (i >= 0) ir(i); }
+      filtrar(f ? { familia: f } : {});
+      fam.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
       $("#perfumes").scrollIntoView({ behavior: "smooth" });
     };
     fam.appendChild(b);
-  });
+  };
+  botaoFam("Todos", "", TODOS.length);
+  familias.forEach(f => botaoFam(f, f, TODOS.filter(p => p.familia === f).length));
   function marcarFamilia(f) {
     fam.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === f));
     const b = fam.querySelector(`[data-f="${f}"]`);
@@ -246,6 +251,7 @@
   const grade = $("#grade");
   function filtrar(f = {}) {
     const lista = TODOS.filter(p => (!f.familia || p.familia === f.familia) && (!f.publico || p.publico === f.publico));
+    if (!f.familia) fam.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.f === ""));
     $("#filtroAtual").innerHTML = f.familia ? `Família ${f.familia} · <button class="limpar">ver todos</button>`
       : f.publico ? `Coleção ${f.publico} · <button class="limpar" style="text-decoration:underline">ver todas</button>` : "Todas as famílias";
     const lp = $("#filtroAtual .limpar"); if (lp) lp.onclick = () => filtrar();
@@ -256,7 +262,7 @@
         <p class="tipo">${p.tipo} · ${p.ml} ml</p>
         <p class="preco">${real(p.preco)}</p>
         <span class="selo">${p.familia}</span>
-      </article>`).join("") : `<p class="vazio">Nenhum perfume nessa escolha ainda.</p>`;
+      </article>`).join("") : `<p class="vazio">Os perfumes dessa escolha chegam em breve.</p>`;
     grade.querySelectorAll(".cartao").forEach(c => {
       c.onclick = () => abrir(c.dataset.id);
       c.onkeydown = e => { if (e.key === "Enter") abrir(c.dataset.id); };

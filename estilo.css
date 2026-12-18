@@ -103,7 +103,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .familias h2{font-family:var(--serifa);font-weight:500;font-size:clamp(1.4rem,2.2vw,2rem);white-space:nowrap;padding-left:1rem;border-left:2px solid var(--destaque)}
 .familias-lista{display:flex;gap:clamp(1rem,3.4vw,3rem);overflow-x:auto;scrollbar-width:none}
 .familias-lista::-webkit-scrollbar{display:none}
-.familias-lista button{text-transform:uppercase;letter-spacing:.14em;font-size:.95rem;padding:.6rem 0;white-space:nowrap;position:relative}
+.familias-lista button{display:flex;flex-direction:column;align-items:center;gap:.1rem;text-transform:uppercase;letter-spacing:.14em;font-size:.92rem;padding:.5rem 0;white-space:nowrap;position:relative;flex:0 0 auto}
+.familias-lista small{font-size:.66rem;letter-spacing:.06em;text-transform:none;color:var(--suave)}
+.familias-lista button.vazia{opacity:.5}
 .familias-lista button.on::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--destaque)}
 
 /* seções */
@@ -212,7 +214,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .seta{width:42px;height:42px;top:calc(50% - 45px)}
   .seta--esq{left:.6rem}.seta--dir{right:.6rem}
   .familias{flex-direction:column;align-items:flex-start;gap:.6rem;padding:1.1rem 1rem}
-  .familias-lista{width:100%}
+  .familias-lista{width:100%;gap:1.4rem;padding-right:1rem}
   .colecoes{grid-template-columns:1fr}
   .colecao{min-height:110px;padding:1.4rem}
   .grade{grid-template-columns:repeat(2,minmax(0,1fr))}

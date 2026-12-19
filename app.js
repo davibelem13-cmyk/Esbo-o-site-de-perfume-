@@ -1,7 +1,8 @@
 (() => {
   /* ---------- abertura ---------- */
   (function () {
-    const ab = document.getElementById("abertura"); if (!ab) return;
+    const ab = document.getElementById("abertura");
+    if (!ab) { requestAnimationFrame(() => document.documentElement.classList.add("pronto")); return; }
     const v = document.getElementById("aberturaVideo");
     const LJ = window.LOJA || {};
     const arq = (matchMedia("(orientation: portrait)").matches && LJ.aberturaCel) || LJ.abertura || "";
@@ -11,6 +12,7 @@
       if (foi) return; foi = true;
       sessionStorage.setItem("liz_intro", "1");
       ab.classList.add("sai");
+      setTimeout(() => document.documentElement.classList.add("pronto"), 350);
       document.documentElement.classList.remove("com-abertura");
       setTimeout(() => ab.remove(), 1300);
     };
@@ -497,6 +499,7 @@
     $("#menu").classList.remove("aberto");
     $("#menu").querySelectorAll("a").forEach(x => x.classList.toggle("ativo", x === a));
   });
+  if ($("#bvZap")) $("#bvZap").href = zap("Olá! Vim pelo site da Liz do Brasil e quero ajuda.");
   $("#linkDuvida").href = zap("Olá! Quero ajuda para escolher um perfume.");
   /* ---------- páginas das marcas ---------- */
   // cor de cada marca: a página "cresce" a partir do cartão com essa cor

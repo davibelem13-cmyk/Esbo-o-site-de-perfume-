@@ -262,7 +262,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 main>:not(.hero),.rodape,.modal,.gaveta,#busca{
   --fundo:var(--blush);--fundo2:#ffe1ee;--tinta:var(--ameixa);--destaque:var(--rosa);
   --suave:color-mix(in srgb,var(--ameixa) 70%,transparent)}
-main>:not(.hero){background:var(--blush)}
+main>:not(.hero):not(.bemvindo){background:var(--blush)}
 .familias{background:#fff;border-bottom:1px solid #ffd3e6}
 .secao h2,.familias h2,.marcas h2,.cartao h3,.colecao span,.modal-texto h2,.gaveta-topo h2,.info h2,.hero h1{font-weight:600;letter-spacing:-.01em}
 .btn{background:var(--rosa);color:#fff}
@@ -328,3 +328,43 @@ main>:not(.hero){background:var(--blush)}
   padding:.5rem 1.2rem;font-size:.9rem;letter-spacing:.06em;opacity:0;transition:opacity .4s;background:rgba(0,0,0,.08)}
 .abertura.mostra-pular .abertura-pular{opacity:1}
 @media (prefers-reduced-motion:reduce){.abertura-logo{animation-duration:.01s}.abertura.sai{animation-duration:.3s}}
+
+/* ===== página de início (boas-vindas) ===== */
+.bemvindo{position:relative;min-height:calc(100svh - 68px);display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:2rem;
+  padding:clamp(2rem,5vw,4rem) clamp(1.2rem,6vw,6rem);overflow:hidden;color:#fff;
+  background:radial-gradient(120% 90% at 85% 20%,#ff6fb6 0%,transparent 55%),linear-gradient(160deg,#fa2896 0%,#d4147a 100%)}
+.bv-flor{position:absolute;right:-8%;bottom:-18%;width:min(760px,75vw);opacity:.12;pointer-events:none;animation:bvGira 60s linear infinite}
+@keyframes bvGira{to{transform:rotate(360deg)}}
+.bv-texto{position:relative;z-index:2;max-width:620px}
+.bv-sobre{text-transform:uppercase;letter-spacing:.22em;font-size:.85rem;opacity:.9}
+.bemvindo h1{font-family:var(--serifa);font-weight:700;font-size:clamp(2.6rem,5.6vw,5rem);line-height:1.02;letter-spacing:-.02em;margin-top:.6rem}
+.bemvindo h1 em{font-style:normal;display:block;color:#ffe1ef}
+.bv-desc{margin-top:1.1rem;font-size:clamp(1.02rem,1.4vw,1.2rem);max-width:46ch;opacity:.95}
+.bv-botoes{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.2rem}
+.bemvindo .bv-btn{background:#fff;color:#d4147a}
+.bemvindo .bv-btn2{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.85)}
+.bv-marcas{list-style:none;display:flex;gap:.6rem;margin-top:2rem;flex-wrap:wrap}
+.bv-marcas img{display:block;width:92px;height:52px;object-fit:cover;border-radius:10px;box-shadow:0 6px 16px rgba(90,0,40,.25)}
+.bv-vitrine{position:relative;z-index:1;height:min(560px,62svh)}
+.bv-f{position:absolute;width:44%;aspect-ratio:4/5;object-fit:cover;border-radius:22px;box-shadow:0 24px 50px rgba(90,0,40,.35);
+  border:4px solid rgba(255,255,255,.85)}
+.bv-f1{left:4%;top:14%;rotate:-7deg;animation:bvFlut 7s ease-in-out infinite}
+.bv-f2{left:30%;top:0;width:50%;z-index:2;animation:bvFlut 8s ease-in-out -2s infinite}
+.bv-f3{right:2%;top:22%;rotate:7deg;animation:bvFlut 7.5s ease-in-out -4s infinite}
+@keyframes bvFlut{0%,100%{translate:0 0}50%{translate:0 -14px}}
+.bv-desce{position:absolute;left:50%;bottom:1.2rem;translate:-50% 0;width:30px;height:48px;border:2px solid rgba(255,255,255,.8);border-radius:16px;z-index:3}
+.bv-desce span{position:absolute;left:50%;top:9px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:#fff;animation:bvRola 1.6s ease-in-out infinite}
+@keyframes bvRola{0%{opacity:0;translate:0 0}40%{opacity:1}100%{opacity:0;translate:0 14px}}
+/* entrada quando a abertura termina */
+.bv-texto>*,.bv-f{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.pronto .bv-texto>*,.pronto .bv-f{opacity:1;transform:none}
+.pronto .bv-texto>:nth-child(2){transition-delay:.1s}.pronto .bv-texto>:nth-child(3){transition-delay:.2s}
+.pronto .bv-texto>:nth-child(4){transition-delay:.3s}.pronto .bv-texto>:nth-child(5){transition-delay:.4s}
+.pronto .bv-f1{transition-delay:.35s}.pronto .bv-f2{transition-delay:.2s}.pronto .bv-f3{transition-delay:.5s}
+@media (max-width:900px){
+  .bemvindo{grid-template-columns:1fr;min-height:auto;padding-top:2.2rem;padding-bottom:4.5rem;gap:1.2rem}
+  .bv-vitrine{height:300px;order:-1}
+  .bv-f{width:40%}.bv-f2{width:46%;left:27%}
+  .bv-marcas img{width:72px;height:41px}
+}
+@media (prefers-reduced-motion:reduce){.bv-flor,.bv-f,.bv-desce span{animation:none}}

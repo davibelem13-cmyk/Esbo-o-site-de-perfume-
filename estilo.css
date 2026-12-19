@@ -389,7 +389,7 @@ main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rg
 /* exemplos de perfume em cada página de marca */
 .pagina-marca{background:var(--cor);place-items:start center}
 .pagina-marca .pm-conteudo{max-width:1040px;width:100%;padding:2.4rem 1.2rem 3rem}
-.pm-produtos{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin:1.8rem 0 1rem;text-align:left}
+.pm-produtos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.1rem;margin:1.2rem 0 1rem;text-align:left}
 .pm-produto{display:flex;flex-direction:column;background:var(--tinta-m);color:var(--cor);border-radius:20px;overflow:hidden;text-decoration:none;
   box-shadow:0 14px 34px rgba(0,0,0,.16);opacity:0;transform:translateY(26px);transition:transform .35s ease,box-shadow .35s ease}
 .pagina-marca.abre .pm-produto{animation:pmCard .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.55s + var(--i)*.12s)}
@@ -400,7 +400,16 @@ main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rg
 .pm-preco{font-weight:600;padding:.5rem 1rem 1rem}
 @media (hover:hover){.pm-produto:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(0,0,0,.22)}}
 .pm-aviso{font-size:.8rem;opacity:.75!important}
-@media (max-width:700px){.pm-produtos{grid-template-columns:1fr 1fr;gap:.7rem}.pm-produtos .pm-produto:last-child{grid-column:1/-1}
+@media (max-width:700px){.pm-produtos{grid-template-columns:1fr 1fr;gap:.7rem}.pm-produtos .pm-produto:last-child:nth-child(odd){grid-column:1/-1}
   .pm-nome{font-size:1.1rem;padding:.7rem .8rem 0}.pm-fam{font-size:.78rem;padding:.15rem .8rem 0}.pm-preco{padding:.4rem .8rem .8rem}}
 @media (prefers-reduced-motion:reduce){.pm-produto{opacity:1;transform:none}}
 .pagina-marca .pm-logo{width:min(300px,62vw)}
+
+/* abas de tipo de produto na página da marca */
+.pm-abas{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.4rem}
+.pm-abas button{border:1px solid var(--tinta-m);color:var(--tinta-m);background:transparent;border-radius:999px;padding:.5rem 1.05rem;font:inherit;font-size:.92rem;cursor:pointer;transition:background .25s,color .25s}
+.pm-abas button.ativa{background:var(--tinta-m);color:var(--cor)}
+.pm-produtos.troca .pm-produto{animation:pmCard .55s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*.07s)}
+@media (max-width:700px){.pm-abas{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-inline:-1.2rem;padding:0 1.2rem .3rem;scrollbar-width:none}
+  .pm-abas::-webkit-scrollbar{display:none}.pm-abas button{flex:0 0 auto}}
+.pm-produtos:not([data-tipo="perfume"]) .pm-produto img{aspect-ratio:3/5}

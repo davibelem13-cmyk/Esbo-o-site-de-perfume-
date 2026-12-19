@@ -514,6 +514,26 @@
       ["Bosque Sereno", "Amadeirado · Para ele", "209,90"], ["Jardim Secreto", "Floral · Para ela", "199,90"], ["Mar Aberto", "Aquático · Para ele", "189,90"]] }
   };
   const pm = $("#paginaMarca");
+  const CM = window.CATALOGO_MARCAS || { tipos: [["perfume", "Perfumes"]], produtos: {} };
+  let marcaAtual = null;
+  function itensDo(nome, tipo) {
+    const m = MARCAS[nome];
+    if (tipo === "perfume") return m.produtos.map(([n, f, p], i) => [n, f, p, `assets/marcas-exemplos/${m.pasta}-${i + 1}.webp`]);
+    return ((CM.produtos[nome] || {})[tipo] || []).map(([n, f, p], i) => [n, f, p, `assets/marcas-exemplos/${m.pasta}-${tipo}-${i + 1}.webp`]);
+  }
+  function mostrarTipo(tipo) {
+    const nome = marcaAtual;
+    $("#pmAbas").innerHTML = CM.tipos.filter(([t]) => itensDo(nome, t).length).map(([t, rot]) =>
+      `<button role="tab" aria-selected="${t === tipo}" class="${t === tipo ? "ativa" : ""}" data-tipo="${t}">${rot}</button>`).join("");
+    const g = $("#pmProdutos");
+    g.classList.remove("troca"); void g.offsetWidth; g.classList.add("troca"); g.dataset.tipo = tipo;
+    g.innerHTML = itensDo(nome, tipo).map(([n, f, p, img], i) => `
+      <a class="pm-produto" style="--i:${i}" target="_blank" rel="noopener" href="${zap(`Olá! Vi no site da Liz do Brasil e quero saber do produto ${n} (${nome}).`)}">
+        <img src="${img}" alt="${n}, ${nome}" width="${tipo === "perfume" ? 640 : 480}" height="800" loading="lazy">
+        <span class="pm-nome">${n}</span><span class="pm-fam">${f}</span><span class="pm-preco">R$ ${p}</span>
+      </a>`).join("");
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("#pmAbas button"); if (b) mostrarTipo(b.dataset.tipo); });
   function abrirMarca(nome, origem) {
     const m = MARCAS[nome]; if (!m) return;
     const r = origem.getBoundingClientRect();
@@ -521,11 +541,7 @@
     pm.style.setProperty("--x", (r.left + r.width / 2) + "px"); pm.style.setProperty("--y", Math.min(Math.max(r.top + r.height / 2, 0), innerHeight) + "px");
     $("#pmLogo").src = m.logo; $("#pmLogo").alt = nome;
     $("#pmTitulo").textContent = nome + " na Liz do Brasil";
-    $("#pmProdutos").innerHTML = m.produtos.map(([n, f, p], i) => `
-      <a class="pm-produto" style="--i:${i}" target="_blank" rel="noopener" href="${zap(`Olá! Vi no site da Liz do Brasil e quero saber do perfume ${n} (${nome}).`)}">
-        <img src="assets/marcas-exemplos/${m.pasta}-${i + 1}.webp" alt="${n}, ${nome}" width="640" height="800" loading="lazy">
-        <span class="pm-nome">${n}</span><span class="pm-fam">${f}</span><span class="pm-preco">R$ ${p}</span>
-      </a>`).join("");
+    marcaAtual = nome; mostrarTipo("perfume");
     $("#pmZap").href = zap(`Olá! Quero ver os produtos ${nome === "O Boticário" ? "d'O Boticário" : "da " + nome}.`);
     pm.hidden = false; pm.scrollTop = 0; pm.classList.remove("abre", "fecha"); void pm.offsetWidth; pm.classList.add("abre");
     document.body.style.overflow = "hidden"; pararLoop();

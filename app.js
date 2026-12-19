@@ -1,4 +1,32 @@
 (() => {
+  /* ---------- abertura ---------- */
+  (function () {
+    const ab = document.getElementById("abertura"); if (!ab) return;
+    const v = document.getElementById("aberturaVideo");
+    const LJ = window.LOJA || {};
+    const arq = (matchMedia("(orientation: portrait)").matches && LJ.aberturaCel) || LJ.abertura || "";
+    document.documentElement.classList.add("com-abertura");
+    let foi = false;
+    const sair = () => {
+      if (foi) return; foi = true;
+      sessionStorage.setItem("liz_intro", "1");
+      ab.classList.add("sai");
+      document.documentElement.classList.remove("com-abertura");
+      setTimeout(() => ab.remove(), 1300);
+    };
+    document.getElementById("aberturaPular").onclick = sair;
+    setTimeout(() => ab.classList.add("mostra-pular"), 1200);
+    if (arq && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      ab.classList.add("com-video");
+      v.src = arq;
+      v.addEventListener("ended", () => setTimeout(sair, 500));
+      v.addEventListener("error", () => { ab.classList.remove("com-video"); setTimeout(sair, 2600); });
+      v.play().catch(() => { ab.classList.remove("com-video"); setTimeout(sair, 2600); });
+      setTimeout(sair, 12000); // segurança
+    } else {
+      setTimeout(sair, 2800); // sem vídeo: a logo surge e o site aparece
+    }
+  })();
   const L = window.LOJA;
   const TODOS = L.perfumes;                              // catálogo completo (grade, busca, sacola)
   const P = TODOS.filter(p => p.destaque !== false && p.cena); // os que aparecem no topo, com vídeo

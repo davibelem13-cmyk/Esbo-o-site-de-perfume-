@@ -19,6 +19,16 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<!-- Abertura: vídeo da logo em tela inteira, depois o site aparece -->
+<div class="abertura" id="abertura" aria-hidden="true">
+  <video id="aberturaVideo" muted playsinline preload="auto" poster="assets/intro/inicio.jpg"></video>
+  <img class="abertura-logo" src="assets/marca/logo-branco.webp" alt="">
+  <button class="abertura-pular" id="aberturaPular">Pular</button>
+</div>
+<script>
+  // decide antes de desenhar a página: 1 vez por visita (?intro força)
+  if (sessionStorage.getItem("liz_intro") && !/[?&]intro/.test(location.search)) document.getElementById("abertura").remove();
+</script>
 <header class="topo">
   <button class="icone so-cel" id="abrirMenu" aria-label="Abrir menu">
     <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>

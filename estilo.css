@@ -294,8 +294,8 @@ main>:not(.hero):not(.bemvindo){background:var(--blush)}
   clip-path:circle(0 at var(--x,50%) var(--y,50%))}
 .pagina-marca.abre{animation:pmAbre .9s cubic-bezier(.7,0,.2,1) forwards}
 .pagina-marca.fecha{animation:pmFecha .6s cubic-bezier(.6,0,.4,1) forwards}
-@keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(150% at var(--x) calc(var(--y) - 68px))}}
-@keyframes pmFecha{from{clip-path:circle(150% at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}}
+@keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(300vmax at var(--x) calc(var(--y) - 68px))}}
+@keyframes pmFecha{from{clip-path:circle(300vmax at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}}
 .pm-fundo{position:absolute;inset:0;background:var(--cor)}
 .pm-conteudo{position:relative;text-align:center;color:var(--tinta-m);padding:2rem 1.2rem;max-width:640px;
   opacity:0;transform:translateY(24px);transition:opacity .5s .45s,transform .6s .45s cubic-bezier(.2,.7,.2,1)}
@@ -307,8 +307,8 @@ main>:not(.hero):not(.bemvindo){background:var(--blush)}
 .pagina-marca .btn{background:var(--tinta-m);color:var(--cor)}
 .pagina-marca .btn--claro{background:transparent;color:var(--tinta-m);border:1px solid var(--tinta-m)}
 @media (max-width:900px){.pagina-marca{inset:60px 0 0 0}
-  @keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(150% at var(--x) calc(var(--y) - 60px))}}
-  @keyframes pmFecha{from{clip-path:circle(150% at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}}}
+  @keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(300vmax at var(--x) calc(var(--y) - 60px))}}
+  @keyframes pmFecha{from{clip-path:circle(300vmax at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}}}
 @media (prefers-reduced-motion:reduce){.pagina-marca.abre,.pagina-marca.fecha{animation-duration:.01s}}
 @media (max-width:900px){.topo .menu{background:var(--rosa);color:#fff}}
 
@@ -385,3 +385,22 @@ main .colecao small{font-size:1rem;opacity:.95}
 main .colecao{background:linear-gradient(120deg,#fa2896,#d4147a)}
 main .colecao img{left:auto;right:0;width:56%;object-position:50% 40%}
 main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rgba(227,28,136,0) 70%)}
+
+/* exemplos de perfume em cada página de marca */
+.pagina-marca{background:var(--cor);place-items:start center}
+.pagina-marca .pm-conteudo{max-width:1040px;width:100%;padding:2.4rem 1.2rem 3rem}
+.pm-produtos{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin:1.8rem 0 1rem;text-align:left}
+.pm-produto{display:flex;flex-direction:column;background:var(--tinta-m);color:var(--cor);border-radius:20px;overflow:hidden;text-decoration:none;
+  box-shadow:0 14px 34px rgba(0,0,0,.16);opacity:0;transform:translateY(26px);transition:transform .35s ease,box-shadow .35s ease}
+.pagina-marca.abre .pm-produto{animation:pmCard .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.55s + var(--i)*.12s)}
+@keyframes pmCard{to{opacity:1;transform:none}}
+.pm-produto img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block}
+.pm-nome{font-family:var(--serifa);font-weight:700;font-size:1.35rem;padding:.9rem 1rem 0}
+.pm-fam{font-size:.88rem;opacity:.8;padding:.2rem 1rem 0}
+.pm-preco{font-weight:600;padding:.5rem 1rem 1rem}
+@media (hover:hover){.pm-produto:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(0,0,0,.22)}}
+.pm-aviso{font-size:.8rem;opacity:.75!important}
+@media (max-width:700px){.pm-produtos{grid-template-columns:1fr 1fr;gap:.7rem}.pm-produtos .pm-produto:last-child{grid-column:1/-1}
+  .pm-nome{font-size:1.1rem;padding:.7rem .8rem 0}.pm-fam{font-size:.78rem;padding:.15rem .8rem 0}.pm-preco{padding:.4rem .8rem .8rem}}
+@media (prefers-reduced-motion:reduce){.pm-produto{opacity:1;transform:none}}
+.pagina-marca .pm-logo{width:min(300px,62vw)}

@@ -504,21 +504,30 @@
   /* ---------- páginas das marcas ---------- */
   // cor de cada marca: a página "cresce" a partir do cartão com essa cor
   const MARCAS = {
-    "Avon": { cor: "#e7066e", tinta: "#fff", logo: "assets/marca/avon-v2.webp" },
-    "Eudora": { cor: "#fbf8f4", tinta: "#8a5a2b", logo: "assets/marca/eudora-v2.webp" },
-    "Natura": { cor: "#fb5703", tinta: "#fff", logo: "assets/marca/natura-v2.webp" },
-    "O Boticário": { cor: "#6b9379", tinta: "#fff", logo: "assets/marca/boticario-v2.webp" }
+    "Avon": { cor: "#e7066e", tinta: "#fff", logo: "assets/marca/avon-v2.webp", pasta: "avon", produtos: [
+      ["Rosa Vibrante", "Floral frutado · Para ela", "149,90"], ["Noite Intensa", "Amadeirado · Para ele", "139,90"], ["Brisa Doce", "Cítrico · Para todos", "119,90"]] },
+    "Eudora": { cor: "#fbf8f4", tinta: "#8a5a2b", logo: "assets/marca/eudora-v2.webp", pasta: "eudora", produtos: [
+      ["Ouro Velado", "Floral ambarado · Para ela", "219,90"], ["Âmbar Real", "Oriental · Para ele", "229,90"], ["Flor de Seda", "Floral · Para ela", "199,90"]] },
+    "Natura": { cor: "#fb5703", tinta: "#fff", logo: "assets/marca/natura-v2.webp", pasta: "natura", produtos: [
+      ["Mata Viva", "Verde · Para todos", "189,90"], ["Flor do Cerrado", "Floral · Para ela", "179,90"], ["Cítrico do Sol", "Cítrico · Para todos", "159,90"]] },
+    "O Boticário": { cor: "#6b9379", tinta: "#fff", logo: "assets/marca/boticario-v2.webp", pasta: "boticario", produtos: [
+      ["Bosque Sereno", "Amadeirado · Para ele", "209,90"], ["Jardim Secreto", "Floral · Para ela", "199,90"], ["Mar Aberto", "Aquático · Para ele", "189,90"]] }
   };
   const pm = $("#paginaMarca");
   function abrirMarca(nome, origem) {
     const m = MARCAS[nome]; if (!m) return;
     const r = origem.getBoundingClientRect();
     pm.style.setProperty("--cor", m.cor); pm.style.setProperty("--tinta-m", m.tinta);
-    pm.style.setProperty("--x", (r.left + r.width / 2) + "px"); pm.style.setProperty("--y", (r.top + r.height / 2) + "px");
+    pm.style.setProperty("--x", (r.left + r.width / 2) + "px"); pm.style.setProperty("--y", Math.min(Math.max(r.top + r.height / 2, 0), innerHeight) + "px");
     $("#pmLogo").src = m.logo; $("#pmLogo").alt = nome;
     $("#pmTitulo").textContent = nome + " na Liz do Brasil";
+    $("#pmProdutos").innerHTML = m.produtos.map(([n, f, p], i) => `
+      <a class="pm-produto" style="--i:${i}" target="_blank" rel="noopener" href="${zap(`Olá! Vi no site da Liz do Brasil e quero saber do perfume ${n} (${nome}).`)}">
+        <img src="assets/marcas-exemplos/${m.pasta}-${i + 1}.webp" alt="${n}, ${nome}" width="640" height="800" loading="lazy">
+        <span class="pm-nome">${n}</span><span class="pm-fam">${f}</span><span class="pm-preco">R$ ${p}</span>
+      </a>`).join("");
     $("#pmZap").href = zap(`Olá! Quero ver os produtos ${nome === "O Boticário" ? "d'O Boticário" : "da " + nome}.`);
-    pm.hidden = false; pm.classList.remove("abre", "fecha"); void pm.offsetWidth; pm.classList.add("abre");
+    pm.hidden = false; pm.scrollTop = 0; pm.classList.remove("abre", "fecha"); void pm.offsetWidth; pm.classList.add("abre");
     document.body.style.overflow = "hidden"; pararLoop();
     history.pushState({ marca: nome }, "", "#marca-" + nome.toLowerCase().replace(/[^a-z]+/g, "-"));
   }

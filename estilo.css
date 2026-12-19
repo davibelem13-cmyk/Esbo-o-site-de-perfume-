@@ -66,8 +66,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 @keyframes brilho{0%{background-position:120% 0}55%,100%{background-position:-60% 0}}
 
 .hero-texto,.info{position:absolute;z-index:3}
-.hero-texto{left:clamp(1.5rem,5vw,6rem);top:50%;transform:translateY(-50%);width:min(30vw,440px)}
-.hero h1{font-family:var(--serifa);font-weight:500;font-size:clamp(2.6rem,4.6vw,4.6rem);line-height:1.02}
+.hero-texto{left:clamp(1.5rem,5vw,6rem);top:50%;transform:translateY(-50%);width:min(25vw,400px)}
+.hero h1{font-family:var(--serifa);font-weight:500;font-size:clamp(2.1rem,3.3vw,3.6rem);line-height:1.02}
 .sub{margin-top:.9rem;font-size:clamp(1rem,1.3vw,1.2rem);letter-spacing:.08em;color:var(--suave)}
 .info{right:clamp(1.5rem,5vw,6rem);top:50%;transform:translateY(-50%);width:min(28vw,400px);text-align:center}
 .familia-tag{text-transform:uppercase;letter-spacing:.18em;font-size:.8rem;color:var(--destaque)}

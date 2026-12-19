@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maison Aura · Perfumaria</title>
+<title>Liz do Brasil · Perfumes e cosméticos</title>
+<link rel="icon" href="assets/marca/favicon.png">
+<link rel="apple-touch-icon" href="assets/marca/apple-touch-icon.png">
 <meta name="claude:search" content="Site de perfumaria em que cada frasco aparece sobre pedestal de pedra e seda, e as cores do site mudam com o perfume escolhido. O cliente desliza entre perfumes, filtra por família olfativa, abre o detalhe com notas e monta a sacola para pedir pelo WhatsApp. Parecido com uma loja online de perfumes de luxo.">
-<meta name="description" content="Perfumes que contam quem você é. Escolha por família olfativa e peça pelo WhatsApp.">
-<meta name="theme-color" content="#d9bf9f">
-<meta property="og:title" content="Maison Aura · Encontre a sua essência">
+<meta name="description" content="Liz do Brasil: perfumes e cosméticos Avon, Eudora, Natura e O Boticário. Escolha por família olfativa e peça pelo WhatsApp.">
+<meta name="theme-color" content="#fa2896">
+<meta property="og:title" content="Liz do Brasil · Encontre a sua essência">
 <meta property="og:description" content="Deslize e descubra sua próxima fragrância.">
-<meta property="og:image" content="assets/cena/lumiere-blanche-p.webp">
+<meta property="og:image" content="assets/marca/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/cena/lumiere-blanche.webp">
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -21,11 +23,12 @@
   <button class="icone so-cel" id="abrirMenu" aria-label="Abrir menu">
     <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
   </button>
-  <a class="marca" href="#inicio" aria-label="Início">MAISON AURA</a>
+  <a class="marca" href="#inicio" aria-label="Liz do Brasil, início"><img src="assets/marca/logo-branco.webp" alt="Liz do Brasil" width="640" height="349"></a>
   <nav class="menu" id="menu">
     <a href="#inicio" class="ativo">Início</a>
     <a href="#perfumes">Perfumes</a>
     <a href="#colecoes">Coleções</a>
+    <a href="#marcas">Marcas</a>
   </nav>
   <div class="acoes">
     <button class="icone" id="abrirBusca" aria-label="Buscar">
@@ -77,6 +80,19 @@
     <div class="familias-lista" id="familias"></div>
   </nav>
 
+  <section class="marcas" id="marcas" aria-labelledby="tMarcas">
+    <div class="marcas-topo">
+      <h2 id="tMarcas">As marcas que você ama</h2>
+      <p>Somos revendedores Avon, Eudora, Natura e O Boticário. Peça qualquer produto pelo WhatsApp.</p>
+    </div>
+    <div class="marcas-lista">
+      <a class="marca-cartao" data-marca="Avon" href="#marcas"><img src="assets/marca/avon.webp" alt="Avon" width="480" height="270" loading="lazy"></a>
+      <a class="marca-cartao" data-marca="Eudora" href="#marcas"><img src="assets/marca/eudora.webp" alt="Eudora" width="480" height="270" loading="lazy"></a>
+      <a class="marca-cartao" data-marca="Natura" href="#marcas"><img src="assets/marca/natura.webp" alt="Natura" width="480" height="270" loading="lazy"></a>
+      <a class="marca-cartao" data-marca="O Boticário" href="#marcas"><img src="assets/marca/boticario.webp" alt="O Boticário" width="480" height="270" loading="lazy"></a>
+    </div>
+  </section>
+
   <section class="secao" id="perfumes">
     <div class="secao-topo">
       <h2>Perfumes</h2>
@@ -105,9 +121,23 @@
 </main>
 
 <footer class="rodape">
-  <span class="marca">MAISON AURA</span>
-  <p>Perfumaria · Pedidos pelo WhatsApp</p>
+  <img class="rodape-logo" src="assets/marca/logo-rosa.webp" alt="Liz do Brasil" width="640" height="349" loading="lazy">
+  <p>Perfumes e cosméticos Avon, Eudora, Natura e O Boticário · Pedidos pelo WhatsApp</p>
 </footer>
+
+<!-- Página de cada marca (abre com transição; o topo Liz do Brasil continua) -->
+<section class="pagina-marca" id="paginaMarca" hidden aria-live="polite">
+  <div class="pm-fundo"></div>
+  <div class="pm-conteudo">
+    <img class="pm-logo" id="pmLogo" alt="">
+    <h2 id="pmTitulo"></h2>
+    <p>Estamos preparando a página desta marca aqui na Liz do Brasil. Enquanto isso, peça qualquer produto pelo WhatsApp.</p>
+    <div class="pm-botoes">
+      <a class="btn" id="pmZap" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+      <button class="btn btn--claro" id="pmVoltar">Voltar para a Liz do Brasil</button>
+    </div>
+  </div>
+</section>
 
 <!-- Detalhe do perfume -->
 <div class="modal" id="modal" hidden>

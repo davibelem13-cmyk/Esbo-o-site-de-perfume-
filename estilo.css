@@ -8,13 +8,14 @@
   --suave:color-mix(in srgb,var(--tinta) 72%,transparent);
   --acento:var(--destaque);
   --escuro:var(--tinta);
-  --serifa:"Cormorant Garamond",Georgia,serif;
+  --serifa:"Fraunces",Georgia,serif;
+  --rosa:#fa2896;--rosa2:#d4147a;--ameixa:#3b0c27;--blush:#fff3f8;
   --sans:"Jost",system-ui,sans-serif;
   transition:--fundo var(--troca) ease,--fundo2 var(--troca) ease,--tinta var(--troca) ease,--destaque var(--troca) ease;
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{font-family:var(--sans);color:var(--tinta);background:linear-gradient(180deg,var(--fundo) 0%,var(--fundo2) 100%);
+body{font-family:var(--sans);color:var(--tinta);background:var(--blush);
   min-height:100vh;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
@@ -250,3 +251,63 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .linha-preco{margin-top:.2rem}
 }
 @media (prefers-reduced-motion:reduce){.cena.sem-loop::after,.cena.sem-loop .foto{animation:none!important}}
+
+/* ===== Liz do Brasil: identidade da marca ===== */
+/* topo sempre rosa com a logo branca */
+.topo{background:var(--rosa);color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 18px rgba(160,10,80,.18)}
+.marca img{display:block;height:50px;width:auto}
+.menu a.ativo::after{background:#fff}
+.topo .sacola-btn .conta{background:#fff;color:var(--rosa)}
+/* abaixo do carrossel: cores da marca (o carrossel continua na cor de cada perfume) */
+main>:not(.hero),.rodape,.modal,.gaveta,#busca{
+  --fundo:var(--blush);--fundo2:#ffe1ee;--tinta:var(--ameixa);--destaque:var(--rosa);
+  --suave:color-mix(in srgb,var(--ameixa) 70%,transparent)}
+main>:not(.hero){background:var(--blush)}
+.familias{background:#fff;border-bottom:1px solid #ffd3e6}
+.secao h2,.familias h2,.marcas h2,.cartao h3,.colecao span,.modal-texto h2,.gaveta-topo h2,.info h2,.hero h1{font-weight:600;letter-spacing:-.01em}
+.btn{background:var(--rosa);color:#fff}
+.hero .btn{background:var(--tinta);color:var(--fundo)}
+.cartao .foto{box-shadow:0 10px 26px rgba(160,10,80,.12)}
+.colecao{background:#fff;border:1px solid #ffd3e6}
+.colecao:hover{border-color:var(--rosa)}
+.contato{background:var(--rosa)!important;color:#fff;--tinta:#fff;--suave:rgba(255,255,255,.85)}
+.contato .btn{background:#fff;color:var(--rosa)}
+/* marcas */
+.marcas{padding:clamp(2.5rem,6vw,4.5rem) clamp(1rem,5vw,5rem)}
+.marcas-topo{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem 1.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.marcas h2{font-family:var(--serifa);font-size:clamp(1.9rem,3.4vw,2.8rem);color:var(--ameixa)}
+.marcas-topo p{color:var(--suave);max-width:44ch}
+.marcas-lista{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.7rem,1.6vw,1.2rem)}
+.marca-cartao{display:block;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(60,10,40,.1);transition:transform .3s,box-shadow .3s;outline-offset:3px}
+.marca-cartao img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.marca-cartao:focus-visible{outline:2px solid var(--rosa)}
+@media (hover:hover){.marca-cartao:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(160,10,80,.2)}}
+.rodape{background:#fff}
+.rodape-logo{display:block;width:180px;height:auto;margin:0 auto .8rem}
+@media (max-width:900px){
+  .marca img{height:40px}
+  .marcas-lista{grid-template-columns:repeat(2,1fr)}
+}
+
+/* página da marca: abre num círculo que cresce a partir do cartão tocado; o topo rosa fica */
+.pagina-marca{position:fixed;inset:68px 0 0 0;z-index:15;display:grid;place-items:center;overflow:auto;
+  clip-path:circle(0 at var(--x,50%) var(--y,50%))}
+.pagina-marca.abre{animation:pmAbre .9s cubic-bezier(.7,0,.2,1) forwards}
+.pagina-marca.fecha{animation:pmFecha .6s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(150% at var(--x) calc(var(--y) - 68px))}}
+@keyframes pmFecha{from{clip-path:circle(150% at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}}
+.pm-fundo{position:absolute;inset:0;background:var(--cor)}
+.pm-conteudo{position:relative;text-align:center;color:var(--tinta-m);padding:2rem 1.2rem;max-width:640px;
+  opacity:0;transform:translateY(24px);transition:opacity .5s .45s,transform .6s .45s cubic-bezier(.2,.7,.2,1)}
+.pagina-marca.abre .pm-conteudo{opacity:1;transform:none}
+.pm-logo{width:min(420px,80vw);height:auto;border-radius:18px;margin:0 auto 1.2rem;display:block}
+.pm-conteudo h2{font-family:var(--serifa);font-weight:600;font-size:clamp(1.9rem,4vw,2.8rem)}
+.pm-conteudo p{margin:.8rem auto 0;max-width:38ch;opacity:.9}
+.pm-botoes{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin-top:.6rem}
+.pagina-marca .btn{background:var(--tinta-m);color:var(--cor)}
+.pagina-marca .btn--claro{background:transparent;color:var(--tinta-m);border:1px solid var(--tinta-m)}
+@media (max-width:900px){.pagina-marca{inset:60px 0 0 0}
+  @keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(150% at var(--x) calc(var(--y) - 60px))}}
+  @keyframes pmFecha{from{clip-path:circle(150% at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}}}
+@media (prefers-reduced-motion:reduce){.pagina-marca.abre,.pagina-marca.fecha{animation-duration:.01s}}
+@media (max-width:900px){.topo .menu{background:var(--rosa);color:#fff}}

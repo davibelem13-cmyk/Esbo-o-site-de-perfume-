@@ -42,7 +42,6 @@
     root.style.setProperty("--fundo2", t.fundo2);
     root.style.setProperty("--tinta", t.tinta);
     root.style.setProperty("--destaque", t.destaque);
-    document.querySelector('meta[name="theme-color"]').content = t.fundo;
     // fundo borrado dos lados (computador)
     const im = new Image();
     im.src = p.borrada; im.alt = ""; im.style.opacity = 0;
@@ -471,6 +470,37 @@
     $("#menu").querySelectorAll("a").forEach(x => x.classList.toggle("ativo", x === a));
   });
   $("#linkDuvida").href = zap("Olá! Quero ajuda para escolher um perfume.");
+  /* ---------- páginas das marcas ---------- */
+  // cor de cada marca: a página "cresce" a partir do cartão com essa cor
+  const MARCAS = {
+    "Avon": { cor: "#e5076c", tinta: "#fff", logo: "assets/marca/avon.webp" },
+    "Eudora": { cor: "#fbf8f4", tinta: "#8a5a2b", logo: "assets/marca/eudora.webp" },
+    "Natura": { cor: "#fb5700", tinta: "#fff", logo: "assets/marca/natura.webp" },
+    "O Boticário": { cor: "#6b937b", tinta: "#fff", logo: "assets/marca/boticario.webp" }
+  };
+  const pm = $("#paginaMarca");
+  function abrirMarca(nome, origem) {
+    const m = MARCAS[nome]; if (!m) return;
+    const r = origem.getBoundingClientRect();
+    pm.style.setProperty("--cor", m.cor); pm.style.setProperty("--tinta-m", m.tinta);
+    pm.style.setProperty("--x", (r.left + r.width / 2) + "px"); pm.style.setProperty("--y", (r.top + r.height / 2) + "px");
+    $("#pmLogo").src = m.logo; $("#pmLogo").alt = nome;
+    $("#pmTitulo").textContent = nome + " na Liz do Brasil";
+    $("#pmZap").href = zap(`Olá! Quero ver os produtos ${nome === "O Boticário" ? "d'O Boticário" : "da " + nome}.`);
+    pm.hidden = false; pm.classList.remove("abre", "fecha"); void pm.offsetWidth; pm.classList.add("abre");
+    document.body.style.overflow = "hidden"; pararLoop();
+    history.pushState({ marca: nome }, "", "#marca-" + nome.toLowerCase().replace(/[^a-z]+/g, "-"));
+  }
+  function fecharMarca(semHistorico) {
+    if (pm.hidden) return;
+    pm.classList.remove("abre"); pm.classList.add("fecha");
+    setTimeout(() => { pm.hidden = true; pm.classList.remove("fecha"); document.body.style.overflow = ""; if (!ocupado) iniciarLoop(P[atual]); }, 650);
+    if (!semHistorico && history.state && history.state.marca) history.back();
+  }
+  document.querySelectorAll(".marca-cartao").forEach(c => c.addEventListener("click", e => { e.preventDefault(); abrirMarca(c.dataset.marca, c); }));
+  $("#pmVoltar").onclick = () => fecharMarca();
+  addEventListener("popstate", () => fecharMarca(true));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fecharMarca(); });
 
   filtrar();
   desenharSacola();

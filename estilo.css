@@ -261,7 +261,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 /* abaixo do carrossel: cores da marca (o carrossel continua na cor de cada perfume) */
 main>:not(.hero),.rodape,.modal,.gaveta,#busca{
   --fundo:var(--blush);--fundo2:#ffe1ee;--tinta:var(--ameixa);--destaque:var(--rosa);
-  --suave:color-mix(in srgb,var(--ameixa) 70%,transparent)}
+  --suave:color-mix(in srgb,var(--ameixa) 72%,transparent);color:var(--tinta)}
 main>:not(.hero):not(.bemvindo){background:var(--blush)}
 .familias{background:#fff;border-bottom:1px solid #ffd3e6}
 .secao h2,.familias h2,.marcas h2,.cartao h3,.colecao span,.modal-texto h2,.gaveta-topo h2,.info h2,.hero h1{font-weight:600;letter-spacing:-.01em}
@@ -368,3 +368,20 @@ main>:not(.hero):not(.bemvindo){background:var(--blush)}
   .bv-marcas img{width:72px;height:41px}
 }
 @media (prefers-reduced-motion:reduce){.bv-flor,.bv-f,.bv-desce span{animation:none}}
+main>.bemvindo{color:#fff}
+main>.contato{--tinta:#fff;--suave:rgba(255,255,255,.88);color:#fff}
+
+/* coleções com foto e texto forte */
+main .colecao{position:relative;overflow:hidden;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+  padding:1.3rem 1.4rem;border:0;border-radius:18px;color:#fff;text-align:left;box-shadow:0 12px 28px rgba(90,0,40,.18)}
+main .colecao img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transition:transform .6s ease}
+main .colecao::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(212,20,122,.92) 0%,rgba(212,20,122,.6) 45%,rgba(212,20,122,0) 80%)}
+main .colecao span,main .colecao small{position:relative;z-index:2;color:#fff}
+main .colecao span{font-size:2.1rem;font-weight:700}
+main .colecao small{font-size:1rem;opacity:.95}
+@media (hover:hover){main .colecao:hover img{transform:scale(1.06)}}
+.marca-cartao[data-marca="Eudora"]{border:1px solid #f1e2d3}
+.cartao h3{font-weight:700}
+main .colecao{background:linear-gradient(120deg,#fa2896,#d4147a)}
+main .colecao img{left:auto;right:0;width:56%;object-position:50% 40%}
+main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rgba(227,28,136,0) 70%)}

@@ -504,10 +504,10 @@
   /* ---------- páginas das marcas ---------- */
   // cor de cada marca: a página "cresce" a partir do cartão com essa cor
   const MARCAS = {
-    "Avon": { cor: "#e5076c", tinta: "#fff", logo: "assets/marca/avon.webp" },
-    "Eudora": { cor: "#fbf8f4", tinta: "#8a5a2b", logo: "assets/marca/eudora.webp" },
-    "Natura": { cor: "#fb5700", tinta: "#fff", logo: "assets/marca/natura.webp" },
-    "O Boticário": { cor: "#6b937b", tinta: "#fff", logo: "assets/marca/boticario.webp" }
+    "Avon": { cor: "#e7066e", tinta: "#fff", logo: "assets/marca/avon-v2.webp" },
+    "Eudora": { cor: "#fbf8f4", tinta: "#8a5a2b", logo: "assets/marca/eudora-v2.webp" },
+    "Natura": { cor: "#fb5703", tinta: "#fff", logo: "assets/marca/natura-v2.webp" },
+    "O Boticário": { cor: "#6b9379", tinta: "#fff", logo: "assets/marca/boticario-v2.webp" }
   };
   const pm = $("#paginaMarca");
   function abrirMarca(nome, origem) {

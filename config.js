@@ -7,8 +7,8 @@
 // { id: "nome-do-perfume", destaque: false, foto: "assets/catalogo/nome.webp", nome: "Nome", familia: "Floral", publico: "Feminino",
 //   tipo: "Eau de Parfum", ml: 100, preco: 199.90, notas: { saida: "", coracao: "", fundo: "" }, texto: "" }
 window.LOJA = {
-  aberturaCel: "assets/intro/abertura-cel-v2.mp4", // versão em pé para o celular
-  abertura: "assets/intro/abertura-v2.mp4", // vídeo da logo (tela inteira) antes do site
+  aberturaCel: "assets/intro/abertura-cel-v3.mp4", // versão em pé para o celular
+  abertura: "assets/intro/abertura-v3.mp4", // vídeo da logo (tela inteira) antes do site
   nome: "Maison Aura",               // provisório (veio do modelo)
   whatsapp: "5587991704414",          // provisório
   // famílias olfativas na ordem da barra "Explore por família olfativa"

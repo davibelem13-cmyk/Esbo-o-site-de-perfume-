@@ -20,6 +20,7 @@
     setTimeout(() => ab.classList.add("mostra-pular"), 1200);
     if (arq) {
       ab.classList.add("com-video");
+      if (arq === LJ.aberturaCel) v.poster = "assets/intro/poster2-cel.webp";
       v.src = arq;
       v.addEventListener("ended", () => setTimeout(sair, 500));
       v.addEventListener("error", () => { ab.classList.remove("com-video"); setTimeout(sair, 2600); });

@@ -250,7 +250,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .compra .btn{margin-top:.5rem;min-height:46px}
   .linha-preco{margin-top:.2rem}
 }
-@media (prefers-reduced-motion:reduce){.cena.sem-loop::after,.cena.sem-loop .foto{animation:none!important}}
 
 /* ===== Liz do Brasil: identidade da marca ===== */
 /* topo sempre rosa com a logo branca */
@@ -294,8 +293,8 @@ main>:not(.hero):not(.bemvindo){background:var(--blush)}
   clip-path:circle(0 at var(--x,50%) var(--y,50%))}
 .pagina-marca.abre{animation:pmAbre .9s cubic-bezier(.7,0,.2,1) forwards}
 .pagina-marca.fecha{animation:pmFecha .6s cubic-bezier(.6,0,.4,1) forwards}
-@keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(300vmax at var(--x) calc(var(--y) - 68px))}}
-@keyframes pmFecha{from{clip-path:circle(300vmax at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}}
+@keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(var(--r,300vmax) at var(--x) calc(var(--y) - 68px))}}
+@keyframes pmFecha{from{clip-path:circle(var(--r,300vmax) at var(--x) calc(var(--y) - 68px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 68px))}}
 .pm-fundo{position:absolute;inset:0;background:var(--cor)}
 .pm-conteudo{position:relative;text-align:center;color:var(--tinta-m);padding:2rem 1.2rem;max-width:640px;
   opacity:0;transform:translateY(24px);transition:opacity .5s .45s,transform .6s .45s cubic-bezier(.2,.7,.2,1)}
@@ -307,9 +306,8 @@ main>:not(.hero):not(.bemvindo){background:var(--blush)}
 .pagina-marca .btn{background:var(--tinta-m);color:var(--cor)}
 .pagina-marca .btn--claro{background:transparent;color:var(--tinta-m);border:1px solid var(--tinta-m)}
 @media (max-width:900px){.pagina-marca{inset:60px 0 0 0}
-  @keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(300vmax at var(--x) calc(var(--y) - 60px))}}
-  @keyframes pmFecha{from{clip-path:circle(300vmax at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}}}
-@media (prefers-reduced-motion:reduce){.pagina-marca.abre,.pagina-marca.fecha{animation-duration:.01s}}
+  @keyframes pmAbre{from{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(var(--r,300vmax) at var(--x) calc(var(--y) - 60px))}}
+  @keyframes pmFecha{from{clip-path:circle(var(--r,300vmax) at var(--x) calc(var(--y) - 60px))}to{clip-path:circle(0 at var(--x) calc(var(--y) - 60px))}}}
 @media (max-width:900px){.topo .menu{background:var(--rosa);color:#fff}}
 
 /* ===== abertura em tela inteira ===== */
@@ -327,7 +325,6 @@ main>:not(.hero):not(.bemvindo){background:var(--blush)}
 .abertura-pular{position:absolute;right:1.2rem;bottom:1.2rem;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:999px;
   padding:.5rem 1.2rem;font-size:.9rem;letter-spacing:.06em;opacity:0;transition:opacity .4s;background:rgba(0,0,0,.08)}
 .abertura.mostra-pular .abertura-pular{opacity:1}
-@media (prefers-reduced-motion:reduce){.abertura-logo{animation-duration:.01s}.abertura.sai{animation-duration:.3s}}
 
 /* ===== página de início (boas-vindas) ===== */
 .bemvindo{position:relative;min-height:calc(100svh - 68px);display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:2rem;
@@ -367,7 +364,6 @@ main>:not(.hero):not(.bemvindo){background:var(--blush)}
   .bv-f{width:40%}.bv-f2{width:46%;left:27%}
   .bv-marcas img{width:72px;height:41px}
 }
-@media (prefers-reduced-motion:reduce){.bv-flor,.bv-f,.bv-desce span{animation:none}}
 main>.bemvindo{color:#fff}
 main>.contato{--tinta:#fff;--suave:rgba(255,255,255,.88);color:#fff}
 
@@ -402,7 +398,6 @@ main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rg
 .pm-aviso{font-size:.8rem;opacity:.75!important}
 @media (max-width:700px){.pm-produtos{grid-template-columns:1fr 1fr;gap:.7rem}.pm-produtos .pm-produto:last-child:nth-child(odd){grid-column:1/-1}
   .pm-nome{font-size:1.1rem;padding:.7rem .8rem 0}.pm-fam{font-size:.78rem;padding:.15rem .8rem 0}.pm-preco{padding:.4rem .8rem .8rem}}
-@media (prefers-reduced-motion:reduce){.pm-produto{opacity:1;transform:none}}
 .pagina-marca .pm-logo{width:min(300px,62vw)}
 
 /* abas de tipo de produto na página da marca */
@@ -413,3 +408,9 @@ main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rg
 @media (max-width:700px){.pm-abas{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-inline:-1.2rem;padding:0 1.2rem .3rem;scrollbar-width:none}
   .pm-abas::-webkit-scrollbar{display:none}.pm-abas button{flex:0 0 auto}}
 .pm-produtos:not([data-tipo="perfume"]) .pm-produto img{aspect-ratio:3/5}
+
+/* página da marca: o site de trás não rola enquanto ela está aberta, sem mexer na posição */
+.marca-aberta,.marca-aberta body{overscroll-behavior:none}
+.pagina-marca{overscroll-behavior:contain;will-change:clip-path}
+.pagina-marca.abre{animation-duration:.85s;animation-timing-function:cubic-bezier(.65,0,.25,1)}
+.pagina-marca.fecha{animation-duration:.6s}

@@ -18,7 +18,7 @@
     };
     document.getElementById("aberturaPular").onclick = sair;
     setTimeout(() => ab.classList.add("mostra-pular"), 1200);
-    if (arq && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (arq) {
       ab.classList.add("com-video");
       v.src = arq;
       v.addEventListener("ended", () => setTimeout(sair, 500));
@@ -260,7 +260,7 @@
   telaPc.addEventListener("change", () => { if (!ocupado) { pararLoop(); assentar(P[atual]); } });
 
   /* ---------- imersão: a cena acompanha o mouse e tem poeira de luz ---------- */
-  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calmo = false; // animações sempre ligadas (pedido do David: Windows com "efeitos de animação" desligados não pode perder o movimento)
   palco.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || calmo) return;
     const r = palco.getBoundingClientRect();
@@ -515,7 +515,7 @@
   };
   const pm = $("#paginaMarca");
   const CM = window.CATALOGO_MARCAS || { tipos: [["perfume", "Perfumes"]], produtos: {} };
-  let marcaAtual = null;
+  let marcaAtual = null, yAntes = 0;
   function itensDo(nome, tipo) {
     const m = MARCAS[nome];
     if (tipo === "perfume") return m.produtos.map(([n, f, p], i) => [n, f, p, `assets/marcas-exemplos/${m.pasta}-${i + 1}.webp`]);
@@ -543,14 +543,22 @@
     $("#pmTitulo").textContent = nome + " na Liz do Brasil";
     marcaAtual = nome; mostrarTipo("perfume");
     $("#pmZap").href = zap(`Olá! Quero ver os produtos ${nome === "O Boticário" ? "d'O Boticário" : "da " + nome}.`);
+    // raio exato até o canto mais longe: o círculo cresce num ritmo uniforme
+    const cx = r.left + r.width / 2, cy = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight);
+    pm.style.setProperty("--r", Math.ceil(Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy))) + 40 + "px");
+    yAntes = scrollY;
     pm.hidden = false; pm.scrollTop = 0; pm.classList.remove("abre", "fecha"); void pm.offsetWidth; pm.classList.add("abre");
-    document.body.style.overflow = "hidden"; pararLoop();
+    document.documentElement.classList.add("marca-aberta"); pararLoop();
     history.pushState({ marca: nome }, "", "#marca-" + nome.toLowerCase().replace(/[^a-z]+/g, "-"));
   }
   function fecharMarca(semHistorico) {
     if (pm.hidden) return;
     pm.classList.remove("abre"); pm.classList.add("fecha");
-    setTimeout(() => { pm.hidden = true; pm.classList.remove("fecha"); document.body.style.overflow = ""; if (!ocupado) iniciarLoop(P[atual]); }, 650);
+    setTimeout(() => {
+      pm.hidden = true; pm.classList.remove("fecha"); document.documentElement.classList.remove("marca-aberta");
+      scrollTo({ top: yAntes, behavior: "instant" }); // volta exatamente para onde a pessoa estava
+      if (!ocupado) iniciarLoop(P[atual]);
+    }, 650);
     if (!semHistorico && history.state && history.state.marca) history.back();
   }
   document.querySelectorAll(".marca-cartao").forEach(c => c.addEventListener("click", e => { e.preventDefault(); abrirMarca(c.dataset.marca, c); }));

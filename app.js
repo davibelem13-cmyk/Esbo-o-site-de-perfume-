@@ -535,13 +535,13 @@
   /* ---------- páginas das marcas ---------- */
   // cor de cada marca: a página "cresce" a partir do cartão com essa cor
   const MARCAS = {
-    "Avon": { cor: "#e7066e", tinta: "#fff", logo: "assets/marca/avon-v2.webp", pasta: "avon", produtos: [
+    "Avon": { cor: "#e6066d", tinta: "#fff", logo: "assets/marca/avon-v2.webp", pasta: "avon", produtos: [
       ["Rosa Vibrante", "Floral frutado · Para ela", "149,90"], ["Noite Intensa", "Amadeirado · Para ele", "139,90"], ["Brisa Doce", "Cítrico · Para todos", "119,90"]] },
-    "Eudora": { cor: "#fbf8f4", tinta: "#8a5a2b", logo: "assets/marca/eudora-v2.webp", pasta: "eudora", produtos: [
+    "Eudora": { cor: "#fefefe", tinta: "#8a5a2b", logo: "assets/marca/eudora-v2.webp", pasta: "eudora", produtos: [
       ["Ouro Velado", "Floral ambarado · Para ela", "219,90"], ["Âmbar Real", "Oriental · Para ele", "229,90"], ["Flor de Seda", "Floral · Para ela", "199,90"]] },
-    "Natura": { cor: "#fb5703", tinta: "#fff", logo: "assets/marca/natura-v2.webp", pasta: "natura", produtos: [
+    "Natura": { cor: "#fb5704", tinta: "#fff", logo: "assets/marca/natura-v2.webp", pasta: "natura", produtos: [
       ["Mata Viva", "Verde · Para todos", "189,90"], ["Flor do Cerrado", "Floral · Para ela", "179,90"], ["Cítrico do Sol", "Cítrico · Para todos", "159,90"]] },
-    "O Boticário": { cor: "#6b9379", tinta: "#fff", logo: "assets/marca/boticario-v2.webp", pasta: "boticario", produtos: [
+    "O Boticário": { cor: "#6a9377", tinta: "#fff", logo: "assets/marca/boticario-v2.webp", pasta: "boticario", produtos: [
       ["Bosque Sereno", "Amadeirado · Para ele", "209,90"], ["Jardim Secreto", "Floral · Para ela", "199,90"], ["Mar Aberto", "Aquático · Para ele", "189,90"]] }
   };
   const pm = $("#paginaMarca");

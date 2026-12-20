@@ -323,7 +323,7 @@ main>:not(.hero):not(.bemvindo){background:var(--blush)}
 .abertura.sai{animation:abSai 1.2s cubic-bezier(.7,0,.2,1) forwards;pointer-events:none}
 @keyframes abSai{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.35);filter:blur(12px)}}
 .abertura-pular{position:absolute;right:1.2rem;bottom:1.2rem;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:999px;
-  padding:.5rem 1.2rem;font-size:.9rem;letter-spacing:.06em;opacity:0;transition:opacity .4s;background:rgba(0,0,0,.08)}
+  padding:.5rem 1.2rem;font-size:.9rem;letter-spacing:.06em;opacity:0;transition:opacity .4s;background:#ad105b}
 .abertura.mostra-pular .abertura-pular{opacity:1}
 
 /* ===== página de início (boas-vindas) ===== */
@@ -416,6 +416,6 @@ main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rg
 .pagina-marca.fecha{animation-duration:.6s}
 .contato .btn{color:var(--rosa2)}
 .abertura-marcas{position:absolute;left:0;right:0;bottom:clamp(1.4rem,5vh,2.6rem);text-align:center;color:#fff;font-size:.82rem;letter-spacing:.32em;text-transform:uppercase;
-  z-index:2;margin:0;padding:0 4.5rem;text-shadow:0 1px 8px rgba(120,0,60,.35)}
-@media (max-width:700px){.abertura-marcas{font-size:.7rem;letter-spacing:.2em;bottom:4.6rem;padding:0 1rem}}
+  z-index:2;margin:0;padding:0 4.5rem;width:fit-content;margin-inline:auto;padding:.45rem 1.1rem;border-radius:999px;background:#ad105b}
+@media (max-width:700px){.abertura-marcas{font-size:.7rem;letter-spacing:.2em;bottom:4.6rem;padding:.4rem .9rem;max-width:calc(100% - 2rem)}}
 @media (min-width:901px){.topo .menu a{font-weight:700;font-size:1.17rem;letter-spacing:.01em}}

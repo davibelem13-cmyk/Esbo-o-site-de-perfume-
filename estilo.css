@@ -387,7 +387,7 @@ main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rg
 .pagina-marca{background:var(--cor);place-items:start center}
 .pagina-marca .pm-conteudo{max-width:1040px;width:100%;padding:2.4rem 1.2rem 3rem}
 .pm-produtos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.1rem;margin:1.2rem 0 1rem;text-align:left}
-.pm-produto{display:flex;flex-direction:column;background:var(--tinta-m);color:var(--cor);border-radius:20px;overflow:hidden;text-decoration:none;
+.pm-produto{border:0;padding:0;font:inherit;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;background:var(--tinta-m);color:var(--cor);border-radius:20px;overflow:hidden;text-decoration:none;
   box-shadow:0 14px 34px rgba(0,0,0,.16);opacity:0;transform:translateY(26px);transition:transform .35s ease,box-shadow .35s ease}
 .pagina-marca.abre .pm-produto{animation:pmCard .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.55s + var(--i)*.12s)}
 @keyframes pmCard{to{opacity:1;transform:none}}
@@ -420,3 +420,7 @@ main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rg
   z-index:2;margin:0;padding:0 4.5rem;width:fit-content;margin-inline:auto;padding:.45rem 1.1rem;border-radius:999px;background:#ad105b}
 @media (max-width:700px){.abertura-marcas{font-size:.7rem;letter-spacing:.2em;bottom:4.6rem;padding:.4rem .9rem;max-width:calc(100% - 2rem)}}
 @media (min-width:901px){.topo .menu a{font-weight:700;font-size:1.17rem;letter-spacing:.01em}}
+
+/* página dos produtos das marcas: foto inteira sobre o próprio fundo desfocado */
+.modal-midia{overflow:hidden}
+.modal-midia img.m-prod{left:50%;right:auto;width:auto;max-width:none;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}

@@ -36,7 +36,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const real = v => "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   const zap = txt => `https://wa.me/${L.whatsapp}?text=${encodeURIComponent(txt)}`;
-  const porId = id => TODOS.find(p => p.id === id);
+  const EXTRAS = {};                                     // produtos das páginas das marcas
+  const porId = id => TODOS.find(p => p.id === id) || EXTRAS[id];
   const FADE = 0.7; // segundos de fusão para esconder a emenda do loop
 
   TODOS.forEach(p => {
@@ -359,7 +360,11 @@
     aberto = p; qtd = 1; $("#qtd").textContent = 1;
     pararLoop();
     const m = $("#mMidia");
-    m.innerHTML = `<img src="${fotoDe(p)}" alt="${p.nome}">`;
+    m.innerHTML = p.marca
+      ? `<img class="m-prod" src="${p.img}" alt="${p.nome}">` // produto inteiro, sem cortar
+      : `<img src="${fotoDe(p)}" alt="${p.nome}">`;
+    m.style.background = "";
+    if (p.marca) corDaBorda(p.img).then(c => { if (aberto === p && c) m.style.background = c; });
     const lp = loopDe(p);
     if (lp) {
       // mesmo vídeo em loop da página inicial, sem emenda (dois vídeos se revezando)
@@ -384,26 +389,51 @@
       };
       requestAnimationFrame(tick);
     }
-    $("#mFamilia").textContent = `${p.familia} · ${p.publico}`;
+    $("#mFamilia").textContent = p.marca ? `${p.marca} · ${p.familia}` : `${p.familia} · ${p.publico}`;
     $("#mNome").textContent = p.nome;
-    $("#mTipo").textContent = `${p.tipo} · ${p.ml} ml`;
+    $("#mTipo").textContent = p.medida || `${p.tipo} · ${p.ml} ml`;
     $("#mTexto").textContent = p.texto;
     $("#mNotas").innerHTML = p.notas ? `<dt>Saída</dt><dd>${p.notas.saida}</dd><dt>Coração</dt><dd>${p.notas.coracao}</dd><dt>Fundo</dt><dd>${p.notas.fundo}</dd>` : "";
     atualizarPreco();
     modal.hidden = false;
     document.body.style.overflow = "hidden";
-    history.replaceState(null, "", "#" + p.id);
+    hashAntes = location.hash;
+    if (!p.marca) history.replaceState(null, "", "#" + p.id);
+  }
+  let hashAntes = "";
+  // pega a cor das laterais da foto, para o fundo continuar a foto sem emenda
+  const coresBorda = {};
+  function corDaBorda(src) {
+    if (coresBorda[src]) return Promise.resolve(coresBorda[src]);
+    return new Promise(ok => {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const c = document.createElement("canvas"); c.width = 4; c.height = 3;
+          const x = c.getContext("2d", { willReadFrequently: true });
+          x.drawImage(im, 0, 0, im.width * 0.06, im.height, 0, 0, 2, 3);
+          x.drawImage(im, im.width * 0.94, 0, im.width * 0.06, im.height, 2, 0, 2, 3);
+          const d = x.getImageData(0, 0, 4, 3).data;
+          const rgb = (i, j) => { const k = (j * 4 + i) * 4; return `rgb(${d[k]},${d[k + 1]},${d[k + 2]})`; };
+          const g = [0, 1, 2].map(j => rgb(0, j)), h = [0, 1, 2].map(j => rgb(3, j));
+          ok(coresBorda[src] = `linear-gradient(180deg, ${g[0]}, ${g[1]} 50%, ${g[2]}) left / 50% 100% no-repeat, linear-gradient(180deg, ${h[0]}, ${h[1]} 50%, ${h[2]}) right / 50% 100% no-repeat`);
+        } catch (e) { ok(""); }
+      };
+      im.onerror = () => ok("");
+      im.src = src;
+    });
   }
   function atualizarPreco() {
     const p = aberto;
     $("#mPreco").textContent = real(p.preco * qtd);
-    $("#comprarJa").href = zap(`Olá! Quero ${qtd}x ${p.nome} (${p.tipo} ${p.ml} ml) - ${real(p.preco * qtd)}.`);
+    $("#comprarJa").href = zap(`Olá! Quero ${qtd}x ${p.nome} (${p.marca ? p.marca + ", " + p.medida : p.tipo + " " + p.ml + " ml"}) - ${real(p.preco * qtd)}.`);
   }
   function fechar() {
     modal.hidden = true; document.body.style.overflow = "";
     $("#mMidia").innerHTML = "";
-    history.replaceState(null, "", location.pathname + location.search);
-    if (!ocupado) iniciarLoop(P[atual]);
+    const eraMarca = aberto && aberto.marca;
+    if (!eraMarca) history.replaceState(null, "", location.pathname + location.search);
+    if (!ocupado && pm.hidden) iniciarLoop(P[atual]);
   }
   // no celular a janela desce antes de fechar
   const caixa = modal.querySelector(".modal-caixa");
@@ -464,7 +494,7 @@
     }).join("") : `<li style="display:block;color:var(--suave)">Sua sacola está vazia.</li>`;
     $("#itensSacola").querySelectorAll(".tirar").forEach(b => b.onclick = () => { delete sacola[b.dataset.id]; salvar(); });
     $("#totalSacola").textContent = real(total);
-    const linhas = ids.map(id => `• ${sacola[id]}x ${porId(id).nome} (${porId(id).ml} ml) - ${real(porId(id).preco * sacola[id])}`);
+    const linhas = ids.map(id => { const p = porId(id); return `• ${sacola[id]}x ${p.nome} (${p.marca ? p.marca + ", " + p.medida : p.ml + " ml"}) - ${real(p.preco * sacola[id])}`; });
     const f = $("#finalizar");
     f.href = zap(`Olá! Quero fazer este pedido:\n${linhas.join("\n")}\nTotal: ${real(total)}`);
     f.style.pointerEvents = ids.length ? "" : "none";
@@ -528,12 +558,37 @@
       `<button role="tab" aria-selected="${t === tipo}" class="${t === tipo ? "ativa" : ""}" data-tipo="${t}">${rot}</button>`).join("");
     const g = $("#pmProdutos");
     g.classList.remove("troca"); void g.offsetWidth; g.classList.add("troca"); g.dataset.tipo = tipo;
-    g.innerHTML = itensDo(nome, tipo).map(([n, f, p, img], i) => `
-      <a class="pm-produto" style="--i:${i}" target="_blank" rel="noopener" href="${zap(`Olá! Vi no site da Liz do Brasil e quero saber do produto ${n} (${nome}).`)}">
+    g.innerHTML = itensDo(nome, tipo).map(([n, f, p, img], i) => {
+      const id = produtoMarca(nome, tipo, i, n, f, p, img);
+      return `
+      <button type="button" class="pm-produto" style="--i:${i}" data-produto="${id}">
         <img src="${img}" alt="${n}, ${nome}" width="${tipo === "perfume" ? 640 : 480}" height="800" loading="lazy">
         <span class="pm-nome">${n}</span><span class="pm-fam">${f}</span><span class="pm-preco">R$ ${p}</span>
-      </a>`).join("");
+      </button>`; }).join("");
   }
+  // cada produto da marca ganha uma página igual à dos perfumes (descrição, quantidade, sacola)
+  const TEXTOS = {
+    perfume: (n, m) => `${n} é uma fragrância ${m}, marcante e elegante, feita para acompanhar o seu dia e deixar um rastro delicado por onde você passa.`,
+    maquiagem: (n, m) => `${n} ${m}: textura confortável, boa fixação e acabamento bonito para a sua make do dia a dia ou para ocasiões especiais.`,
+    shampoo: (n, m) => `${n} ${m} limpa os fios com suavidade, sem ressecar, e deixa o cabelo leve, macio e perfumado.`,
+    condicionador: (n, m) => `${n} ${m} desembaraça, sela as cutículas e deixa os fios macios e com brilho. Use depois do shampoo da mesma linha.`,
+    hidratante: (n, m) => `${n} ${m} hidrata a pele por horas, com absorção rápida e um perfume gostoso que fica na pele.`,
+    bodysplash: (n, m) => `${n} ${m}: um perfume leve e refrescante para borrifar no corpo sempre que quiser, ideal para o calor.`
+  };
+  const ROTULO = Object.fromEntries((window.CATALOGO_MARCAS || { tipos: [] }).tipos);
+  function produtoMarca(marca, tipo, i, n, f, p, img) {
+    const id = `${MARCAS[marca].pasta}-${tipo}-${i + 1}`;
+    if (!EXTRAS[id]) {
+      const preco = parseFloat(String(p).replace(/\./g, "").replace(",", "."));
+      const familia = tipo === "perfume" ? f.split("·")[0].trim() : (ROTULO[tipo] || tipo);
+      const medida = tipo === "perfume" ? `Perfume · ${f.split("·")[1] ? f.split("·")[1].trim() : ""}`.replace(/ · $/, "") : f;
+      EXTRAS[id] = { id, nome: n, marca, familia, medida, preco, img, grande: img, pc: {}, texto: (TEXTOS[tipo] || TEXTOS.perfume)(n, marca === "O Boticário" ? "d'O Boticário" : "da " + marca) };
+    }
+    return id;
+  }
+  // registra todos já no início, para a sacola reconhecer o que foi guardado antes
+  Object.keys(MARCAS).forEach(nome => CM.tipos.forEach(([t]) => itensDo(nome, t).forEach(([n, f, p, img], i) => produtoMarca(nome, t, i, n, f, p, img))));
+  document.addEventListener("click", e => { const b = e.target.closest("#pmProdutos [data-produto]"); if (b) abrir(b.dataset.produto); });
   document.addEventListener("click", e => { const b = e.target.closest("#pmAbas button"); if (b) mostrarTipo(b.dataset.tipo); });
   function abrirMarca(nome, origem) {
     const m = MARCAS[nome]; if (!m) return;
@@ -565,7 +620,7 @@
   document.querySelectorAll(".marca-cartao").forEach(c => c.addEventListener("click", e => { e.preventDefault(); abrirMarca(c.dataset.marca, c); }));
   $("#pmVoltar").onclick = () => fecharMarca();
   addEventListener("popstate", () => fecharMarca(true));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") fecharMarca(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.hidden) fecharMarca(); });
 
   filtrar();
   desenharSacola();

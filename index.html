@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liz do Brasil · Perfumes e cosméticos</title>
-<link rel="icon" href="assets/marca/favicon.png">
-<link rel="apple-touch-icon" href="assets/marca/apple-touch-icon.png">
+<title>Perfumaria · Perfumes e cosméticos</title>
+<link rel="icon" href="assets/marca/favicon-p.png">
+<link rel="apple-touch-icon" href="assets/marca/apple-touch-icon-p.png">
 <meta name="claude:search" content="Site de perfumaria em que cada frasco aparece sobre pedestal de pedra e seda, e as cores do site mudam com o perfume escolhido. O cliente desliza entre perfumes, filtra por família olfativa, abre o detalhe com notas e monta a sacola para pedir pelo WhatsApp. Parecido com uma loja online de perfumes de luxo.">
-<meta name="description" content="Liz do Brasil: perfumes e cosméticos Avon, Eudora, Natura e O Boticário. Escolha por família olfativa e peça pelo WhatsApp.">
+<meta name="description" content="Perfumaria: perfumes e cosméticos Avon, Eudora, Natura e O Boticário. Escolha por família olfativa e peça pelo WhatsApp.">
 <meta name="theme-color" content="#fa2896">
-<meta property="og:title" content="Liz do Brasil · Encontre a sua essência">
+<meta property="og:title" content="Perfumaria · Encontre a sua essência">
 <meta property="og:description" content="Deslize e descubra sua próxima fragrância.">
-<meta property="og:image" content="assets/marca/apple-touch-icon.png">
+<meta property="og:image" content="assets/marca/apple-touch-icon-p.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -19,22 +19,11 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<!-- Abertura: vídeo da logo em tela inteira, depois o site aparece -->
-<div class="abertura" id="abertura">
-  <video id="aberturaVideo" aria-hidden="true" muted playsinline preload="auto" poster="assets/intro/poster2-pc.webp"></video>
-  <img class="abertura-logo" src="assets/marca/logo-branco.webp" alt="">
-  <p class="abertura-marcas">Avon · Eudora · Natura · O Boticário</p>
-  <button class="abertura-pular" id="aberturaPular">Pular</button>
-</div>
-<script>
-  // decide antes de desenhar a página: 1 vez por visita (?intro força)
-  if (sessionStorage.getItem("liz_intro") && !/[?&]intro/.test(location.search)) document.getElementById("abertura").remove();
-</script>
 <header class="topo">
   <button class="icone so-cel" id="abrirMenu" aria-label="Abrir menu">
     <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
   </button>
-  <a class="marca" href="#bemvindo" aria-label="Liz do Brasil, início"><img src="assets/marca/logo-branco.webp" alt="Liz do Brasil" width="640" height="349"></a>
+  <a class="marca marca-texto" href="#bemvindo" aria-label="Perfumaria, início">Perfumaria</a>
   <nav class="menu" id="menu">
     <a href="#bemvindo" class="ativo">Início</a>
     <a href="#perfumes">Perfumes</a>
@@ -55,7 +44,6 @@
 <main>
   <!-- Página de início (boas-vindas) -->
   <section class="bemvindo" id="bemvindo" aria-labelledby="tBem">
-    <img class="bv-flor" src="assets/marca/flor.webp" alt="" aria-hidden="true">
     <div class="bv-texto">
       <p class="bv-sobre">Perfumes e cosméticos</p>
       <h1 id="tBem">As marcas que você ama, <em>num só lugar.</em></h1>
@@ -158,11 +146,11 @@
 </main>
 
 <footer class="rodape">
-  <img class="rodape-logo" src="assets/marca/logo-rosa.webp" alt="Liz do Brasil" width="640" height="349" loading="lazy">
+  <p class="rodape-nome">Perfumaria</p>
   <p>Perfumes e cosméticos Avon, Eudora, Natura e O Boticário · Pedidos pelo WhatsApp</p>
 </footer>
 
-<!-- Página de cada marca (abre com transição; o topo Liz do Brasil continua) -->
+<!-- Página de cada marca (abre com transição; o topo continua) -->
 <section class="pagina-marca" id="paginaMarca" hidden aria-live="polite">
   <div class="pm-fundo"></div>
   <div class="pm-conteudo">
@@ -174,7 +162,7 @@
     <p class="pm-aviso">Imagens ilustrativas. Consulte os produtos e preços disponíveis pelo WhatsApp.</p>
     <div class="pm-botoes">
       <a class="btn" id="pmZap" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
-      <button class="btn btn--claro" id="pmVoltar">Voltar para a Liz do Brasil</button>
+      <button class="btn btn--claro" id="pmVoltar">Voltar para o início</button>
     </div>
   </div>
 </section>

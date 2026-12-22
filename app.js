@@ -530,7 +530,7 @@
     $("#menu").classList.remove("aberto");
     $("#menu").querySelectorAll("a").forEach(x => x.classList.toggle("ativo", x === a));
   });
-  if ($("#bvZap")) $("#bvZap").href = zap("Olá! Vim pelo site da Liz do Brasil e quero ajuda.");
+  if ($("#bvZap")) $("#bvZap").href = zap("Olá! Vim pelo site e quero ajuda.");
   $("#linkDuvida").href = zap("Olá! Quero ajuda para escolher um perfume.");
   /* ---------- páginas das marcas ---------- */
   // cor de cada marca: a página "cresce" a partir do cartão com essa cor
@@ -596,7 +596,7 @@
     pm.style.setProperty("--cor", m.cor); pm.style.setProperty("--tinta-m", m.tinta);
     pm.style.setProperty("--x", (r.left + r.width / 2) + "px"); pm.style.setProperty("--y", Math.min(Math.max(r.top + r.height / 2, 0), innerHeight) + "px");
     $("#pmLogo").src = m.logo; $("#pmLogo").alt = nome;
-    $("#pmTitulo").textContent = nome + " na Liz do Brasil";
+    $("#pmTitulo").textContent = nome + " na Perfumaria";
     marcaAtual = nome; mostrarTipo("perfume");
     $("#pmZap").href = zap(`Olá! Quero ver os produtos ${nome === "O Boticário" ? "d'O Boticário" : "da " + nome}.`);
     // raio exato até o canto mais longe: o círculo cresce num ritmo uniforme

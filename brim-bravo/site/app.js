@@ -21,7 +21,8 @@ const amostras = $('#amostras');
 const tear = criaTear($('#tear'), (i) => { [...amostras.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#trama').textContent = i < 0 ? '' : PANOS[daVez()[i][0].trama][2]; }); window.__tear = tear;
 function tece() { const it = daVez(), curta = it[1][0].curta; tear?.veste([{ y: .03, h: it[0][0].alt / 100 }, { y: .365, h: it[1][0].alt / 100 }, { y: curta ? .63 : .785, h: .165 }].map((r, k) => ({ ...r, src: foto(...it[k]), pano: PANOS[it[k][0].trama][0], brilho: PANOS[it[k][0].trama][1] })));
   amostras.innerHTML = it.map(([p]) => `<button type="button" aria-pressed="false"><b>${p.trama}</b>${p.nome}</button>`).join(''); }
-amostras.onclick = (e) => { const b = e.target.closest('button'); if (b) tear?.mira([...amostras.children].indexOf(b)); };
+amostras.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; tear?.mira([...amostras.children].indexOf(b));
+  if ($('#tear').getBoundingClientRect().top < 0) $('#tecido').scrollIntoView({ behavior: 'smooth' }); }; // no celular a roupa pode ter saído da tela
 tece(); $('#outro').onclick = () => { conjunto = (conjunto + 1) % LOOKS.length; tece(); };
 
 /* ---------- folga ---------- */

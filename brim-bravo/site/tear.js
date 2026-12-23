@@ -50,7 +50,7 @@ export function criaTear(tela, aoOlhar) {
   }
   function quadro(n) { if (!visivel || document.hidden || !pecas) { roda = false; return; } t += Math.min((n - ant) / 1000, .1); ant = n; desenha(); requestAnimationFrame(quadro); }
   const liga = () => { if (!roda && visivel && pecas && !document.hidden) { roda = true; ant = performance.now(); requestAnimationFrame(quadro); } };
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; liga(); }, { threshold: .25 }).observe(tela); document.addEventListener('visibilitychange', liga);
+  new IntersectionObserver((v) => { visivel = v[v.length - 1].isIntersecting; liga(); }, { threshold: .25 }).observe(tela); document.addEventListener('visibilitychange', liga);
   const segue = (e) => { const r = tela.getBoundingClientRect(); lu.ax = e.clientX - r.left; lu.ay = e.clientY - r.top; mao = 1; };
   tela.addEventListener('pointermove', segue); tela.addEventListener('pointerdown', segue); for (const e of ['pointerleave', 'pointerup', 'pointercancel']) tela.addEventListener(e, (v) => { if (e !== 'pointerup' || v.pointerType !== 'mouse') mao = 0; });
   mede(); new ResizeObserver(mede).observe(tela);

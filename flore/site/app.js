@@ -130,7 +130,7 @@ $$('svg[data-flor]').forEach(s => Flor.cria(s, s.dataset.flor).pinta(1));
 const topo = $('.topo');
 const zapFlutua = $('#zap');
 // O botão do WhatsApp se recolhe quando ficaria por cima de um botão ou de um preço
-const tampa = () => $$('main .btn, main .item, main .categorias button').some(b => { const r = b.getBoundingClientRect(); return r.width && r.right > innerWidth - 84 && r.bottom > innerHeight - 88 && r.top < innerHeight - 12; });
+const tampa = () => $$('main .btn, main .item, main .categorias button, .time-nav button').some(b => { const r = b.getBoundingClientRect(); return r.width && r.left < innerWidth && r.right > innerWidth - 84 && r.bottom > innerHeight - 88 && r.top < innerHeight - 12; });
 const aoRolar = () => { const passou = scrollY > innerHeight * .45; topo.classList.toggle('solido', scrollY > innerHeight * .2); zapFlutua.classList.toggle('visivel', passou && !tampa()); };
 addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
 
@@ -154,10 +154,46 @@ addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
 }
 
 /* ---------- Equipe ---------- */
-$('#time').append(...C.equipe.map(p => el('article', { class: 'pessoa' },
-  el('div', { class: 'pessoa-foto' }, el('img', { src: '/' + p.foto, alt: p.nome + ', ' + p.especialidade, width: 600, height: 800, loading: 'lazy' })),
-  el('h3', {}, p.nome), el('p', {}, p.especialidade),
-  el('button', { class: 'btn btn-linha', type: 'button', 'data-agendar': true, 'data-pessoa': p.nome, 'aria-label': 'Agendar com ' + p.nome }, 'Agendar', el('span', { class: 'so-pc' }, '\u00a0com ' + p.nome)))));
+// Uma profissional por vez em tela cheia. A seção fica presa na tela e cada trecho de rolagem passa para a próxima.
+// Também passa com o dedo para o lado e pelos nomes no alto. Em tela baixa vira um carrossel comum, de lado.
+{
+  const trilho = $('#trilho'), time = $('#time'), nav = $('#time-nav'), n = C.equipe.length, cabe = matchMedia('(min-height:540px)');
+  const paineis = C.equipe.map(p => {
+    const a = el('article', { class: 'pessoa' },
+      el('div', { class: 'pessoa-foto' }, el('img', { src: '/' + (p.fotoGrande || p.foto), alt: 'Foto de ' + p.nome, width: 1140, height: 1254, loading: 'lazy' })),
+      el('div', { class: 'pessoa-texto' },
+        el('h3', {}, p.nome), el('p', {}, p.especialidade),
+        el('ul', {}, ...(p.qualidades || []).map(q => el('li', {}, q))),
+        el('button', { class: 'btn btn-branco btn-grande', type: 'button', 'data-agendar': true, 'data-pessoa': p.nome }, 'Agendar com ' + p.nome)));
+    a.style.setProperty('--cor', p.cor || '#a80c45');
+    return a;
+  });
+  time.append(...paineis);
+  let atual = -1;
+  const passo = () => (trilho.offsetHeight - trilho.firstElementChild.offsetHeight) / Math.max(1, n - 1);
+  const inicio = () => trilho.getBoundingClientRect().top + scrollY - topo.offsetHeight;
+  const mostra = i => {
+    if (i === atual) return; atual = i;
+    time.style.setProperty('--i', i); trilho.style.setProperty('--cor', C.equipe[i].cor || '#a80c45');
+    paineis.forEach((p, k) => { p.inert = cabe.matches && k !== i; p.classList.toggle('ativa', k === i); });
+    botoes.forEach((b, k) => { b.setAttribute('aria-current', String(k === i)); b.classList.toggle('vista', k <= i); });
+  };
+  const vai = i => { if (i >= 0 && i < n) scrollTo({ top: inicio() + i * passo(), behavior: 'smooth' }); };
+  const botoes = C.equipe.map((p, i) => el('button', { type: 'button', onclick: () => vai(i) }, p.nome));
+  nav.append(...botoes);
+  const le = () => { if (cabe.matches) mostra(Math.min(n - 1, Math.max(0, Math.round((scrollY - inicio()) / passo())))); };
+  trilho.style.setProperty('--n', n);
+  addEventListener('scroll', le, { passive: true }); addEventListener('resize', le);
+  cabe.addEventListener('change', () => { atual = -1; mostra(0); le(); });
+  mostra(0); le();
+  let x0 = null, y0 = 0;
+  time.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+  time.addEventListener('touchend', e => {
+    if (x0 === null || !cabe.matches) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) vai(atual + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+}
 
 /* ---------- Experimente o esmalte ---------- */
 // Foto de verdade em três camadas: mão, esmalte (tela recortada na forma das unhas) e luz por cima. Ver fonte/unhas.py

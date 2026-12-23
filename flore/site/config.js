@@ -21,11 +21,20 @@ window.SALAO = {
   // Igual à tabela flo_expediente do banco (lá a semana é 1 = segunda ... 7 = domingo).
   expediente: { 2: [9, 19], 3: [9, 19], 4: [9, 19], 5: [9, 19], 6: [8, 18] },
   // servicos: o que cada profissional faz (igual à tabela flo_prof_servicos). sigla: aparece no calendário do mês do painel.
+  // fotoGrande, cor e qualidades (até 3 frases curtas) aparecem no carrossel da equipe.
   equipe: [
-    { nome: 'Marina', sigla: 'M', especialidade: 'Corte e cor', foto: 'assets/equipe/marina.webp', servicos: ['Corte', 'Escova', 'Hidratação', 'Coloração', 'Mechas'] },
-    { nome: 'Dandara', sigla: 'D', especialidade: 'Cachos e tranças', foto: 'assets/equipe/dandara.webp', servicos: ['Corte', 'Escova', 'Hidratação', 'Corte e finalização de cachos', 'Tranças'] },
-    { nome: 'Júlia', sigla: 'J', especialidade: 'Unhas', foto: 'assets/equipe/julia.webp', servicos: ['Manicure', 'Pedicure', 'Pé e mão', 'Alongamento em gel'] },
-    { nome: 'Helena', sigla: 'H', especialidade: 'Olhar e maquiagem', foto: 'assets/equipe/helena.webp', servicos: ['Design de sobrancelha', 'Sobrancelha com henna', 'Cílios fio a fio', 'Maquiagem', 'Conversa para noivas'] }
+    { nome: 'Marina', sigla: 'M', especialidade: 'Corte e cor', foto: 'assets/equipe/marina.webp', fotoGrande: 'assets/equipe-2/marina.webp', cor: '#a80c45',
+      qualidades: ['Loiros e iluminados naturais', 'Corte que cresce sem perder a forma', 'Explica cada passo antes de começar'],
+      servicos: ['Corte', 'Escova', 'Hidratação', 'Coloração', 'Mechas'] },
+    { nome: 'Dandara', sigla: 'D', especialidade: 'Cachos e tranças', foto: 'assets/equipe/dandara.webp', fotoGrande: 'assets/equipe-2/dandara.webp', cor: '#0b6b45',
+      qualidades: ['Cachos definidos, sem perder volume', 'Tranças leves, que não puxam', 'Ensina a cuidar em casa'],
+      servicos: ['Corte', 'Escova', 'Hidratação', 'Corte e finalização de cachos', 'Tranças'] },
+    { nome: 'Júlia', sigla: 'J', especialidade: 'Unhas', foto: 'assets/equipe/julia.webp', fotoGrande: 'assets/equipe-2/julia.webp', cor: '#d31257',
+      qualidades: ['Cutícula feita com calma', 'Alongamento fino e resistente', 'Desenhos à mão livre'],
+      servicos: ['Manicure', 'Pedicure', 'Pé e mão', 'Alongamento em gel'] },
+    { nome: 'Helena', sigla: 'H', especialidade: 'Olhar e maquiagem', foto: 'assets/equipe/helena.webp', fotoGrande: 'assets/equipe-2/helena.webp', cor: '#6b0a2a',
+      qualidades: ['Sobrancelha no formato do seu rosto', 'Pele leve, que dura a festa toda', 'Paciência com noiva nervosa'],
+      servicos: ['Design de sobrancelha', 'Sobrancelha com henna', 'Cílios fio a fio', 'Maquiagem', 'Conversa para noivas'] }
   ],
   categorias: [
     { nome: 'Cabelo', foto: 'assets/servicos/cabelo-2.webp' },

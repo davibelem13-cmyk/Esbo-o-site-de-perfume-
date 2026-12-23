@@ -1,4 +1,4 @@
-// Imersão: entrada pela flor ao rolar, pétalas que reagem ao dedo ou ao mouse e cartões que inclinam.
+// Imersão: entrada pela flor ao rolar e pétalas que reagem ao dedo ou ao mouse.
 // Tudo aqui é cenário: se este arquivo falhar, o site e o agendamento continuam funcionando.
 (() => {
   const limita = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -115,10 +115,4 @@
   /* ---------- Noivas ---------- */
   const noivas = document.querySelector('.noivas');
   if (noivas) chuva(noivas, [{ tela: noivas.querySelector('.petalas'), quantas: 26, tamanho: 24, alfa: .92 }]);
-
-  /* ---------- Equipe: o cartão inclina com o mouse ---------- */
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches) document.querySelectorAll('.pessoa').forEach(c => {
-    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(900px) rotateY(${(x * 9).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg) translateY(-4px)`; });
-    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
-  });
 })();

@@ -35,7 +35,13 @@ ul, ol { list-style: none; padding: 0; }
 
 /* abertura */
 .abertura { position: relative; height: calc(100svh - var(--topo)); min-height: 520px; max-height: 1100px; overflow: hidden; background: var(--tinta); color: #fff; }
-.logo { position: absolute; z-index: 1; left: 50%; top: 50%; width: 74%; height: auto; transform: translate(-50%, -50%); overflow: visible; animation: chega 1.4s ease-out both; } .pilha { display: none; } @keyframes chega { from { opacity: 0; } }
+/* o nome entra da esquerda para a direita: a janela e o miolo andam em sentidos opostos, só com transform, que a placa de vídeo faz sozinha */
+.nome { position: absolute; z-index: 1; left: 50%; top: 50%; width: 76%; transform: translate(-50%, -50%); pointer-events: none; }
+.nome-janela { overflow: hidden; } .nome-miolo { padding: 1.35%; } .nome-janela, .nome-miolo, .nome-luz { animation: 1.7s .25s cubic-bezier(.45,.05,.25,1) both; will-change: transform; }
+.nome-janela { animation-name: janela; } .nome-miolo { animation-name: miolo; } .nome-luz { animation-name: luz; position: absolute; inset: -45% 0; }
+.nome-luz::before { content: ''; position: absolute; inset: 0 auto 0 -60px; width: 120px; background: radial-gradient(3px 50% at 50% 50%, #fff, #dfeaffb0 45%, transparent), radial-gradient(closest-side, #a9c2ff42, transparent); }
+@keyframes janela { from { transform: translateX(-100%); } } @keyframes miolo { from { transform: translateX(100%); } } @keyframes luz { from { transform: none; opacity: 0; } 12%, 80% { opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+.logo { display: block; width: 100%; height: auto; overflow: visible; } .pilha { display: none; }
 #banner { position: absolute; inset: 0; width: 100%; height: 100%; } .sem-gl { background: radial-gradient(circle at 60% 30%, #4a5058, #101113 70%); }
 .abertura::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(transparent, #101113d9); pointer-events: none; }
 .abertura-pe { z-index: 1; position: absolute; left: var(--lado); right: var(--lado); bottom: clamp(24px, 5vh, 54px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
@@ -169,7 +175,7 @@ dialog::backdrop { background: #101113b8; }
   .comprar ol { grid-template-columns: 1fr; }
   .ficha[open] { grid-template-columns: 1fr; } .ficha .foto { min-height: 0; padding: 24px; } .ficha .foto img { max-height: 38svh; } .ficha .info { padding: 22px 20px 26px; }
 }
-@media (max-width: 719px) { .larga { display: none; } .pilha { display: block; width: 80%; } }
+@media (max-width: 719px) { .nome { width: 82%; } .larga { display: none; } .pilha { display: block; } }
 @media (max-width: 420px) { .topo { gap: 12px; } .marca { font-size: 1.1rem; } .botao-sacola { padding: 0 11px; } }
 @media (max-width: 420px) { .sacola { padding: 22px 18px; } .sacola li { grid-template-columns: 58px 1fr; gap: 10px; } .sacola li > img { width: 58px; } .sacola select { width: 112px; padding-left: 8px; } .qtd span { min-width: 28px; } }
 @media (max-width: 420px) { .provador h2 { font-size: 8.4vw; } }

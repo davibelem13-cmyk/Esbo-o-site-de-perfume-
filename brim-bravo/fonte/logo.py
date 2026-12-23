@@ -21,7 +21,6 @@ def desenha(classe, linhas, extra):
     alto = (cap + (len(linhas) - 1) * 1.12 * em) * k
     return f'<svg class="logo {classe}" viewBox="0 0 1000 {alto:.0f}" {extra}><path fill="#f6f8fa" stroke="#f6f8fa" stroke-width="{em * k * .045:.1f}" d="{p.getCommands()}"/></svg>'  # o contorno engrossa a letra, que só existe fina
 
-novo = desenha('larga', ['BRIM BRAVO'], 'role="img" aria-label="Brim Bravo"') + '\n  ' + desenha('pilha', ['BRIM', 'BRAVO'], 'role="img" aria-label="Brim Bravo"')
-h = open('site/index.html').read(); h = re.sub(r'\s*<svg class="logo.*?</svg>', '', h, flags=re.S)
-tela = '<canvas id="banner" aria-hidden="true"></canvas>'; assert tela in h
-open('site/index.html', 'w').write(h.replace(tela, tela + '\n  ' + novo))
+novo = desenha('larga', ['BRIM BRAVO'], 'role="img" aria-label="Brim Bravo"') + desenha('pilha', ['BRIM', 'BRAVO'], 'role="img" aria-label="Brim Bravo"')
+h = open('site/index.html').read(); h, n = re.subn(r'(<div class="nome-miolo">).*?(</div>)', lambda m: m[1] + novo + m[2], h, flags=re.S); assert n == 1
+open('site/index.html', 'w').write(h)

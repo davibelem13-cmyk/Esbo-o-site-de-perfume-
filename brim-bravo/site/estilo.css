@@ -1,10 +1,10 @@
-@font-face { font-family: Archivo; src: url(assets/fontes/archivo.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Michroma; src: url(assets/fontes/michroma.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: Instrument; src: url(assets/fontes/instrument.woff2) format('woff2'); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
 :root { --fundo: #e8eaed; --tinta: #101113; --parede: #f4f5f6; --aco: #8b929b; --luz: #dfe6f2; --erro: #a3192c; --lado: clamp(18px, 4.5vw, 72px); --topo: 64px; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--topo); -webkit-text-size-adjust: 100%; }
 body { font: 400 1.06rem/1.5 Instrument, system-ui, sans-serif; color: var(--tinta); background: var(--fundo); transition: background-color .9s; overflow-x: clip; }
-h1, h2, h3, .marca, .nome-grande, .total strong { font-family: Archivo, sans-serif; font-weight: 700; line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
+h1, h2, h3, .marca, .nome-grande, .total strong { font-family: Michroma, sans-serif; font-weight: 400; line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
 h2 { font-size: clamp(1.55rem, 3.2vw, 3rem); }
 button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; background: none; border: 0; }
@@ -95,7 +95,7 @@ h1 { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 11em; line-height: 1.2
 
 /* provador */
 .letreiro { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: space-around; color: #fff; opacity: .55; -webkit-mask: linear-gradient(90deg, transparent, #000 22%); mask: linear-gradient(90deg, transparent, #000 22%); }
-.letreiro p { display: flex; width: max-content; font: 700 clamp(3.4rem, 8vw, 8.6rem)/1.1 Archivo, sans-serif; letter-spacing: -.03em; text-transform: uppercase; animation: corre 46s linear infinite; }
+.letreiro p { display: flex; width: max-content; font: 400 clamp(3.4rem, 8vw, 8.6rem)/1.1 Michroma, sans-serif; letter-spacing: -.03em; text-transform: uppercase; animation: corre 46s linear infinite; }
 .letreiro p:nth-child(even) { animation-direction: reverse; } .letreiro span { padding-right: .3em; white-space: nowrap; }
 @keyframes corre { to { transform: translateX(-50%); } }
 .provador h2 { font-size: clamp(2.1rem, 4.6vw, 4.6rem); } .look-frase { font-size: 1.25rem; margin-top: -10px; }
@@ -118,7 +118,7 @@ h1 { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 11em; line-height: 1.2
 /* compra */
 .comprar { position: relative; background: var(--tinta); color: #fff; padding: clamp(60px, 8vw, 110px) var(--lado); display: grid; gap: 38px; justify-items: start; }
 .comprar ol { counter-reset: p; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 5vw; width: 100%; }
-.comprar li { counter-increment: p; } .comprar li::before { content: counter(p); display: block; font: 700 3.4rem/1 Archivo; color: var(--aco); margin-bottom: 14px; }
+.comprar li { counter-increment: p; } .comprar li::before { content: counter(p); display: block; font: 400 3.4rem/1 Michroma; color: var(--aco); margin-bottom: 14px; }
 .comprar h3 { font-size: 1.35rem; margin-bottom: 8px; } .comprar p { max-width: 28em; }
 .comprar .botao.cheio { background: #fff; color: var(--tinta); border-color: #fff; } .comprar .botao.cheio::before { background: #c3cad3; }
 .rodape { background: var(--tinta); color: #cfd8e6; padding: 0 var(--lado) 34px; overflow: hidden; }

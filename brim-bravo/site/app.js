@@ -1,4 +1,4 @@
-import { LOJA, PECAS, FILTROS, LOOKS, PANOS } from './dados.js';
+import { LOJA, PECAS, FILTROS, LOOKS, SORTEIO, PANOS } from './dados.js';
 import { criaBanner } from './banner.js';
 import { criaTear } from './tear.js';
 import { criaArara } from './arara3d.js';
@@ -127,7 +127,8 @@ espelho.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')
 addEventListener('pointerup', (e) => { if (!dedo) return; const d = e.clientX - dedo[0]; if (Math.abs(d) > 40) { const r = corpo.getBoundingClientRect(), y = (dedo[1] - r.top) / r.height; troca(y < .4 ? 'cima' : y < .8 ? 'baixo' : 'pe', d < 0 ? 1 : -1); } dedo = null; });
 addEventListener('pointercancel', () => { dedo = null; puxa = null; });
 $('#escolhas').addEventListener('click', (e) => { const b = e.target.closest('[data-ver]'); if (b) abreFicha(...look[b.dataset.ver]); });
-$('#sorteia').onclick = () => { marcaOcasiao(-1); ['cima', 'baixo', 'pe'].forEach((o, k) => { const v = VARIA[o].filter(([a, c]) => a !== look[o][0] || c !== look[o][1]); setTimeout(() => veste(o, ...v[Math.floor(Math.random() * v.length)], k % 2 ? -1 : 1), k * 130); }); };
+let monte = []; // embaralha todos os conjuntos e só repete depois de mostrar o último
+$('#sorteia').onclick = () => { const agora = ['cima', 'baixo', 'pe'].map((o) => look[o].join(':')).join(); if (!monte.length) monte = SORTEIO.map((s) => [Math.random(), s]).sort((p, q) => p[0] - q[0]).map((p) => p[1]); if (monte.at(-1).slice(0, 3).join() === agora) monte.unshift(monte.pop()); const s = monte.pop(); marcaOcasiao(-1); $('#look-nome').textContent = 'Look sorteado'; $('#look-frase').textContent = s[3]; ['cima', 'baixo', 'pe'].forEach((o, k) => setTimeout(() => veste(o, ...s[k].split(':'), k % 2 ? -1 : 1), k * 130)); };
 marcaOcasiao(0); LOOKS[0].slice(3).forEach((x, k) => veste(['cima', 'baixo', 'pe'][k], ...x.split(':')));
 $('#look-sacola').onclick = () => { for (const o of ['cima', 'baixo', 'pe']) poe(...look[o], ''); abreSacola(); };
 

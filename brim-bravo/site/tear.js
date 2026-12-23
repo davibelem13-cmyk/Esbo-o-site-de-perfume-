@@ -54,5 +54,5 @@ export function criaTear(tela, aoOlhar) {
   const segue = (e) => { const r = tela.getBoundingClientRect(); lu.ax = e.clientX - r.left; lu.ay = e.clientY - r.top; mao = 1; };
   tela.addEventListener('pointermove', segue); tela.addEventListener('pointerdown', segue); for (const e of ['pointerleave', 'pointerup', 'pointercancel']) tela.addEventListener(e, (v) => { if (e !== 'pointerup' || v.pointerType !== 'mouse') mao = 0; });
   mede(); new ResizeObserver(mede).observe(tela);
-  return { ate(s) { t = s; for (let i = 0; i < 60; i++) desenha(); }, async veste(lista) { const c = await Promise.all(lista.map(async (p) => { const im = new Image(); im.src = p.src; await im.decode(); return { ...p, im }; })); pecas = c; t = 0; raio = 0; junta = -1; lu.x = L / 2; lu.y = A * .15; liga(); } };
+  return { ate(s) { t = s; for (let i = 0; i < 60; i++) desenha(); }, async veste(lista) { const c = await Promise.all(lista.map(async (p) => { const im = new Image(); im.src = p.src; await im.decode(); return { ...p, im }; })); pecas = c; t = 0; raio = 0; junta = -1; lu.x = L / 2; lu.y = A * .15; if (L) desenha(); liga(); } };
 }

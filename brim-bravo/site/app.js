@@ -30,12 +30,11 @@ $('#regua').addEventListener('input', pintaFolga); pintaFolga(); $('#folga-ver')
 /* ---------- arara ---------- */
 const GANCHO = '<path d="M110 40V27c0-5 8-6 8-13 0-5-3.500-8-8-8s-8 3-8 7" fill="none" stroke="#6f757d" stroke-width="2.500" stroke-linecap="round"/>';
 const CABIDE = { cima: GANCHO, baixo: GANCHO + '<path d="M52 41h116" stroke="#6f757d" stroke-width="4"/><path d="M68 40v17M152 40v17" stroke="#2a2c30" stroke-width="9"/>', pe: '' };
-const lista = $('#cabides'), corDe = {}; let filtro = 'tudo';
-PECAS.forEach((p) => { corDe[p.id] = p.cores[0][0]; });
+const lista = $('#cabides'); let filtro = 'tudo';
 const botoesCor = (p, sel) => (p.cores.length > 1 ? p.cores.map((c) => `<button type="button" class="cor" data-cor="${c[0]}" aria-label="${p.nome} ${c[1]}" aria-pressed="${c[0] === sel}" style="--c:${c[2]}"></button>`).join('') : '');
 function montaArara() {
   const cats = FILTROS.filter(([id]) => id !== 'tudo' && (filtro === 'tudo' || id === filtro)); let n = 0;
-  lista.innerHTML = cats.map(([id, nome]) => { const itens = PECAS.filter((p) => p.tipo === id); return (itens.length ? `<li class="separa"><h3>${nome}</h3></li>` : '') + itens.map((p) => `<li data-id="${p.id}"><button type="button" class="pendura ${p.onde}${p.curta ? ' curta' : ''}" aria-label="Ver ${p.nome}, ${reais(p.preco)}"><span class="vao"><svg viewBox="0 0 220 130" aria-hidden="true">${CABIDE[p.onde]}</svg><img src="${foto(p, corDe[p.id])}" alt="" ${n++ > 4 ? 'loading="lazy"' : ''}></span></button><h4>${p.nome}</h4><p class="preco">${reais(p.preco)}</p><div class="cores">${botoesCor(p, corDe[p.id])}</div></li>`).join(''); }).join('');
+  lista.innerHTML = cats.map(([id, nome]) => { const itens = PECAS.filter((p) => p.tipo === id).flatMap((p) => p.cores.map((c) => [p, c])); return (itens.length ? `<li class="separa"><h3>${nome}</h3></li>` : '') + itens.map(([p, c]) => `<li data-id="${p.id}" data-cor="${c[0]}"><button type="button" class="pendura ${p.onde}${p.curta ? ' curta' : ''}" aria-label="Ver ${p.nome}, ${c[1]}, ${reais(p.preco)}"><span class="vao"><svg viewBox="0 0 220 130" aria-hidden="true">${CABIDE[p.onde]}</svg><img src="${foto(p, c[0])}" alt="" ${n++ > 4 ? 'loading="lazy"' : ''}></span></button><h4>${p.nome}</h4><p class="tom">${c[1]}</p><p class="preco">${reais(p.preco)}</p></li>`).join(''); }).join('');
   giro = $$('.pendura', lista).map((el, i) => ({ el, a: 0, v: (i % 2 ? 1 : -1) * .7 })); lista.scrollLeft = 0; antes = 0; balanca();
 }
 $('#filtros').innerHTML = FILTROS.map(([id, n]) => `<button type="button" data-f="${id}" aria-pressed="${id === filtro}">${n}</button>`).join('');
@@ -55,9 +54,8 @@ addEventListener('pointermove', (e) => { if (!puxa) return; const d = e.clientX 
 addEventListener('pointerup', () => { if (!puxa) return; let v = puxa.v; puxa = null; lista.classList.remove('puxando'); const solto = () => { if (Math.abs(v) < .6 || puxa) return; lista.scrollLeft -= v; v *= .94; requestAnimationFrame(solto); }; if (arrastou) solto(); });
 lista.addEventListener('dragstart', (e) => e.preventDefault());
 lista.addEventListener('click', (e) => {
-  if (arrastou) { arrastou = false; return; } const li = e.target.closest('li[data-id]'); if (!li) return; const p = peca(li.dataset.id), c = e.target.closest('.cor');
-  if (c) { corDe[p.id] = c.dataset.cor; $('.vao img', li).src = foto(p, c.dataset.cor); $$('.cor', li).forEach((x) => x.setAttribute('aria-pressed', x === c)); const g = giro.find((x) => li.contains(x.el)); g.v += .7; balanca(); return; }
-  if (e.target.closest('.pendura')) abreFicha(p.id, corDe[p.id]);
+  if (arrastou) { arrastou = false; return; } const li = e.target.closest('li[data-id]'); if (!li) return; 
+  if (e.target.closest('.pendura')) abreFicha(li.dataset.id, li.dataset.cor);
 });
 $('#vai').onclick = () => lista.scrollBy({ left: lista.clientWidth * .7, behavior: 'smooth' }); $('#volta').onclick = () => lista.scrollBy({ left: -lista.clientWidth * .7, behavior: 'smooth' });
 $('#grade').onclick = () => { const g = lista.classList.toggle('grade'); $('#grade').setAttribute('aria-pressed', g); $('#grade').textContent = g ? 'Ver na arara' : 'Ver tudo em grade'; $('.arara').classList.toggle('em-grade', g); lista.scrollLeft = 0; $('#arara').scrollIntoView(); };

@@ -103,11 +103,13 @@ h1 { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 11em; line-height: 1.2
 /* arara em 3D: a lista fica invisível por cima do desenho e cuida da rolagem e do toque */
 #arara3d, .legenda { display: none; }
 .tresd:not(.em-grade) #arara3d { display: block; position: absolute; inset: 0; width: 100%; height: 100%; } .tresd .varao { display: none; }
-.tresd .cabides:not(.grade) { position: relative; z-index: 1; gap: 0; padding: 0 calc(50% - var(--passo) / 2); height: clamp(440px, 40vw, 580px); --passo: 120px; }
+.tresd .cabides:not(.grade) { position: relative; z-index: 1; gap: 0; padding: 0 calc(50% - var(--passo) / 2); height: clamp(430px, min(47vw, 64svh), 680px); --passo: 120px; }
 .tresd .cabides:not(.grade) li[data-id] { flex: 0 0 var(--passo); } .tresd .cabides:not(.grade) li[data-id] > :not(.pendura), .tresd .cabides:not(.grade) .vao > *, .tresd .cabides:not(.grade) .separa { display: none; }
 .tresd .cabides:not(.grade) .pendura, .tresd .cabides:not(.grade) .vao { height: 100%; } .tresd .cabides:not(.grade) .pendura { cursor: inherit; outline: none; } .varao-caixa:has(.cabides:not(.grade) :focus-visible) { outline: 2px solid var(--tinta); outline-offset: -4px; }
 .filtros button.agora { box-shadow: inset 0 -3px 0 var(--tinta); }
-.tresd:not(.em-grade) .legenda { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 18px; min-height: 4em; padding: 6px var(--lado) 0; font-size: 1.1rem; } .legenda span { color: #4d5259; } .legenda .botao { margin-left: 8px; }
+.tresd:not(.em-grade) .legenda { display: grid; justify-items: center; gap: 10px; min-height: 9.6em; align-content: start; padding: 16px var(--lado) 0; text-align: center; } .legenda strong { font: 400 clamp(1.35rem, 2.4vw, 2.1rem)/1.2 Michroma, sans-serif; }
+.legenda p { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; font-size: 1.1rem; } .legenda span { color: #4d5259; } .legenda b { margin-left: 10px; }
+.tresd:not(.em-grade) .setas { position: relative; margin-top: -56px; pointer-events: none; } .tresd .setas > * { pointer-events: auto; }
 
 /* provador */
 .letreiro { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: space-around; color: #fff; opacity: .55; -webkit-mask: linear-gradient(90deg, transparent, #000 22%); mask: linear-gradient(90deg, transparent, #000 22%); }
@@ -184,7 +186,7 @@ dialog::backdrop { background: #101113b8; }
   .comprar ol { grid-template-columns: 1fr; }
   .ficha[open] { grid-template-columns: 1fr; } .ficha .foto { min-height: 0; padding: 24px; } .ficha .foto img { max-height: 38svh; } .ficha .info { padding: 22px 20px 26px; }
 }
-@media (max-width: 719px) { .tresd .cabides:not(.grade) { --passo: 96px; } .legenda .botao { flex-basis: 100%; margin: 6px 0 0; } .nome { width: 82%; } .larga { display: none; } .pilha { display: block; } }
+@media (max-width: 719px) { .tresd .cabides:not(.grade) { --passo: 96px; } .tresd:not(.em-grade) .setas { margin-top: 8px; } .legenda .botao { width: 100%; } .nome { width: 82%; } .larga { display: none; } .pilha { display: block; } }
 @media (max-width: 420px) { .topo { gap: 12px; } .marca { font-size: 1.1rem; } .botao-sacola { padding: 0 11px; } }
 @media (max-width: 420px) { .sacola { padding: 22px 18px; } .sacola li { grid-template-columns: 58px 1fr; gap: 10px; } .sacola li > img { width: 58px; } .sacola select { width: 112px; padding-left: 8px; } .qtd span { min-width: 28px; } }
 @media (max-width: 420px) { .provador h2 { font-size: 8.4vw; } }

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brim Bravo | Roupa masculina</title>
-<meta name="description" content="Camisas, calças, jaquetas e calçados masculinos. Monte o look no site e peça pelo WhatsApp.">
-<meta name="theme-color" content="#c7d3df">
-<meta property="og:title" content="Brim Bravo | Roupa masculina">
-<meta property="og:description" content="Monte o look no site e peça pelo WhatsApp.">
-<meta property="og:image" content="https://brim-bravo.vercel.app/assets/og.jpg">
+<title>Brim Bravo | Roupa larga masculina</title>
+<meta name="description" content="Oversized, short cargo, jorts e jeans baggy. Monte o look no site e peça pelo WhatsApp.">
+<meta name="theme-color" content="#b9d2ea">
+<meta property="og:title" content="Brim Bravo | Roupa larga masculina">
+<meta property="og:description" content="Oversized, short cargo, jorts e baggy. Peça pelo WhatsApp.">
+<meta property="og:image" content="https://brim-bravo.vercel.app/assets/og.jpg?v=2">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
@@ -20,7 +20,7 @@
 <a class="pular" href="#arara">Ir para as roupas</a>
 <header class="topo">
   <a class="marca" href="#inicio">Brim Bravo</a>
-  <nav aria-label="Seções"><a href="#oficio">A peça por dentro</a><a href="#arara">Roupas</a><a href="#provador">Monte o look</a></nav>
+  <nav aria-label="Seções"><a href="#arara">Roupas</a><a href="#folga">Tamanho</a><a href="#oficio">Por dentro</a><a href="#provador">Looks</a></nav>
   <button class="botao-sacola" type="button" data-abre="sacola">Sacola <span id="conta" aria-live="polite">0</span></button>
 </header>
 
@@ -28,13 +28,37 @@
 <section class="abertura" id="inicio">
   <div class="trilho" aria-hidden="true"></div>
   <canvas id="pano" aria-hidden="true"></canvas>
+  <div class="soltas" id="soltas"></div>
   <div class="abertura-pe">
-    <h1>Roupa de homem, feita para usar muito.</h1>
+    <h1>Largo de propósito.</h1>
     <div class="abertura-lado">
-      <p id="dica">Passe o dedo no pano. Depois troque o tecido.</p>
+      <p id="dica">Jogue as peças de um lado para o outro. Um toque abre a peça.</p>
       <div class="tecidos" id="tecidos" role="group" aria-label="Trocar o tecido"></div>
-      <div class="acoes"><a class="botao cheio" href="#arara">Ver as roupas</a><a class="botao" href="#provador">Montar um look</a></div>
+      <div class="acoes"><a class="botao cheio" href="#arara">Ver as roupas</a><a class="botao" href="#provador">Ver os looks</a></div>
     </div>
+  </div>
+</section>
+
+<section class="arara" id="arara">
+  <div class="cabeca"><h2>Puxe a arara</h2><div class="filtros" id="filtros" role="group" aria-label="Filtrar roupas"></div></div>
+  <div class="varao-caixa">
+    <div class="varao" aria-hidden="true"></div>
+    <ul class="cabides" id="cabides"></ul>
+  </div>
+  <div class="setas"><button type="button" class="seta" id="volta" aria-label="Peças anteriores">‹</button><button type="button" class="seta" id="vai" aria-label="Próximas peças">›</button></div>
+</section>
+
+<section class="folga" id="folga">
+  <div class="folga-peca" id="folga-peca">
+    <img src="assets/pecas/camiseta-estonada-indigo.webp" alt="Camiseta estonada índigo" width="640" height="640">
+    <svg viewBox="0 0 640 640" aria-hidden="true"><path d="M252 34 172 66 92 218l70 38 28-44v372h260V212l28 44 70-38-80-152-80-32c-18 34-118 34-136 0Z"/></svg>
+  </div>
+  <div class="folga-texto">
+    <h2>Quanta folga você quer?</h2>
+    <label for="regua">Arraste e compare com o tracejado, que é uma camiseta comum.</label>
+    <input type="range" id="regua" min="0" max="100" value="50" aria-describedby="folga-diz">
+    <div id="folga-diz" aria-live="polite"><h3></h3><p></p></div>
+    <button class="botao cheio" type="button" id="folga-ver">Ver esta camiseta</button>
   </div>
 </section>
 
@@ -50,24 +74,17 @@
   </div>
 </section>
 
-<section class="arara" id="arara">
-  <div class="cabeca"><h2>Puxe a arara</h2><div class="filtros" id="filtros" role="group" aria-label="Filtrar roupas"></div></div>
-  <div class="varao-caixa">
-    <div class="varao" aria-hidden="true"></div>
-    <ul class="cabides" id="cabides"></ul>
-  </div>
-  <div class="setas"><button type="button" class="seta" id="volta" aria-label="Peças anteriores">‹</button><button type="button" class="seta" id="vai" aria-label="Próximas peças">›</button></div>
-</section>
-
 <section class="provador" id="provador">
   <div class="provador-texto">
-    <h2>Para onde você vai?</h2>
-    <div class="ocasioes" id="ocasioes" role="group" aria-label="Ocasião"></div>
+    <h2 id="look-nome">Concreto</h2>
+    <p class="look-frase" id="look-frase"></p>
+    <div class="ocasioes" id="ocasioes" role="group" aria-label="Looks prontos"></div>
     <ul class="escolhas" id="escolhas"></ul>
     <p class="total">Look completo <strong id="total"></strong></p>
     <div class="acoes"><button class="botao cheio" type="button" id="look-sacola">Pôr o look na sacola</button><button class="botao" type="button" id="sorteia">Sortear outro</button></div>
   </div>
   <div class="espelho" id="espelho">
+    <div class="letreiro" id="letreiro" aria-hidden="true"></div>
     <div class="corpo" id="corpo"></div>
     <div class="trocas" id="trocas"></div>
   </div>

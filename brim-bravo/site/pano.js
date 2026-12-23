@@ -35,8 +35,8 @@ function desenhaTecido(tec, larg, alt, dpr) {
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   const estreito = larg < 700, linhas = estreito ? ['BRIM', 'BRAVO'] : ['BRIM BRAVO'];
   let tam = 100; const fonte = (t) => { x.font = `900 ${t}px Anybody`; if ('fontStretch' in x) x.fontStretch = 'ultra-expanded'; };
-  fonte(tam); const maior = Math.max(...linhas.map((l) => x.measureText(l).width)); tam = Math.min(tam * larg * (estreito ? .8 : .84) / maior, alt * (estreito ? .3 : .5)); fonte(tam);
-  const base = alt * .53 - (linhas.length - 1) * tam * .46 + tam * .33;
+  fonte(tam); const maior = Math.max(...linhas.map((l) => x.measureText(l).width)); tam = Math.min(tam * larg * (estreito ? .8 : .84) / maior, alt * (estreito ? .3 : .52)); fonte(tam);
+  const base = alt * (estreito ? .42 : .4) - (linhas.length - 1) * tam * .46 + tam * .33;
   linhas.forEach((l, i) => {
     const Y = base + i * tam * .92;
     x.fillStyle = 'rgba(0,0,0,.28)'; x.fillText(l, larg / 2 + 2, Y + 4);
@@ -133,6 +133,7 @@ export function criaPano(tela, inicial) {
   let espera;
   return {
     troca(novo) { if (novo === tec) return; tec = novo; solto = true; clearTimeout(espera); espera = setTimeout(() => { textura(); enrola(); }, 620); },
+    empurra(x, y, vx, vy) { dedo.x = x; dedo.y = y; dedo.vx = Math.max(-40, Math.min(40, vx)); dedo.vy = Math.max(-40, Math.min(40, vy)); dedo.on = 1.1; },
     avanca(n) { for (let i = 0; i < n; i++) passo(); desenha(); },
   };
 }

@@ -21,7 +21,8 @@ void main(){
     float f = mix(.735, .916, smoothstep(0., 56., q.y - chao)) + .07 * exp(-pow((q.x - mede2.x * .5) / 260., 2.)) * exp(-pow((q.y - chao - 20.) / 16., 2.)); float k = smoothstep(-.8, .8, q.y - chao);
     p = mix(p, f, k) + (fract(sin(dot(floor(q), vec2(12.99, 78.23))) * 43758.5) - .5) * .008; o = vec4(vec3(p) * vec3(.992, 1., 1.014), 1.); return; }
   if (modo > .5) { a = texture(foto, v).a * .34 * (1. - some); o = vec4(vec3(.03, .035, .05) * a, a); return; } // sombra já borrada
-  if (cor.a > 0.) { float e = pow(max(dot(n, normalize(vec3(-.35, -.6, .75))), 0.), 26.); base = cor.rgb * (.42 + .62 * max(dot(n, normalize(vec3(-.4, -.75, .55))), 0.)) + e * cor.a; }
+  if (cor.a > .6) { float h = n.y + .6 * n.x - .3 * n.z; float e = mix(.98, .55, smoothstep(-.95, -.1, h)); e = mix(e, .16, smoothstep(-.12, .06, h) * (1. - smoothstep(.1, .5, h))); e = mix(e, .8, smoothstep(.35, .9, h)); base = cor.rgb * e * 1.18 + .5 * pow(max(dot(n, normalize(vec3(-.45, -.6, .66))), 0.), 40.); base *= mix(.5, 1., smoothstep(0., .55, n.z)); } // cromado: reflete luz, horizonte escuro e chão
+  else if (cor.a > 0.) { base = cor.rgb * (.55 + .7 * max(-n.y, 0.)) + .42 * smoothstep(.955, .99, dot(n, normalize(vec3(-.08, -.62, .78)))) + .07 * pow(1. - max(n.z, 0.), 3.); } // preto polido, com o reflexo comprido da luz
   else { vec4 t = texture(foto, v); if (t.a < .004) discard; base = t.rgb / t.a; a = smoothstep(.35, .85, t.a); float f = clamp(n.z, 0., 1.);
     base *= mix(.5, 1., smoothstep(.02, .82, f)); base += (1. - smoothstep(.15, .75, f)) * vec3(.035, .038, .045); base *= clamp(1. + prof / 1500., .8, 1.04); }
   base = mix(base, vec3(.76, .77, .785), longe); a *= 1. - some; o = vec4(base * a, a); }`;
@@ -37,9 +38,15 @@ export function criaArara(tela, lista, aoFocar) {
   function tubo(pts, raio, lados = 10) {
     const d = [], ix = []; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; for (let k = 0; k <= lados; k++) { const g = k / lados * Math.PI * 2, c = Math.cos(g), s = Math.sin(g); d.push(p[0] + nx * c * raio, p[1] + ny * c * raio, s * raio, nx * c, ny * c, s, 0, 0); if (i && k) { const m = lados + 1, q = i * m + k; ix.push(q, q - 1, q - m, q - 1, q - m - 1, q - m); } } }); return malha(d, ix);
   }
-  const arco = []; for (let i = 0; i <= 18; i++) { const g = Math.PI * (1.12 - i / 18 * 1.42); arco.push([Math.cos(g) * -8.5, -Math.sin(g) * 8.5]); }
-  const gancho = tubo([...arco.reverse().map(([x, y]) => [-x, y]), [4, 11], [0, 17], [0, 38]].map((p) => p), 1.7);
-  const ombro = tubo([[-1, .62], [-.72, .4], [-.34, .13], [-.1, .02], [0, 0], [.1, .02], [.34, .13], [.72, .4], [1, .62]].map(([x, y]) => [x * 44, y * 44]), 4.6), barra = tubo([[-1, 0], [1, 0]], 1, 12), garra = tubo([[0, -1], [0, 1]], 1, 4);
+  // corpo com espessura que muda ao longo do caminho: [x, y, meia altura, meia profundidade]
+  function corpo(pts, lados = 16) { const d = [], ix = []; pts.forEach(([x, y, a, f], i) => { const p = pts[Math.max(0, i - 1)], q = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / l, ny = (q[0] - p[0]) / l; for (let k = 0; k <= lados; k++) { const g = k / lados * Math.PI * 2, c = Math.cos(g), s = Math.sin(g), m = Math.hypot(c / a, s / f); d.push(x + nx * c * a, y + ny * c * a, s * f, nx * c / a / m, ny * c / a / m, s / f / m, 0, 0); if (i && k) { const w = lados + 1, o = i * w + k; ix.push(o, o - 1, o - w, o - 1, o - w - 1, o - w); } } }); return malha(d, ix); }
+  const RG = 11.5, CG = 3.6, volta = []; for (let i = 0; i <= 30; i++) { const g = Math.PI * (1.16 - i / 30 * 1.5); volta.push([Math.cos(g) * RG, CG - Math.sin(g) * RG]); } // o gancho passa por cima do varão e desce até o meio
+  const fim = volta[30], desce = []; for (let i = 1; i <= 10; i++) { const t = i / 10, u = 1 - t; desce.push([u * u * u * fim[0] + 3 * u * u * t * 1.6, u * u * u * fim[1] + 3 * u * u * t * 16.2 + 3 * u * t * t * 19 + t * t * t * 25]); }
+  const fio = [...volta, ...desce, [0, 33], [0, 42]], gancho = corpo(fio.map(([x, y], i) => [x, y, i ? 2.1 : 1.2, i ? 2.1 : 1.2]), 12), ponta = corpo([[-1, .1], [-.7, .72], [0, 1], [.7, .72], [1, .1]].map(([x, a]) => [volta[0][0] + x * 3.1, volta[0][1], a * 3.1, a * 3.1]), 12);
+  const anel = corpo([[0, -4, 2.2, 2.2], [0, -3.6, 4.2, 4.2], [0, 2.4, 4.6, 4.6], [0, 3, 3, 3]], 14);
+  const curva = (n, y, a, f) => { const p = []; for (let i = -n; i <= n; i++) { const t = i / n, k = Math.abs(t), z = Math.sqrt(Math.max(.02, 1 - Math.pow(k, 14))); p.push([t, y(k), a(k) * z, f(k) * z]); } return p; };
+  const ombro = (L) => corpo(curva(22, (k) => 38 * Math.pow(k, 1.6), (k) => 7.5 + 1.5 * k, (k) => 6 + 3 * k).map(([x, ...q]) => [x * L, ...q])), trave = corpo(curva(22, (k) => 7 * k * k, (k) => 5.6 - 1.4 * k, () => 5).map(([x, ...q]) => [x * 60, ...q])), barra = tubo([[-1, 0], [1, 0]], 1, 16);
+  const cabide = ombro(58), placa = corpo([[0, -9, 2, 1.5], [0, -8, 5, 3], [0, 6, 6.2, 3.6], [0, 9, 6.2, 3.6], [0, 10, 5, 2]], 14), borracha = corpo([[0, 7, 6, 3], [0, 8, 7, 4.6], [0, 12, 7, 4.6], [0, 13, 6, 3]], 14);
   const GX = 40, GY = 24, folha = (() => { const d = [], ix = []; for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) { d.push(i / GX - .5, j / GY, 0, 0, 0, 1, i / GX, j / GY); if (i && j) { const m = GX + 1, q = j * m + i; ix.push(q, q - 1, q - m, q - 1, q - m - 1, q - m); } } return malha(d, ix); })();
   const SX = 1.3, SY = 1.2, sombra = malha([-SX / 2, .5 - SY / 2, 0, 0, 0, 1, 0, 0, SX / 2, .5 - SY / 2, 0, 0, 0, 1, 1, 0, -SX / 2, .5 + SY / 2, 0, 0, 0, 1, 0, 1, SX / 2, .5 + SY / 2, 0, 0, 0, 1, 1, 1], [0, 1, 2, 1, 3, 2]), SB = 56, papel = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); papel.canvas.width = papel.canvas.height = SB;
   function vulto(im) { // a sombra é borrada uma vez só, numa textura pequena: desenhar fica leve
@@ -61,15 +68,15 @@ export function criaArara(tela, lista, aoFocar) {
   function carrega(it) { it.pede = true; fila++; const im = new Image(); im.src = it.src; im.decode().then(() => { if (itens.includes(it)) it.m = peca(im); }).catch(() => { it.falhou = true; }).finally(() => { fila--; it.pede = false; acorda(); }); }
   function quadro(agora) {
     if (!visivel || !ligado || !L || !itens.length) { roda = false; return; } const dt = Math.min((agora - ant) / 1000, .05); ant = agora; let vivo = false;
-    const s = lista.scrollLeft, d = s - rolagem, passo = itens[0].li.offsetWidth, meio = s + L / 2, H = A - 122, vao = L > 820 ? Math.min(92, L * .062) : L * .12; rolagem = s; if (Math.abs(d) > .1) { vivo = true; parado = 0; } else parado += dt;
+    const s = lista.scrollLeft, d = s - rolagem, passo = itens[0].li.offsetWidth, meio = s + L / 2, H = A - 134, vao = L > 820 ? Math.min(92, L * .062) : L * .12; rolagem = s; if (Math.abs(d) > .1) { vivo = true; parado = 0; } else parado += dt;
     let perto = itens[0]; for (const i of itens) if (Math.abs(i.x - meio) < Math.abs(perto.x - meio)) perto = i;
     if (perto !== foco) { foco = perto; aoFocar(foco.li); }
     if (parado > .16 && !dedo && Math.abs(perto.x - meio) > 1.5) centra(perto.li); else if (parado > .16) indo = null; if (parado < .3) vivo = true; // ao parar, a peça mais próxima vem para o meio
     const suave = 1 - Math.exp(-dt * 10), alvo = foco.m ? foco.alt * H / 43 * foco.m.r : tam; tam += (alvo - tam) * suave; if (Math.abs(alvo - tam) > .5) vivo = true;
     if (chega > .002) { const n = itens.some((i) => i.m) ? chega * Math.exp(-dt * 3.2) : chega; for (const i of itens) i.v -= (chega - n) * .22; chega = n; vivo = true; } else chega = 0; // as roupas entram correndo pelo varão
-    gl.uniform2f(U.tela, L, A); gl.uniform2f(U.mede2, L, A); gl.uniform1f(U.modo, 2); gl.uniform4f(U.lugar, L / 2, 0, 0, 0); gl.uniform2f(U.giro, 0, 0); gl.uniform3f(U.mede, L, A, 1); gl.uniform3f(U.pano, 0, 0, 0); gl.bindVertexArray(folha.vao); gl.drawElements(gl.TRIANGLES, folha.n, gl.UNSIGNED_SHORT, 0); gl.uniform1f(U.modo, 0);
+    gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform2f(U.tela, L, A); gl.uniform2f(U.mede2, L, A); gl.uniform1f(U.modo, 2); gl.uniform4f(U.lugar, L / 2, 0, 0, 0); gl.uniform2f(U.giro, 0, 0); gl.uniform3f(U.mede, L, A, 1); gl.uniform3f(U.pano, 0, 0, 0); gl.bindVertexArray(folha.vao); gl.drawElements(gl.TRIANGLES, folha.n, gl.UNSIGNED_SHORT, 0); gl.uniform1f(U.modo, 0);
     const metal = (m, x, y, z, w, yaw, sw, mx, my, mz, c, b, so = 0, lo = 0) => { gl.enable(gl.CULL_FACE); gl.uniform4f(U.lugar, x, y, z, w); gl.uniform2f(U.giro, yaw, sw); gl.uniform3f(U.mede, mx, my, mz); gl.uniform3f(U.pano, 0, 0, 0); gl.uniform4f(U.cor, ...c, b); gl.uniform1f(U.some, so); gl.uniform1f(U.longe, lo); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); gl.disable(gl.CULL_FACE); };
-    metal(barra, L / 2, VARAO, 0, 0, 0, 0, L * .7, 5.5, 5.5, [.74, .76, .79], .75);
+    gl.enable(gl.DEPTH_TEST); metal(barra, L / 2, VARAO, 0, 0, 0, 0, L * .7, 5.5, 5.5, [.9, .92, .95], .75); gl.disable(gl.DEPTH_TEST);
     for (const i of itens) {
       i.rel = (i.x - meio) / passo; const q = Math.abs(i.rel), k = Math.min(q, 1), sinal = Math.sign(i.rel), e = k * k * (3 - 2 * k); i.e = e;
       i.tx = L / 2 + sinal * (e * (tam * .5 + vao * .62) + Math.max(0, q - 1) * vao) + chega * L * .9;
@@ -80,17 +87,17 @@ export function criaArara(tela, lista, aoFocar) {
       const x = i.tx, fora = Math.abs(x - L / 2) - L / 2;
       if (fora > L * 2 + 900) { if (i.m) { solta(i.m); i.m = null; } continue; } if (!i.m) { if (!i.pede && !i.falhou && fora < L * .6 + 300 && fila < 5) carrega(i); if (fora < 200) vivo = vivo || i.pede; continue; } if (fora > 240) continue;
       i.ap = Math.min(1, i.ap + dt * 3.4); if (i.ap < 1) vivo = true;
-      const yaw = -Math.sign(i.rel) * i.e * (DE_LADO + ((i.k * 7) % 5 - 2) * .03 - i.fo * .3), h = i.alt * H / 43, larg = h * i.m.r, y = VARAO, z = -i.e * 60 + i.fo * 40, topo = i.onde === 'cima' ? 36 : i.onde === 'pe' ? 48 : 50, so = 1 - i.ap, lo = Math.min(.3, Math.max(0, Math.abs(i.rel) - 3) * .035), madeira = [.13, .135, .145], aco = [.62, .64, .67];
+      const yaw = -Math.sign(i.rel) * i.e * (DE_LADO + ((i.k * 7) % 5 - 2) * .03 - i.fo * .3), h = i.alt * H / 43, larg = h * i.m.r, y = VARAO, z = -i.e * 60 + i.fo * 40, topo = i.onde === 'cima' ? 48 : i.onde === 'pe' ? 58 : 60, so = 1 - i.ap, lo = Math.min(.3, Math.max(0, Math.abs(i.rel) - 3) * .035), preto = [.06, .062, .07], aco = [.9, .92, .95], q = i.onde === 'pe' ? larg * .3 : larg * .36;
       i.meia = larg * Math.cos(yaw) * .5; i.lz = Math.abs(i.rel);
       gl.bindTexture(gl.TEXTURE_2D, i.m.sb); gl.uniform4f(U.cor, 0, 0, 0, 0); gl.uniform1f(U.longe, lo); gl.uniform1f(U.some, so); gl.uniform2f(U.giro, yaw, i.a); gl.uniform3f(U.mede, larg, h, 1);
       gl.uniform1f(U.modo, 1); gl.uniform3f(U.pano, 0, 0, 0); gl.uniform4f(U.lugar, x + 10, y + 12, z - 30, topo); gl.bindVertexArray(sombra.vao); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0); gl.uniform1f(U.modo, 0); gl.bindTexture(gl.TEXTURE_2D, i.m.tx);
-      if (i.onde === 'cima') metal(ombro, x, y, z, 40, yaw, i.a, Math.min(1.2, larg / 330), .9, 1, madeira, .25, so, lo);
-      metal(gancho, x, y, z, 2, yaw, i.a, 1, 1, 1, aco, .8, so, lo);
-      if (i.onde !== 'cima') metal(barra, x, y, z, 40, yaw, i.a, (i.onde === 'pe' ? larg * .3 : larg * .36) + 8, 2.6, 2.6, aco, .8, so, lo);
+      metal(i.onde === 'cima' ? cabide : trave, x, y, z, 45, yaw, i.a, i.onde === 'cima' ? Math.min(.95, larg / 360) : (q + 5) / 60, 1, 1, preto, .25, so, lo);
+      const gz = .98 - yaw * .12; gl.enable(gl.DEPTH_TEST); for (const m of [gancho, ponta]) metal(m, x, y, 0, 0, gz, i.a, 1, 1, 1, aco, .8, so, lo); gl.disable(gl.DEPTH_TEST); metal(anel, x, y, 0, 37, gz, i.a, 1, 1, 1, aco, .8, so, lo); // o gancho gira: fica sempre atravessado no varão
+
       gl.uniform4f(U.cor, 0, 0, 0, 0); gl.uniform4f(U.lugar, x, y, z, topo); gl.uniform2f(U.giro, yaw, i.a); gl.uniform3f(U.mede, larg, h, 1); gl.uniform1f(U.longe, lo); gl.uniform1f(U.some, so);
       if (i.onde === 'pe') gl.uniform3f(U.pano, .1, 0, 0); else gl.uniform3f(U.pano, larg * (.03 + .13 * i.e), larg * .016 * i.e, i.k * 1.9 + i.a * 9);
       gl.bindVertexArray(folha.vao); gl.drawElements(gl.TRIANGLES, folha.n, gl.UNSIGNED_SHORT, 0);
-      if (i.onde !== 'cima') { const q = i.onde === 'pe' ? larg * .3 : larg * .36, c = Math.cos(yaw), g = Math.sin(yaw); for (const e of [-1, 1]) metal(garra, x + e * q * c, y, z - e * q * g, 49, yaw, i.a, 7, 12, 6, madeira, .2, so, lo); }
+      if (i.onde !== 'cima') { const c = Math.cos(yaw), g = Math.sin(yaw); for (const e of [-1, 1]) for (const [m, k, br] of [[borracha, preto, .25], [placa, aco, .8]]) metal(m, x + e * q * c, y, z - e * q * g, 58, yaw, i.a, 1, 1, 1, k, br, so, lo); }
     }
     if (vivo) requestAnimationFrame(quadro); else roda = false;
   }

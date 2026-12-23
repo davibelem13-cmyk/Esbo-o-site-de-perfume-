@@ -1,5 +1,5 @@
 // Tudo o que muda de loja para loja fica aqui: contato, peças, preços e combinações.
-export const LOJA = { nome: 'BSF Multimarcas', whats: '5587991704414' };
+export const LOJA = { nome: 'Brim Bravo', whats: '5587991704414' };
 
 const CIMA = ['P', 'M', 'G', 'GG'], BAIXO = ['38', '40', '42', '44', '46', '48'], PE = ['38', '39', '40', '41', '42', '43', '44'], ELASTICO = CIMA;
 // tipo: filtro. onde: lugar no look. alt: altura no look em % do espelho (peças na mesma escala). curta: short, sobe o calçado. trama: tecido mostrado na lupa.

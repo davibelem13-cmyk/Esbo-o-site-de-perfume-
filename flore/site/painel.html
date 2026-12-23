@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Agenda da equipe · Florê</title>
+<meta name="theme-color" content="#173f31">
+<link rel="icon" href="/assets/icone-1.svg">
+<link rel="apple-touch-icon" href="/assets/icone-1.png">
+<link rel="stylesheet" href="/painel.css">
+<script src="/config.js" defer></script>
+<script src="/painel.js" defer></script>
+</head>
+<body>
+<header class="p-topo">
+  <a class="marca" href="/"><img src="/assets/icone-1.svg" alt="" width="38" height="38"><span>Florê</span><small>Equipe</small></a>
+  <div class="p-conta" id="conta" hidden>
+    <button type="button" class="p-link" id="btn-senha">Trocar senha</button>
+    <button type="button" class="p-link" id="btn-sair">Sair</button>
+  </div>
+</header>
+
+<main>
+  <form class="p-login" id="login" hidden>
+    <h1>Agenda da equipe</h1>
+    <p>Entre com o usuário e a senha do salão.</p>
+    <label for="l-email">Usuário ou e-mail</label>
+    <input id="l-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="l-senha">Senha</label>
+    <input id="l-senha" type="password" autocomplete="current-password" required>
+    <button class="p-btn p-ouro" type="submit">Entrar</button>
+    <p class="p-aviso" id="l-aviso" role="alert"></p>
+  </form>
+
+  <section class="p-agenda" id="agenda" hidden>
+    <div class="p-inicio-topo">
+      <div>
+        <p class="p-rotulo" id="inicio-dia">Hoje</p>
+        <h1>Quem você quer ver?</h1>
+      </div>
+      <div class="p-inicio-acoes">
+        <button type="button" class="p-btn p-linha" id="recarregar">Atualizar</button>
+        <button type="button" class="p-btn p-linha" id="btn-caixa">Caixa</button>
+        <button type="button" class="p-btn p-linha" id="btn-todos">Mês de todas</button>
+        <button type="button" class="p-btn p-ouro p-folga" id="btn-folga">Marcar indisponível</button>
+      </div>
+    </div>
+    <p class="p-resumo" id="resumo" aria-live="polite"></p>
+    <div class="p-barbeiros" id="barbeiros"></div>
+  </section>
+</main>
+
+<div class="p-folha" id="folha" role="dialog" aria-modal="true" aria-labelledby="folha-nome" hidden>
+  <button type="button" class="p-folha-alca" id="folha-alca" aria-label="Fechar agenda"><span></span></button>
+  <div class="p-folha-topo">
+    <img class="p-folha-foto" id="folha-foto" alt="">
+    <div class="p-folha-quem">
+      <strong id="folha-nome"></strong>
+      <div class="p-vistas" id="folha-vistas" role="tablist">
+        <button type="button" role="tab" data-vista="dia">Dia</button>
+        <button type="button" role="tab" data-vista="quinzena" data-so-caixa hidden>Quinzena</button>
+        <button type="button" role="tab" data-vista="mes">Mês</button>
+        <button type="button" role="tab" data-vista="ano" data-so-caixa hidden>Ano</button>
+      </div>
+    </div>
+    <button type="button" class="p-folha-x" id="folha-fechar" aria-label="Fechar">&#215;</button>
+  </div>
+  <div class="p-folha-nav">
+    <button type="button" class="p-seta" id="folha-ant" aria-label="Anterior">&#8249;</button>
+    <h2 id="folha-titulo"></h2>
+    <button type="button" class="p-seta" id="folha-prox" aria-label="Próximo">&#8250;</button>
+  </div>
+  <div class="p-folha-mini">
+    <button type="button" class="p-link" id="folha-hoje">Voltar para hoje</button>
+    <span class="p-nota">Arraste para o lado para trocar</span>
+    <button type="button" class="p-link" id="folha-folga">Marcar indisponível</button>
+  </div>
+  <div class="p-folha-corpo" id="folha-corpo"></div>
+</div>
+
+<dialog class="p-modal" id="modal">
+  <form method="dialog" id="modal-form">
+    <h2 id="modal-titulo"></h2>
+    <div id="modal-corpo"></div>
+    <p class="p-aviso" id="modal-aviso" role="alert"></p>
+    <div class="p-modal-acoes" id="modal-acoes"></div>
+  </form>
+</dialog>
+</body>
+</html>

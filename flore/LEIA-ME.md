@@ -1,0 +1,19 @@
+# Florê: agendamento para salão feminino
+
+Site estático (sem build) + Supabase. Mesmas funções da Barber Shop Belém, com agenda separada (tabelas `flo_`).
+
+- `site/`: o que vai para o Vercel. `index.html`/`app.js` é o site da cliente, `painel.html`/`painel.js` é a área da equipe.
+- `site/config.js`: WhatsApp, equipe, serviços, preços, duração, horários e cores de esmalte.
+- `supabase/flore.sql`: cópia completa do banco (já aplicado).
+- `fonte/`: imagens originais e o recorte (`recorta.py`).
+
+## Para virar um salão de verdade
+1. Nomes, serviços, duração e horários existem em dois lugares: `site/config.js` e o banco (`flo_profissionais`, `flo_servicos`, `flo_prof_servicos`, `flo_expediente`). Mude nos dois.
+2. Troque o WhatsApp em `config.js` e a senha provisória do painel.
+3. Tire `<meta name="robots" content="noindex">` do `index.html`.
+4. Ao trocar uma imagem, mude o nome do arquivo: `/assets` fica guardado 1 ano no aparelho da cliente.
+
+Hoje são exemplos: nome, equipe, fotos (geradas por IA), serviços, preços, horários e WhatsApp.
+
+## Testar sem mexer no banco
+`/?demo` e `/painel?demo` guardam tudo só no navegador.

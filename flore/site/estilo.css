@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:var(--topo);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--petala);color:var(--tinta);font:400 17px/1.55 var(--texto);overflow-x:hidden}
+body{margin:0;background:var(--petala);color:var(--tinta);font:400 17px/1.55 var(--texto);overflow-x:clip}
 img,svg{display:block;max-width:100%}
 img{height:auto}
 a{color:inherit}
@@ -52,11 +52,23 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 .topo-acoes{display:flex;align-items:center;gap:16px}
 .link-meus{background:none;border:0;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:5px;padding:8px 4px;white-space:nowrap}
 
-/* Abertura: foto de campanha com o fundo na cor da marca */
-.abertura{position:relative;min-height:100svh;background:var(--pitaya);color:#fff;overflow:hidden;display:flex;align-items:center;padding:calc(var(--topo) + 20px) var(--margem) 40px}
-.campanha{position:absolute;inset:0 0 0 auto;width:86%;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}
-.campanha img{width:100%;height:100%;object-fit:cover;object-position:70% 22%;transform:scale(1.05);transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
-.pronta .campanha img{transform:none}
+/* Abertura: a cena fica presa na tela enquanto a câmera entra na flor; Serviços sobe por cima do branco (imersao.js) */
+.abertura{position:relative;height:228svh;background:var(--pitaya);color:#fff}
+.abertura+main .servicos{position:relative;z-index:1;margin-top:-100svh}
+.abertura-texto{pointer-events:none}.abertura-texto a,.abertura-texto button{pointer-events:auto}
+/* Pétalas nunca passam por cima do texto */
+.cena .petalas{-webkit-mask:linear-gradient(90deg,transparent 40%,#000 54%);mask:linear-gradient(90deg,transparent 40%,#000 54%)}
+.noivas .petalas{-webkit-mask:linear-gradient(90deg,#000 46%,transparent 54%);mask:linear-gradient(90deg,#000 46%,transparent 54%)}
+.cena{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--pitaya);display:flex;align-items:center;padding:calc(var(--topo) + 20px) var(--margem) 40px}
+.campanha{position:absolute;inset:0 0 0 auto;width:86%;will-change:transform}
+.campanha img{width:100%;height:100%;object-fit:cover;object-position:70% 22%;transform:scale(1.1);transition:transform 1.8s cubic-bezier(.2,.7,.2,1),translate .5s cubic-bezier(.2,.7,.2,1)}
+.pronta .campanha img{transform:scale(1.03)}
+.petalas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:translate .5s cubic-bezier(.2,.7,.2,1)}
+.toca-flor{position:absolute;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.toca-flor::after{content:"";position:absolute;inset:4%;border-radius:50%;border:2px solid #fff;opacity:0;animation:chama 2.8s 1.8s 4 ease-out}
+.toca-flor.tocada::after{animation:none}
+@keyframes chama{0%{transform:scale(.7);opacity:0}25%{opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.clarao{position:absolute;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,#fff 0 50%,#fff0 70%)}
 .abertura-texto{position:relative;max-width:min(600px,40vw)}
 .abertura h1{font-size:clamp(48px,6.3vw,100px);line-height:.96;letter-spacing:-.01em;font-kerning:none}
 .abertura-texto p{margin:24px 0 30px;font-size:clamp(17px,1.35vw,20px);max-width:44ch;color:#fff}
@@ -75,6 +87,9 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 .menu-servicos{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,4vw,64px)}
 .servicos .nota{margin:22px 0 0;max-width:none}
 .item{display:flex;justify-content:space-between;align-items:center;gap:24px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:17px 4px;margin:0;cursor:pointer;transition:background .2s}
+#lista-servicos .item{animation:chega .45s backwards cubic-bezier(.2,.7,.2,1)}
+#lista-servicos .item:nth-child(n+3){animation-delay:.05s}#lista-servicos .item:nth-child(n+5){animation-delay:.1s}
+@keyframes chega{from{transform:translateY(16px)}}
 .item:hover,.item:focus-visible{background:var(--rosa-claro)}
 .item strong{display:block;font-size:20px;font-weight:700;line-height:1.25}
 .item small{display:block;font-size:15px;color:var(--suave)}
@@ -85,7 +100,7 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 .equipe{background:var(--rosa)}
 .equipe .cabeca p{color:#6b2c45}
 .time{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:clamp(12px,1.8vw,24px)}
-.pessoa{display:flex;flex-direction:column;background:#fff;border-radius:24px;overflow:hidden;padding-bottom:20px}
+.pessoa{display:flex;flex-direction:column;background:#fff;border-radius:24px;overflow:hidden;padding-bottom:20px;transition:transform .25s ease-out}
 .pessoa-foto{aspect-ratio:1/1.12;overflow:hidden}
 .pessoa-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .pessoa h3{font-size:30px;line-height:1;margin:20px 20px 0}
@@ -94,10 +109,16 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 
 /* Esmaltes */
 .esmaltes-grade{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px);align-items:center}
-.maos{position:relative;border-radius:24px;overflow:hidden;background:var(--rosa);--esmalte:#e8114f}
+.maos{position:relative;border-radius:24px;overflow:hidden;background:var(--rosa)}
 .maos img{width:100%}
 .maos-luz,.maos-cor{position:absolute;inset:0;height:100%}
-.maos-cor{background:var(--esmalte);-webkit-mask:url(/assets/maos-2/mascara.webp) 0 0/100% 100% no-repeat;mask:url(/assets/maos-2/mascara.webp) 0 0/100% 100% no-repeat;transition:background .35s}
+.maos-cor{width:100%}
+.maos.uma{cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.maos img{pointer-events:none;-webkit-user-drag:none}
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--rosa-claro)}
+.modo button{border:0;border-radius:999px;background:none;min-height:44px;padding:8px 12px;font-weight:700;font-size:16px;color:var(--pitaya);cursor:pointer;transition:background .2s,color .2s}
+.modo button[aria-checked=true]{background:var(--pitaya);color:#fff}
+.dica{margin:14px 0 24px;color:var(--suave);font-size:16px;min-height:1.55em}
 .cores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 8px;margin-bottom:32px}
 .cores button{background:none;border:0;padding:0;cursor:pointer;font-size:14px;font-weight:600;line-height:1.2;color:var(--suave);display:grid;justify-items:center;gap:10px}
 .cores i{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffffb3 0 6%,transparent 20%),var(--cor);box-shadow:0 0 0 1px #2b0b1926;transition:box-shadow .2s}
@@ -105,7 +126,7 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 .cores button[aria-checked=true] i{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--tinta)}
 
 /* Noivas */
-.noivas{background:var(--folha);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.noivas{position:relative;overflow:hidden;background:var(--folha);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
 .noivas-foto{width:100%;height:100%;min-height:560px;max-height:760px;object-fit:cover}
 .noivas-texto{padding:clamp(56px,6vw,96px) var(--margem) clamp(56px,6vw,96px) clamp(28px,5vw,80px);align-self:center}
 .lead{font-size:clamp(18px,1.5vw,22px);max-width:40ch;margin:20px 0 28px}
@@ -114,6 +135,8 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 .noivas li::before{content:counter(n);position:absolute;left:0;top:10px;font:400 38px/1 var(--titulo);color:#ffc93c}
 .noivas li strong{display:block;color:#fff;font-size:19px}
 .acoes{display:flex;flex-wrap:wrap;gap:12px}
+
+.noivas .petalas{z-index:1}.noivas-texto{position:relative;z-index:2}
 
 /* Horários */
 .visite{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:start}
@@ -198,9 +221,10 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 @media (max-width:1000px){
   .menu{display:none}
   .time{grid-template-columns:1fr 1fr}
-  .abertura{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;padding:var(--topo) 0 28px;min-height:0}
-  .campanha{position:static;width:100%;height:clamp(280px,max(47svh,min(86vw,65svh)),700px);-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
-  .campanha img{object-position:50% 12%}
+  .cena{flex-direction:column;align-items:stretch;padding:var(--topo) 0 28px}
+  .campanha{position:relative;inset:auto;width:100%;flex:1;min-height:0;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
+  .campanha img{position:absolute;inset:0;object-position:50% 12%}
+  .cena .petalas{-webkit-mask:linear-gradient(#000 44%,transparent 54%);mask:linear-gradient(#000 44%,transparent 54%)}
   .abertura-texto{max-width:none;padding:0 var(--margem);margin-top:-14px}
 }
 @media (max-width:760px){
@@ -231,8 +255,24 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
   .noivas .btn,.visite .btn{width:100%}
   .noivas-foto{min-height:0;aspect-ratio:1/1;object-position:50% 20%}
   .visite-foto{aspect-ratio:5/4;border-radius:18px}
+  .noivas .petalas{height:100vw;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
   .noivas-texto{padding:44px var(--margem) 56px}
   .gaveta{width:100%;margin:auto 0 0;height:fit-content;max-height:92svh;border-radius:22px 22px 0 0}
   .gaveta[open]{animation-name:entraBaixo}
   .etapa{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
+/* Celular com a barra do navegador aberta: texto mais junto, para a flor caber inteira */
+@media (max-width:760px) and (max-height:740px){
+  .abertura h1{font-size:clamp(36px,10.6vw,46px)}
+  .abertura-texto p{margin:10px 0 14px;font-size:16px;line-height:1.45}
+  .cena{padding-bottom:16px}
+  .campanha{-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
+  .campanha img{object-position:50% 34%}
+}
+/* Tela baixa: sem entrada na flor, a abertura rola normalmente */
+@media (max-height:619px) and (max-width:1000px){
+  .abertura{height:auto}
+  .abertura+main .servicos{margin-top:0}
+  .cena{position:relative;height:auto;min-height:100svh}
+  .campanha{flex:none;height:330px;width:min(100%,380px);margin:auto;-webkit-mask:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 9% 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 9% 91%,transparent);mask-composite:intersect}
 }

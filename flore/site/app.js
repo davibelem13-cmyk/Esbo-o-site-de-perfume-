@@ -129,7 +129,9 @@ $$('svg[data-flor]').forEach(s => Flor.cria(s, s.dataset.flor).pinta(1));
 /* ---------- Topo ---------- */
 const topo = $('.topo');
 const zapFlutua = $('#zap');
-const aoRolar = () => { const passou = scrollY > innerHeight * .7; topo.classList.toggle('solido', passou); zapFlutua.classList.toggle('visivel', passou); };
+// O botão do WhatsApp se recolhe quando ficaria por cima de um botão ou de um preço
+const tampa = () => $$('main .btn, main .item, main .categorias button').some(b => { const r = b.getBoundingClientRect(); return r.width && r.right > innerWidth - 84 && r.bottom > innerHeight - 88 && r.top < innerHeight - 12; });
+const aoRolar = () => { const passou = scrollY > innerHeight * .45; topo.classList.toggle('solido', scrollY > innerHeight * .2); zapFlutua.classList.toggle('visivel', passou && !tampa()); };
 addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
 
 /* ---------- Serviços por categoria ---------- */
@@ -158,17 +160,61 @@ $('#time').append(...C.equipe.map(p => el('article', { class: 'pessoa' },
   el('button', { class: 'btn btn-linha', type: 'button', 'data-agendar': true, 'data-pessoa': p.nome, 'aria-label': 'Agendar com ' + p.nome }, 'Agendar', el('span', { class: 'so-pc' }, '\u00a0com ' + p.nome)))));
 
 /* ---------- Experimente o esmalte ---------- */
-// Foto de verdade em três camadas: mãos, cor (recortada na forma das unhas) e luz por cima. Ver fonte/unhas.py
+// Foto de verdade em três camadas: mão, esmalte (tela recortada na forma das unhas) e luz por cima. Ver fonte/unhas.py
 let corEscolhida = null;
 if (C.esmaltes) {
-  const maos = $('#maos'), cores = $('#cores'), nome = $('#cor-nome');
-  const escolhe = (b, [n, hex]) => {
-    corEscolhida = n; nome.textContent = n;
-    maos.style.setProperty('--esmalte', hex);
-    $$('button', cores).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+  const maos = $('#maos'), tela = $('.maos-cor', maos), ctx = tela.getContext('2d'), cores = $('#cores'), nome = $('#cor-nome'), dica = $('#dica-esmalte');
+  // Área de cada unha na foto, em fração: [esquerda, topo, direita, base]. Do mindinho ao polegar.
+  const unhas = [[.14, .46, .215, .605], [.315, .175, .43, .355], [.48, .085, .595, .265], [.63, .22, .745, .395], [.765, .765, .865, .965]]
+    .map(caixa => ({ caixa, nome: null, de: null, para: null, inicio: 0 }));
+  const mascara = new Image(); mascara.onload = () => desenha(); mascara.src = '/assets/maos-2/mascara.webp';
+  let modo = 'todas', atual = C.esmaltesCores[0], pedido = 0;
+  const DURA = 420;
+  function desenha() {
+    pedido = 0; const agora = performance.now(), W = tela.width, H = tela.height; let falta = false;
+    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+    for (const u of unhas) {
+      const [e, t, d, b] = u.caixa, x = e * W, l = (d - e) * W, y = t * H, a = (b - t) * H;
+      if (u.de) { ctx.fillStyle = u.de; ctx.fillRect(x, y, l, a); }
+      const p = Math.min(1, Math.max(0, (agora - u.inicio) / DURA)); if (p < 1) falta = true;
+      if (u.para && p > 0) { // a pincelada sobe da cutícula até a ponta
+        const f = 1 - Math.pow(1 - p, 3), topo = y + a * (1 - f); ctx.fillStyle = u.para;
+        ctx.beginPath(); ctx.moveTo(x, y + a); ctx.lineTo(x, topo + 16 * (1 - f)); ctx.quadraticCurveTo(x + l / 2, topo - 26 * (1 - f), x + l, topo + 16 * (1 - f)); ctx.lineTo(x + l, y + a); ctx.fill();
+      }
+    }
+    if (mascara.naturalWidth) { ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mascara, 0, 0, W, H); }
+    if (falta) pedido = requestAnimationFrame(desenha);
+  }
+  const pinta = (u, [n, hex], espera = 0) => {
+    if (u.para === hex) return;
+    u.de = u.para; u.para = hex; u.nome = n; u.inicio = performance.now() + espera;
+    if (!pedido) pedido = requestAnimationFrame(desenha);
+  };
+  const resume = () => {
+    const nomes = [...new Set(unhas.map(u => u.nome))];
+    corEscolhida = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes.at(-1) : nomes[0];
+    nome.textContent = nomes.length > 2 ? nomes.length + ' cores' : corEscolhida;
+    dica.textContent = modo === 'todas' ? 'Toque numa cor para pintar a mão toda.' : 'Pincel com ' + atual[0] + '. Toque ou passe o dedo nas unhas.';
+  };
+  const escolhe = (b, c) => {
+    atual = c; $$('button', cores).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    if (modo === 'todas') unhas.forEach((u, i) => pinta(u, c, i * 90));
+    resume();
   };
   cores.append(...C.esmaltesCores.map(c => { const b = el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', onclick: () => escolhe(b, c) }, el('i', { 'aria-hidden': 'true' }), c[0]); b.style.setProperty('--cor', c[1]); return b; }));
-  escolhe(cores.firstChild, C.esmaltesCores[0]);
+  $$('#modo button').forEach(b => b.addEventListener('click', () => {
+    modo = b.dataset.modo; $$('#modo button').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    maos.classList.toggle('uma', modo === 'uma'); resume();
+  }));
+  const passa = e => {
+    if (modo !== 'uma') return;
+    const r = maos.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, f = .025;
+    const u = unhas.find(({ caixa: [e1, t, d, b] }) => x > e1 - f && x < d + f && y > t - f && y < b + f);
+    if (u) { pinta(u, atual); resume(); }
+  };
+  maos.addEventListener('pointerdown', passa);
+  maos.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) passa(e); });
+  escolhe(cores.firstChild, atual);
 }
 
 /* ---------- Horários do salão ---------- */

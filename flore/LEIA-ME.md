@@ -20,3 +20,10 @@ Hoje são exemplos: nome, equipe, fotos (geradas por IA), serviços, preços, ho
 
 ## Fotos
 `fonte/recorta2.py` recorta as fotos em uso (`campanha.png` e `servicos-2.png`); `fonte/unhas.py` separa o esmalte da mão. As pastas e fotos sem `-2` em `site/assets/servicos` e `maos-1` são da versão anterior e não aparecem mais no site.
+
+## Interação e imersão (23/12/2026)
+
+- `site/imersao.js`: entrada pela flor ao rolar, pétalas que reagem ao dedo ou ao mouse (abertura e noivas) e cartões da equipe que inclinam. É só cenário: sem ele o agendamento continua funcionando.
+- `site/app.js`, bloco do esmalte: pinta todas as unhas ou uma por uma. As cores escolhidas vão na mensagem do WhatsApp.
+- `fonte/recorte-campanha.py`: tira o fundo da foto da abertura (`campanha/pc-2.webp` e `cel-2.webp`). Usar só sobre a cor pitaya.
+- Em telas com menos de 620 px de altura, a abertura rola normalmente, sem a entrada na flor.

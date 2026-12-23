@@ -22,6 +22,7 @@
 <script src="/config.js" defer></script>
 <script src="/flor.js" defer></script>
 <script src="/app.js" defer></script>
+<script src="/imersao.js" defer></script>
 </head>
 <body>
 <a class="pular" href="#principal">Pular para o conteúdo</a>
@@ -41,15 +42,21 @@
 </header>
 
 <section class="abertura" id="inicio" aria-label="Abertura">
+  <div class="cena">
+  <canvas class="petalas" aria-hidden="true"></canvas>
   <picture class="campanha">
-    <source media="(max-width:1000px)" srcset="/assets/campanha/cel.webp" width="1074" height="1200">
-    <img src="/assets/campanha/pc.webp" alt="Mulher de cabelo castanho ondulado segura uma flor branca junto ao rosto, com unhas rosa" width="2000" height="1500" fetchpriority="high">
+    <source media="(max-width:1000px)" srcset="/assets/campanha/cel-2.webp" width="1074" height="1200">
+    <img src="/assets/campanha/pc-2.webp" alt="Mulher de cabelo castanho ondulado segura uma flor branca junto ao rosto, com unhas rosa" width="2000" height="1500" fetchpriority="high">
   </picture>
+  <canvas class="petalas" aria-hidden="true"></canvas>
+  <button class="toca-flor" type="button" aria-label="Soltar pétalas da flor"></button>
+  <div class="clarao" aria-hidden="true"></div>
   <div class="abertura-texto">
     <h1>Tire uma hora só pra você.</h1>
     <p>Cabelo, unhas, sobrancelha e maquiagem com hora marcada. Você escolhe tudo por aqui, sem ligar e sem esperar resposta.</p>
     <button class="btn btn-branco btn-grande" type="button" data-agendar>Agendar horário</button>
     <p class="proximo" id="proximo" aria-live="polite"></p>
+  </div>
   </div>
 </section>
 
@@ -75,15 +82,20 @@
   <section class="secao esmaltes" id="esmaltes" data-esmaltes>
     <div class="cabeca">
       <h2>Experimente a cor do esmalte</h2>
-      <p>Toque numa cor e veja na unha. Ela vai junto na mensagem do seu horário.</p>
+      <p>Pinte todas de uma vez ou uma por uma, misturando cores. Sua escolha vai junto na mensagem do horário.</p>
     </div>
     <div class="esmaltes-grade">
       <div class="maos" id="maos" role="img" aria-label="Mão com as unhas na cor escolhida">
         <img src="/assets/maos-2/foto.webp" alt="" width="1360" height="1168" loading="lazy">
-        <div class="maos-cor"></div>
+        <canvas class="maos-cor" width="1360" height="1168"></canvas>
         <img class="maos-luz" src="/assets/maos-2/luz.webp" alt="" width="1360" height="1168" loading="lazy">
       </div>
       <div class="esmaltes-lado">
+        <div class="modo" id="modo" role="radiogroup" aria-label="Como pintar">
+          <button type="button" role="radio" aria-checked="true" data-modo="todas">Todas as unhas</button>
+          <button type="button" role="radio" aria-checked="false" data-modo="uma">Uma por uma</button>
+        </div>
+        <p class="dica" id="dica-esmalte" aria-live="polite"></p>
         <div class="cores" id="cores" role="radiogroup" aria-label="Cor do esmalte"></div>
         <button class="btn btn-cor btn-grande btn-cheio" type="button" data-agendar data-servico="Manicure" data-cor>Agendar com&nbsp;<span id="cor-nome" aria-live="polite"></span></button>
       </div>
@@ -91,6 +103,7 @@
   </section>
 
   <section class="noivas" id="noivas" data-noivas>
+    <canvas class="petalas" aria-hidden="true"></canvas>
     <img class="noivas-foto" src="/assets/servicos/noiva-2.webp" alt="Noiva de perfil, com trança presa e flores brancas no cabelo" width="978" height="1112" loading="lazy">
     <div class="noivas-texto">
       <h2>Vai casar?</h2>

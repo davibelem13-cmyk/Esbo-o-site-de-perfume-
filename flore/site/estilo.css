@@ -1,4 +1,4 @@
-/* Florê: pitaya, folha e pétala. A flor que abre é a marca; o resto fica quieto. */
+/* Florê: pitaya, folha e pétala. A foto da campanha abre o site; a flor é a marca e abre durante o agendamento. */
 @font-face{font-family:Gloock;src:url(/assets/fontes/gloock.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;src:url(/assets/fontes/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
 :root{
@@ -52,36 +52,34 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 .topo-acoes{display:flex;align-items:center;gap:16px}
 .link-meus{background:none;border:0;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:5px;padding:8px 4px;white-space:nowrap}
 
-/* Abertura: a flor abre sozinha e para */
+/* Abertura: foto de campanha com o fundo na cor da marca */
 .abertura{position:relative;min-height:100svh;background:var(--pitaya);color:#fff;overflow:hidden;display:flex;align-items:center;padding:calc(var(--topo) + 20px) var(--margem) 40px}
-.flor-palco{position:absolute;width:min(84vh,48vw);aspect-ratio:1;right:calc(var(--margem) - 2vw);top:calc(50% + var(--topo)/2);transform:translateY(-50%)}
-.flor-palco svg{width:100%;height:100%;overflow:visible;will-change:transform}
-.abertura-texto{position:relative;max-width:min(620px,42vw)}
-.abertura h1{font-size:clamp(50px,6.6vw,104px);line-height:.96;letter-spacing:-.01em;font-kerning:none}
+.campanha{position:absolute;inset:0 0 0 auto;width:86%;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}
+.campanha img{width:100%;height:100%;object-fit:cover;object-position:70% 22%;transform:scale(1.05);transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
+.pronta .campanha img{transform:none}
+.abertura-texto{position:relative;max-width:min(600px,40vw)}
+.abertura h1{font-size:clamp(48px,6.3vw,100px);line-height:.96;letter-spacing:-.01em;font-kerning:none}
 .abertura-texto p{margin:24px 0 30px;font-size:clamp(17px,1.35vw,20px);max-width:44ch;color:#fff}
 .abertura-texto .proximo{margin:16px 0 0;font-size:16px;min-height:1.6em}
 .proximo button{background:none;border:0;padding:4px 0;color:#fff;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-.abertura-texto{opacity:0;transition:opacity 1.2s .9s}
-.abertura.pronta .abertura-texto{opacity:1}
 
-/* Serviços */
-.categorias{display:flex;gap:10px;margin-bottom:28px}
-.categorias button{background:var(--rosa-claro);border:0;border-radius:999px;padding:12px 26px;min-height:48px;cursor:pointer;font-weight:700;font-size:17px;color:var(--pitaya);transition:background .2s}
-.categorias button:hover{background:var(--rosa)}
-.categorias button[aria-selected=true]{background:var(--pitaya);color:#fff}
-.servicos-grade{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:start}
-.cat-quadro{aspect-ratio:9/10;overflow:hidden;background:var(--rosa);border-radius:24px}
-.cat-quadro img{width:100%;height:100%;object-fit:cover}
-.cat-quadro img.troca{animation:aparece .5s}
-@keyframes aparece{from{opacity:0}}
-.item{display:flex;justify-content:space-between;align-items:center;gap:24px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:17px 14px;margin:0;cursor:pointer;transition:background .2s}
+/* Serviços: quatro fotos que servem de abas, lista logo abaixo */
+.categorias{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.8vw,24px);margin-bottom:28px}
+.categorias button{border:0;border-radius:24px;padding:0;overflow:hidden;cursor:pointer;background:var(--rosa-claro);font:400 clamp(22px,2vw,30px)/1 var(--titulo);color:var(--pitaya);transition:color .2s}
+.categorias img{width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.categorias button:hover img{transform:scale(1.04)}
+.categorias span{display:block;position:relative;padding:16px 10px 18px;background:var(--rosa-claro);transition:background .2s}
+.categorias button:hover span{background:var(--rosa)}
+.categorias button[aria-selected=true]{color:#fff}
+.categorias button[aria-selected=true] span{background:var(--pitaya)}
+.menu-servicos{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,4vw,64px)}
+.servicos .nota{margin:22px 0 0;max-width:none}
+.item{display:flex;justify-content:space-between;align-items:center;gap:24px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:17px 4px;margin:0;cursor:pointer;transition:background .2s}
 .item:hover,.item:focus-visible{background:var(--rosa-claro)}
 .item strong{display:block;font-size:20px;font-weight:700;line-height:1.25}
 .item small{display:block;font-size:15px;color:var(--suave)}
 .item-preco{text-align:right;flex:none;font-variant-numeric:tabular-nums}
 .item-preco strong{color:var(--pitaya)}
-.menu-servicos .nota{padding:0 14px;margin:22px 0 0}
-#lista-servicos{min-height:0}
 
 /* Equipe */
 .equipe{background:var(--rosa)}
@@ -99,7 +97,7 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 .maos{position:relative;border-radius:24px;overflow:hidden;background:var(--rosa);--esmalte:#e8114f}
 .maos img{width:100%}
 .maos-luz,.maos-cor{position:absolute;inset:0;height:100%}
-.maos-cor{background:var(--esmalte);-webkit-mask:url(/assets/maos-1/mascara.webp) 0 0/100% 100% no-repeat;mask:url(/assets/maos-1/mascara.webp) 0 0/100% 100% no-repeat;transition:background .35s}
+.maos-cor{background:var(--esmalte);-webkit-mask:url(/assets/maos-2/mascara.webp) 0 0/100% 100% no-repeat;mask:url(/assets/maos-2/mascara.webp) 0 0/100% 100% no-repeat;transition:background .35s}
 .cores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 8px;margin-bottom:32px}
 .cores button{background:none;border:0;padding:0;cursor:pointer;font-size:14px;font-weight:600;line-height:1.2;color:var(--suave);display:grid;justify-items:center;gap:10px}
 .cores i{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffffb3 0 6%,transparent 20%),var(--cor);box-shadow:0 0 0 1px #2b0b1926;transition:box-shadow .2s}
@@ -119,7 +117,8 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 
 /* Horários */
 .visite{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:start}
-.visite .cabeca{margin:0}.visite .btn{margin-top:28px}
+.visite-foto{width:100%;height:100%;max-height:680px;object-fit:cover;object-position:50% 30%;border-radius:24px}
+.visite .acoes{margin-top:30px}
 .horas{margin:0;font-size:18px;font-variant-numeric:tabular-nums}
 .horas div{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--linha)}
 .horas dd{margin:0}
@@ -199,6 +198,10 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
 @media (max-width:1000px){
   .menu{display:none}
   .time{grid-template-columns:1fr 1fr}
+  .abertura{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;padding:var(--topo) 0 28px;min-height:0}
+  .campanha{position:static;width:100%;height:clamp(280px,max(47svh,min(86vw,65svh)),700px);-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
+  .campanha img{object-position:50% 12%}
+  .abertura-texto{max-width:none;padding:0 var(--margem);margin-top:-14px}
 }
 @media (max-width:760px){
   :root{--topo:66px}
@@ -206,19 +209,16 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
   .topo .btn{min-height:44px;padding:10px 18px}
   .topo-acoes{gap:10px}.link-meus{font-size:14px}
   .topo{background:var(--pitaya)}
-  .abertura{flex-direction:column;align-items:stretch;justify-content:space-between;gap:18px;padding:calc(var(--topo) + 10px) var(--margem) 30px;min-height:max(100svh,640px)}
-  .flor-palco{position:static;transform:none;width:min(84vw,44svh);margin:auto}
-  .abertura-texto{max-width:none}
   .abertura h1{font-size:clamp(42px,12.6vw,62px)}
   .abertura-texto p{margin:14px 0 20px}
   .abertura .btn-grande{width:100%}
-  .servicos-grade,.esmaltes-grade,.noivas,.visite{grid-template-columns:minmax(0,1fr)}
-  .categorias{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
-  .categorias button{padding:10px}
-  .servicos-grade{gap:10px}
-  .cat-quadro{aspect-ratio:4/3;border-radius:18px}.cat-quadro img{object-position:50% 35%}
+  .esmaltes-grade,.noivas,.visite{grid-template-columns:minmax(0,1fr)}
+  .categorias{grid-template-columns:1fr 1fr;margin-bottom:14px}
+  .categorias button{border-radius:18px;font-size:22px}
+  .categorias img{aspect-ratio:5/4}
+  .categorias span{padding:12px 8px 14px}
+  .menu-servicos{grid-template-columns:minmax(0,1fr)}
   .item{padding:16px 0;gap:14px}.item strong{font-size:18px}
-  .menu-servicos .nota{padding:0}
   .time{gap:12px}
   .pessoa{border-radius:18px;padding-bottom:14px}
   .pessoa h3{font-size:25px;margin:14px 14px 0}
@@ -229,7 +229,8 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
   .esmaltes-grade{gap:24px}
   .cores{gap:18px 4px;margin-bottom:26px}.cores button{font-size:13px}
   .noivas .btn,.visite .btn{width:100%}
-  .noivas-foto{min-height:0;aspect-ratio:4/3;object-position:50% 40%}
+  .noivas-foto{min-height:0;aspect-ratio:1/1;object-position:50% 20%}
+  .visite-foto{aspect-ratio:5/4;border-radius:18px}
   .noivas-texto{padding:44px var(--margem) 56px}
   .gaveta{width:100%;margin:auto 0 0;height:fit-content;max-height:92svh;border-radius:22px 22px 0 0}
   .gaveta[open]{animation-name:entraBaixo}

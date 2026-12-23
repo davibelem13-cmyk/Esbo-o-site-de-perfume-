@@ -28,10 +28,10 @@ window.SALAO = {
     { nome: 'Helena', sigla: 'H', especialidade: 'Olhar e maquiagem', foto: 'assets/equipe/helena.webp', servicos: ['Design de sobrancelha', 'Sobrancelha com henna', 'Cílios fio a fio', 'Maquiagem', 'Conversa para noivas'] }
   ],
   categorias: [
-    { nome: 'Cabelo', foto: 'assets/servicos/cabelo.webp' },
-    { nome: 'Unhas', foto: 'assets/servicos/unhas.webp' },
-    { nome: 'Olhar', foto: 'assets/servicos/olhar.webp' },
-    { nome: 'Maquiagem', foto: 'assets/servicos/maquiagem.webp' }
+    { nome: 'Cabelo', foto: 'assets/servicos/cabelo-2.webp' },
+    { nome: 'Unhas', foto: 'assets/servicos/unhas-2.webp' },
+    { nome: 'Olhar', foto: 'assets/servicos/olhar-2.webp' },
+    { nome: 'Maquiagem', foto: 'assets/servicos/maquiagem-2.webp' }
   ],
   // horas: quanto tempo ocupa na agenda (igual a duracao_min no banco).
   // preco: valor fixo, já entra pronto no caixa. aPartir: preço inicial; no caixa a profissional digita o valor fechado.

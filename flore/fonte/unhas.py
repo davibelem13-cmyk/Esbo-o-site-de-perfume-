@@ -1,19 +1,17 @@
 # Separa o esmalte da foto das mãos: máscara (onde pintar) + luz (sombra e brilho por cima da cor).
-# Uso, dentro de fonte/: python3 unhas.py   (gera ../site/assets/maos-1/{foto,mascara,luz}.webp)
+# Uso, dentro de fonte/: python3 unhas.py   (gera ../site/assets/maos-2/{foto,mascara,luz}.webp)
 import os
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
-D = '../site/assets/maos-1/'; os.makedirs(D, exist_ok=True)
-im = Image.open('servicos.png').convert('RGB').crop((1101, 226, 2008, 948)).resize((1360, 1083), Image.LANCZOS)
-im = ImageEnhance.Color(im).enhance(1.06)
+D = '../site/assets/maos-2/'; os.makedirs(D, exist_ok=True)
+im = Image.open('servicos-2.png').convert('RGB').crop((1100, 160, 1950, 890)).resize((1360, 1168), Image.LANCZOS)
 a = np.asarray(im).astype(np.int16); r, g, b = a[..., 0], a[..., 1], a[..., 2]
-cor = ((r - g > 55) & (g < 95) & (b - g > 8)).astype(np.uint8) * 255
+cor = ((r < 175) & (g < 70) & (b < 85)).astype(np.uint8) * 255
 m = Image.fromarray(cor).filter(ImageFilter.MedianFilter(7))
 for _ in range(3): m = m.filter(ImageFilter.MaxFilter(9))   # fecha os brilhos dentro da unha
 for _ in range(3): m = m.filter(ImageFilter.MinFilter(9))
-m = m.filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.3))
-fora = np.asarray(m).copy(); fora[690:790, :100] = 0        # sombra entre dedos que tem a mesma cor do esmalte
-m = Image.fromarray(fora); M = fora
+m = m.filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(1.3))
+M = np.asarray(m)
 dentro = m
 dentro = dentro.filter(ImageFilter.MinFilter(9))
 D1 = np.asarray(dentro.filter(ImageFilter.GaussianBlur(2.2))).astype(np.float32) / 255   # miolo da unha: o brilho só vale aqui

@@ -122,16 +122,8 @@ const reais = v => 'R$ ' + v;
 const precoTxt = s => s.preco != null ? reais(s.preco) : s.aPartir != null ? 'a partir de ' + reais(s.aPartir) : 'sem custo';
 const quemFaz = nome => C.equipe.filter(p => p.servicos.includes(nome));
 
-/* ---------- Abertura: a flor abre sozinha uma vez e para ---------- */
-// Toca mesmo com "reduzir movimento" do Windows ligado (pedido do David nos outros sites).
-const palco = $('.abertura'), florSvg = $('#flor');
-{
-  const flor = Flor.cria(florSvg, 'branca');
-  requestAnimationFrame(() => { palco.classList.add('pronta'); flor.abre(1, 3400); });
-  let pediu = false;
-  const gira = () => { pediu = false; const p = Math.min(1, scrollY / innerHeight); if (p < 1) florSvg.style.transform = `rotate(${(p * 32).toFixed(2)}deg) scale(${(1 + p * .14).toFixed(3)})`; };
-  addEventListener('scroll', () => { if (!pediu) { pediu = true; requestAnimationFrame(gira); } }, { passive: true });
-}
+/* ---------- Abertura ---------- */
+requestAnimationFrame(() => $('.abertura').classList.add('pronta'));
 $$('svg[data-flor]').forEach(s => Flor.cria(s, s.dataset.flor).pinta(1));
 
 /* ---------- Topo ---------- */
@@ -142,17 +134,16 @@ addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
 
 /* ---------- Serviços por categoria ---------- */
 {
-  const abas = $('#categorias'), lista = $('#lista-servicos'), foto = $('#cat-foto');
+  const abas = $('#categorias'), lista = $('#lista-servicos');
   const mostra = i => {
     const c = C.categorias[i];
     $$('button', abas).forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
     lista.setAttribute('aria-labelledby', 'cat-' + i);
-    foto.src = '/' + c.foto; foto.classList.remove('troca'); void foto.offsetWidth; foto.classList.add('troca');
     lista.replaceChildren(...C.servicos.filter(s => s.cat === c.nome).map(s => el('button', { type: 'button', class: 'item', 'data-agendar': true, 'data-servico': s.nome, 'aria-label': 'Agendar ' + s.nome + ', ' + precoTxt(s) + ', ' + tempo(s) },
       el('span', { class: 'item-nome' }, el('strong', {}, s.nome), el('small', {}, s.texto)),
       el('span', { class: 'item-preco' }, el('strong', {}, precoTxt(s)), el('small', {}, tempo(s))))));
   };
-  abas.append(...C.categorias.map((c, i) => el('button', { type: 'button', role: 'tab', id: 'cat-' + i, 'aria-controls': 'lista-servicos', onclick: () => mostra(i) }, c.nome)));
+  abas.append(...C.categorias.map((c, i) => el('button', { type: 'button', role: 'tab', id: 'cat-' + i, 'aria-controls': 'lista-servicos', onclick: () => mostra(i) }, el('img', { src: '/' + c.foto, alt: '', width: 800, height: 800 }), el('span', {}, c.nome))));
   abas.addEventListener('keydown', e => {
     const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
     e.preventDefault(); const bs = $$('button', abas), n = (bs.indexOf(document.activeElement) + d + bs.length) % bs.length; bs[n].focus(); mostra(n);

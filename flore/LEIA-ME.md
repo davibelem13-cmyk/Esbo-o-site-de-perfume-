@@ -17,3 +17,6 @@ Hoje são exemplos: nome, equipe, fotos (geradas por IA), serviços, preços, ho
 
 ## Testar sem mexer no banco
 `/?demo` e `/painel?demo` guardam tudo só no navegador.
+
+## Fotos
+`fonte/recorta2.py` recorta as fotos em uso (`campanha.png` e `servicos-2.png`); `fonte/unhas.py` separa o esmalte da mão. As pastas e fotos sem `-2` em `site/assets/servicos` e `maos-1` são da versão anterior e não aparecem mais no site.

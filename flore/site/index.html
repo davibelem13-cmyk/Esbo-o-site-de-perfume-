@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Florê, salão de beleza">
 <meta property="og:description" content="Tire uma hora só pra você. Agende pelo site, sem ligar.">
-<meta property="og:image" content="https://flore-salao.vercel.app/assets/og-2.jpg">
+<meta property="og:image" content="https://flore-salao.vercel.app/assets/og-3.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/icone-2.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icone-2.png">
@@ -41,7 +41,10 @@
 </header>
 
 <section class="abertura" id="inicio" aria-label="Abertura">
-  <div class="flor-palco" aria-hidden="true"><svg id="flor"></svg></div>
+  <picture class="campanha">
+    <source media="(max-width:1000px)" srcset="/assets/campanha/cel.webp" width="1074" height="1200">
+    <img src="/assets/campanha/pc.webp" alt="Mulher de cabelo castanho ondulado segura uma flor branca junto ao rosto, com unhas rosa" width="2000" height="1500" fetchpriority="high">
+  </picture>
   <div class="abertura-texto">
     <h1>Tire uma hora só pra você.</h1>
     <p>Cabelo, unhas, sobrancelha e maquiagem com hora marcada. Você escolhe tudo por aqui, sem ligar e sem esperar resposta.</p>
@@ -57,15 +60,8 @@
       <p>Escolha o tipo e toque no serviço para ver os horários livres.</p>
     </div>
     <div class="categorias" id="categorias" role="tablist" aria-label="Tipos de serviço"></div>
-    <div class="servicos-grade">
-      <div class="servicos-lado">
-        <div class="cat-quadro"><img id="cat-foto" alt="" width="900" height="1000"></div>
-      </div>
-      <div class="menu-servicos">
-        <div id="lista-servicos" role="tabpanel"></div>
-        <p class="nota">Onde diz “a partir de”, o valor depende do comprimento e do volume do cabelo.</p>
-      </div>
-    </div>
+    <div class="menu-servicos" id="lista-servicos" role="tabpanel"></div>
+    <p class="nota">Onde diz “a partir de”, o valor depende do comprimento e do volume do cabelo.</p>
   </section>
 
   <section class="secao equipe" id="equipe">
@@ -79,13 +75,13 @@
   <section class="secao esmaltes" id="esmaltes" data-esmaltes>
     <div class="cabeca">
       <h2>Experimente a cor do esmalte</h2>
-      <p>Toque numa cor e veja nas unhas. Ela vai junto na mensagem do seu horário.</p>
+      <p>Toque numa cor e veja na unha. Ela vai junto na mensagem do seu horário.</p>
     </div>
     <div class="esmaltes-grade">
-      <div class="maos" id="maos" role="img" aria-label="Duas mãos com as unhas na cor escolhida">
-        <img src="/assets/maos-1/foto.webp" alt="" width="1360" height="1083" loading="lazy">
+      <div class="maos" id="maos" role="img" aria-label="Mão com as unhas na cor escolhida">
+        <img src="/assets/maos-2/foto.webp" alt="" width="1360" height="1168" loading="lazy">
         <div class="maos-cor"></div>
-        <img class="maos-luz" src="/assets/maos-1/luz.webp" alt="" width="1360" height="1083" loading="lazy">
+        <img class="maos-luz" src="/assets/maos-2/luz.webp" alt="" width="1360" height="1168" loading="lazy">
       </div>
       <div class="esmaltes-lado">
         <div class="cores" id="cores" role="radiogroup" aria-label="Cor do esmalte"></div>
@@ -95,7 +91,7 @@
   </section>
 
   <section class="noivas" id="noivas" data-noivas>
-    <img class="noivas-foto" src="/assets/servicos/noiva.webp" alt="Noiva de costas, com coque trançado e flores brancas" width="900" height="1000" loading="lazy">
+    <img class="noivas-foto" src="/assets/servicos/noiva-2.webp" alt="Noiva de perfil, com trança presa e flores brancas no cabelo" width="978" height="1112" loading="lazy">
     <div class="noivas-texto">
       <h2>Vai casar?</h2>
       <p class="lead">Comece por uma conversa de uma hora, sem custo. A gente monta com você o cabelo, a maquiagem e o relógio do dia.</p>
@@ -112,13 +108,18 @@
   </section>
 
   <section class="secao visite" id="visite">
-    <div class="cabeca">
-      <h2>Quando a gente abre</h2>
-      <p>Pelo site você marca a qualquer hora.</p>
-      <button class="btn btn-cor btn-grande" type="button" data-agendar>Agendar horário</button>
-      <a class="btn btn-linha" id="link-insta" href="#" target="_blank" rel="noopener" hidden></a>
+    <img class="visite-foto" src="/assets/campanha/cachos.webp" alt="Mulher de cabelo cacheado sorrindo" width="1008" height="1112" loading="lazy">
+    <div>
+      <div class="cabeca">
+        <h2>Quando a gente abre</h2>
+        <p>Pelo site você marca a qualquer hora.</p>
+      </div>
+      <dl class="horas" id="horas-salao"></dl>
+      <div class="acoes">
+        <button class="btn btn-cor btn-grande" type="button" data-agendar>Agendar horário</button>
+        <a class="btn btn-linha btn-grande" id="link-insta" href="#" target="_blank" rel="noopener" hidden></a>
+      </div>
     </div>
-    <dl class="horas" id="horas-salao"></dl>
   </section>
 </main>
 

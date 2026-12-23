@@ -34,8 +34,8 @@ const lista = $('#cabides'), corDe = {}; let filtro = 'tudo';
 PECAS.forEach((p) => { corDe[p.id] = p.cores[0][0]; });
 const botoesCor = (p, sel) => (p.cores.length > 1 ? p.cores.map((c) => `<button type="button" class="cor" data-cor="${c[0]}" aria-label="${p.nome} ${c[1]}" aria-pressed="${c[0] === sel}" style="--c:${c[2]}"></button>`).join('') : '');
 function montaArara() {
-  const itens = PECAS.filter((p) => filtro === 'tudo' || p.tipo === filtro);
-  lista.innerHTML = itens.map((p, i) => `<li data-id="${p.id}"><button type="button" class="pendura ${p.onde}${p.curta ? ' curta' : ''}" aria-label="Ver ${p.nome}, ${reais(p.preco)}"><span class="vao"><svg viewBox="0 0 220 130" aria-hidden="true">${CABIDE[p.onde]}</svg><img src="${foto(p, corDe[p.id])}" alt="" ${i > 4 ? 'loading="lazy"' : ''}></span></button><h3>${p.nome}</h3><p class="preco">${reais(p.preco)}</p><div class="cores">${botoesCor(p, corDe[p.id])}</div></li>`).join('');
+  const cats = FILTROS.filter(([id]) => id !== 'tudo' && (filtro === 'tudo' || id === filtro)); let n = 0;
+  lista.innerHTML = cats.map(([id, nome]) => { const itens = PECAS.filter((p) => p.tipo === id); return (itens.length ? `<li class="separa"><h3>${nome}</h3></li>` : '') + itens.map((p) => `<li data-id="${p.id}"><button type="button" class="pendura ${p.onde}${p.curta ? ' curta' : ''}" aria-label="Ver ${p.nome}, ${reais(p.preco)}"><span class="vao"><svg viewBox="0 0 220 130" aria-hidden="true">${CABIDE[p.onde]}</svg><img src="${foto(p, corDe[p.id])}" alt="" ${n++ > 4 ? 'loading="lazy"' : ''}></span></button><h4>${p.nome}</h4><p class="preco">${reais(p.preco)}</p><div class="cores">${botoesCor(p, corDe[p.id])}</div></li>`).join(''); }).join('');
   giro = $$('.pendura', lista).map((el, i) => ({ el, a: 0, v: (i % 2 ? 1 : -1) * .7 })); lista.scrollLeft = 0; antes = 0; balanca();
 }
 $('#filtros').innerHTML = FILTROS.map(([id, n]) => `<button type="button" data-f="${id}" aria-pressed="${id === filtro}">${n}</button>`).join('');
@@ -55,7 +55,7 @@ addEventListener('pointermove', (e) => { if (!puxa) return; const d = e.clientX 
 addEventListener('pointerup', () => { if (!puxa) return; let v = puxa.v; puxa = null; lista.classList.remove('puxando'); const solto = () => { if (Math.abs(v) < .6 || puxa) return; lista.scrollLeft -= v; v *= .94; requestAnimationFrame(solto); }; if (arrastou) solto(); });
 lista.addEventListener('dragstart', (e) => e.preventDefault());
 lista.addEventListener('click', (e) => {
-  if (arrastou) { arrastou = false; return; } const li = e.target.closest('li'); if (!li) return; const p = peca(li.dataset.id), c = e.target.closest('.cor');
+  if (arrastou) { arrastou = false; return; } const li = e.target.closest('li[data-id]'); if (!li) return; const p = peca(li.dataset.id), c = e.target.closest('.cor');
   if (c) { corDe[p.id] = c.dataset.cor; $('.vao img', li).src = foto(p, c.dataset.cor); $$('.cor', li).forEach((x) => x.setAttribute('aria-pressed', x === c)); const g = giro.find((x) => li.contains(x.el)); g.v += .7; balanca(); return; }
   if (e.target.closest('.pendura')) abreFicha(p.id, corDe[p.id]);
 });

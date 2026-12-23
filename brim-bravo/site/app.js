@@ -5,7 +5,7 @@ import { criaTear } from './tear.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reais = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const peca = (id) => PECAS.find((p) => p.id === id);
-const foto = (p, cor) => `assets/pecas/${p.id}-${cor}.webp`;
+const foto = (p, cor) => `assets/pecas/${p.id}-${cor}.webp?v=2`;
 const nomeCor = (p, cor) => p.cores.find((c) => c[0] === cor)[1], hexCor = (p, cor) => p.cores.find((c) => c[0] === cor)[2];
 const zap = (t) => `https://wa.me/${LOJA.whats}?text=${encodeURIComponent(t)}`;
 // clareia a cor da peça para servir de fundo; peça escura entra em dose menor para não acinzentar
@@ -18,7 +18,7 @@ document.fonts.load('80px Michroma').catch(() => {}).then(() => { const b = cria
 /* ---------- do fio ao conjunto ---------- */
 let conjunto = 0; const daVez = () => LOOKS[conjunto].slice(3).map((x) => { const [id, cor] = x.split(':'); return [peca(id), cor]; });
 const tear = criaTear($('#tear'), (i) => { const p = i < 0 ? null : daVez()[i][0]; $('#trama').textContent = p ? `${p.nome}: ${p.trama}` : ''; }); window.__tear = tear;
-function tece() { const it = daVez(), curta = it[1][0].curta; tear?.veste([{ y: 0, h: it[0][0].alt / 100 }, { y: .31, h: it[1][0].alt / 100 }, { y: curta ? .575 : .805, h: .17 }].map((r, k) => ({ ...r, src: foto(...it[k]) }))); }
+function tece() { const it = daVez(), curta = it[1][0].curta; tear?.veste([{ y: .03, h: it[0][0].alt / 100 }, { y: .365, h: it[1][0].alt / 100 }, { y: curta ? .63 : .785, h: .165 }].map((r, k) => ({ ...r, src: foto(...it[k]) }))); }
 tece(); $('#outro').onclick = () => { conjunto = (conjunto + 1) % LOOKS.length; tece(); };
 
 /* ---------- folga ---------- */
@@ -85,14 +85,14 @@ ficha.addEventListener('click', (e) => {
 /* ---------- provador ---------- */
 const VARIA = {}; for (const o of ['cima', 'baixo', 'pe']) VARIA[o] = PECAS.filter((p) => p.onde === o).flatMap((p) => p.cores.map((c) => [p.id, c[0]]));
 const look = { cima: null, baixo: null, pe: null }, corpo = $('#corpo');
-const LUGAR = { cima: [0, 36], baixo: [31, 50], pe: [80.5, 17] }; // topo e altura, em % do espelho
+const LUGAR = { cima: [3, 36], baixo: [36.5, 43], pe: [78.5, 16.5] }; // topo e altura, em % do espelho
 function veste(onde, id, cor, lado = 1) {
   const p = peca(id); look[onde] = [id, cor];
   $$(`img[data-onde=${onde}]`, corpo).forEach((v) => { v.style.setProperty('--para', lado > 0 ? '-170%' : '70%'); v.className = 'sai'; setTimeout(() => v.remove(), 350); });
   const im = new Image(); im.src = foto(p, cor); im.alt = `${p.nome} ${nomeCor(p, cor)}`; im.dataset.onde = onde; im.className = lado > 0 ? 'entra-d' : 'entra-e'; im.draggable = false;
   const curta = peca(look.baixo?.[0])?.curta; const [t, h] = [LUGAR[onde][0], p.alt || LUGAR[onde][1]];
   im.style.cssText = `top:${t}%;height:${h}%;z-index:${{ pe: 1, baixo: 2, cima: 3 }[onde]}`; corpo.append(im);
-  const pe = $$('img[data-onde=pe]:not(.sai)', corpo)[0]; if (pe) { pe.style.transition = 'top .5s'; pe.style.top = (curta ? 58 : LUGAR.pe[0]) + '%'; }
+  const pe = $$('img[data-onde=pe]:not(.sai)', corpo)[0]; if (pe) { pe.style.transition = 'top .5s'; pe.style.top = (curta ? 63 : LUGAR.pe[0]) + '%'; }
   if (look.cima && look.baixo && look.pe) pintaLook();
 }
 function pintaLook() {

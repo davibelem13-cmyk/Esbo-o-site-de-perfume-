@@ -13,7 +13,8 @@ const mistura = (hex, forca) => { const k = parseInt(hex.slice(1, 3), 16) < 110 
 let tAviso; const avisa = (t) => { const a = $('#aviso'); a.textContent = t; a.classList.add('mostra'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('mostra'), 2600); };
 
 /* ---------- abertura ---------- */
-document.fonts.load('80px Michroma').catch(() => {}).then(() => { const b = criaBanner($('#banner'), 'BRIM BRAVO'); window.__banner = b; if (!b) $('.abertura').classList.add('sem-gl'); });
+const gorro = new Image(); gorro.src = 'assets/gorro.svg';
+Promise.allSettled([document.fonts.load('80px Michroma'), gorro.decode()]).then(([, g]) => { const b = criaBanner($('#banner'), ['BSF', 'MULTIMARCAS'], g.status === 'fulfilled' ? gorro : null); window.__banner = b; if (!b) $('.abertura').classList.add('sem-gl'); });
 
 /* ---------- do fio ao conjunto ---------- */
 let conjunto = 0; const daVez = () => LOOKS[conjunto].slice(3).map((x) => { const [id, cor] = x.split(':'); return [peca(id), cor]; });

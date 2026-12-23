@@ -18,10 +18,10 @@ void main(){
   vec3 cor = texture2D(pano, uv).rgb;
   cor += (fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.23))) * 43758.5) - .5) * .022;
   vec2 q = (uv - .5) * vec2(1., 2.6); cor *= 1. - .5 * exp(-dot(q, q) * 3.); // escurece atrás do nome para ele ler limpo
-  cor = mix(cor, vec3(.965, .97, .98), texture2D(nome, uv).a * smoothstep(.1, 1., abre));
+  vec4 m = texture2D(nome, uv) * smoothstep(.1, 1., abre); cor = cor * (1. - m.a) + m.rgb;
   gl_FragColor = vec4(cor, 1.); }`;
 
-export function criaBanner(tela, texto) {
+export function criaBanner(tela, texto, enfeite) {
   const gl = tela.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return null;
   const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
   const programa = (fs, nomes) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const u = {}; for (const n of nomes) u[n] = gl.getUniformLocation(p, n); return { p, u }; };
@@ -33,12 +33,14 @@ export function criaBanner(tela, texto) {
   let L = 0, A = 0, esc = 1, visivel = true, roda = false, t = 0, ant = 0, custo = 0, quadros = 0; const d = { x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 0 };
   function mede() {
     const r = tela.getBoundingClientRect(); if (!r.width || (L === Math.round(r.width) && A === Math.round(r.height))) return; L = Math.round(r.width); A = Math.round(r.height); ajusta();
-    const c = document.createElement('canvas'), k = Math.min(devicePixelRatio || 1, 2048 / L, 2); c.width = L * k; c.height = A * k; const x = c.getContext('2d'); x.scale(k, k); x.fillStyle = '#fff'; x.textAlign = 'center';
-    const em = L < 720, linhas = em ? texto.split(' ') : [texto]; x.font = '100px Michroma'; const maior = Math.max(...linhas.map((l) => x.measureText(l).width)), tam = 100 * L * (em ? .8 : .74) / maior; x.font = `${tam}px Michroma`; x.strokeStyle = '#fff'; x.lineJoin = 'miter'; x.lineWidth = tam * .045; // contorno engrossa a letra, que só existe fina
-    // centro pela tinta das letras, não pela caixa da fonte
-    const m = linhas.map((l) => x.measureText(l)), alto = m[0].actualBoundingBoxAscent, passo = tam * 1.12, topo = (A - alto - passo * (linhas.length - 1)) / 2;
-    linhas.forEach((l, i) => { const a = [l, L / 2 + (m[i].actualBoundingBoxLeft - m[i].actualBoundingBoxRight) / 2, topo + alto + i * passo]; x.fillText(...a); x.strokeText(...a); });
-    gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    const c = document.createElement('canvas'), k = Math.min(devicePixelRatio || 1, 2048 / L, 2); c.width = L * k; c.height = A * k; const x = c.getContext('2d'); x.scale(k, k); x.fillStyle = '#fff';
+    // sigla grande e o complemento embaixo, os dois com a mesma largura; tudo medido pela tinta das letras
+    const larg = Math.min(L * (L < 720 ? .76 : .5), A * .92), linha = (s, f) => { x.font = `${f}px Michroma`; const m = x.measureText(s); return { s, f, e: m.actualBoundingBoxLeft, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h: m.actualBoundingBoxAscent }; };
+    x.textAlign = 'left'; x.strokeStyle = '#fff'; x.lineJoin = 'miter';
+    const [g, p] = texto.map((s) => linha(s, 100 * larg / linha(s, 100).w)), vao = g.h * .24, x0 = (L - larg) / 2, y0 = (A - g.h - vao - p.h) / 2 + g.h * .12;
+    for (const [l, y] of [[g, y0 + g.h], [p, y0 + g.h + vao + p.h]]) { x.font = `${l.f}px Michroma`; x.lineWidth = l.f * .045; x.fillText(l.s, x0 + l.e, y); x.strokeText(l.s, x0 + l.e, y); } // contorno engrossa a letra, que só existe fina
+    if (enfeite) { const w = g.h * .92; x.translate(x0 + g.h * .3, y0 + g.h * .02); x.rotate(-.2); x.drawImage(enfeite, -w * .52, -w * .74, w, w / 1.2); }
+    gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     const v = 420 / Math.max(L, A); pl = Math.round(L * v); pa = Math.round(A * v);
     for (const o of alvos) { gl.activeTexture(gl.TEXTURE0 + o.i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, pl, pa, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.x, 0); } gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }

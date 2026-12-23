@@ -15,7 +15,7 @@ ul, ol { list-style: none; padding: 0; }
 .pular:focus { left: 8px; top: 8px; }
 
 .topo { position: sticky; top: 0; z-index: 20; height: var(--topo); display: flex; align-items: center; gap: 34px; padding: 0 var(--lado); background: var(--tinta); color: #fff; }
-.marca { font-size: 1.05rem; text-decoration: none; margin-right: auto; white-space: nowrap; text-transform: uppercase; }
+.marca { position: relative; font-size: 1.05rem; text-decoration: none; margin-right: auto; white-space: nowrap; text-transform: uppercase; }
 .topo nav { display: flex; gap: 28px; }
 .topo nav a { text-decoration: none; padding: 10px 0; border-bottom: 1px solid transparent; }
 .topo nav a:hover { border-color: currentColor; }
@@ -33,6 +33,7 @@ ul, ol { list-style: none; padding: 0; }
 .botao:focus-visible { outline: 3px solid #3d6bff; outline-offset: 3px; }
 .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
 
+.marca img { position: absolute; left: -.5em; top: -.62em; width: 1.25em; height: auto; transform: rotate(-12deg); }
 /* abertura */
 .abertura { position: relative; height: calc(100svh - var(--topo)); min-height: 520px; max-height: 1100px; overflow: hidden; background: var(--tinta); color: #fff; }
 #banner { position: absolute; inset: 0; width: 100%; height: 100%; } .sem-gl { background: radial-gradient(circle at 60% 30%, #4a5058, #101113 70%); }
@@ -120,7 +121,7 @@ h1 { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 11em; line-height: 1.2
 .comprar h3 { font-size: 1.35rem; margin-bottom: 8px; } .comprar p { max-width: 28em; }
 .comprar .botao.cheio { background: #fff; color: var(--tinta); border-color: #fff; } .comprar .botao.cheio::before { background: #c3cad3; }
 .rodape { background: var(--tinta); color: #cfd8e6; padding: 0 var(--lado) 34px; overflow: hidden; }
-.nome-grande { font-size: 9.6vw; font-weight: 400; line-height: 1.1; white-space: nowrap; color: #2b2e33; margin-bottom: 18px; }
+.nome-grande { font-size: 6.6vw; font-weight: 400; line-height: 1.1; white-space: nowrap; color: #2b2e33; margin-bottom: 18px; }
 
 /* janelas */
 dialog { border: 0; padding: 0; color: var(--tinta); background: var(--parede); max-width: none; max-height: none; }

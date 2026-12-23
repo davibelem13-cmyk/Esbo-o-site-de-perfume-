@@ -100,6 +100,14 @@ h1 { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 11em; line-height: 1.2
 #grade { margin-right: auto; }
 .cabides.grade { flex-wrap: wrap; overflow: visible; cursor: default; row-gap: 34px; justify-content: flex-start; } .cabides.grade li { flex: 0 0 clamp(150px, 19vw, 260px); } .cabides.grade .vao { height: clamp(220px, 25vw, 340px); } .cabides.grade svg, .em-grade .varao, .em-grade .seta { display: none; }
 
+/* arara em 3D: a lista fica invisível por cima do desenho e cuida da rolagem e do toque */
+#arara3d, .legenda { display: none; }
+.tresd:not(.em-grade) #arara3d { display: block; position: absolute; inset: 0; width: 100%; height: 100%; } .tresd .varao { display: none; }
+.tresd .cabides:not(.grade) { position: relative; z-index: 1; gap: 0; padding: 0 calc(var(--lado) + 70px); height: clamp(430px, 38vw, 540px); }
+.tresd .cabides:not(.grade) li[data-id] { flex: 0 0 clamp(104px, 8.6vw, 136px); } .tresd .cabides:not(.grade) li[data-id] > :not(.pendura), .tresd .cabides:not(.grade) .vao > * { display: none; }
+.tresd .cabides:not(.grade) .pendura, .tresd .cabides:not(.grade) .vao { height: 100%; } .tresd .cabides:not(.grade) .separa { padding: 30px 124px 0 26px; } .tresd .cabides:not(.grade) .separa:not(:first-child) { padding-left: 150px; }
+.tresd:not(.em-grade) .legenda { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 18px; min-height: 2.2em; padding: 10px var(--lado) 0; font-size: 1.1rem; } .legenda span { color: #4d5259; }
+
 /* provador */
 .letreiro { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: space-around; color: #fff; opacity: .55; -webkit-mask: linear-gradient(90deg, transparent, #000 22%); mask: linear-gradient(90deg, transparent, #000 22%); }
 .letreiro p { display: flex; width: max-content; font: 400 clamp(3.4rem, 8vw, 8.6rem)/1.1 Michroma, sans-serif; letter-spacing: -.03em; text-transform: uppercase; animation: corre 46s linear infinite; }
@@ -175,7 +183,7 @@ dialog::backdrop { background: #101113b8; }
   .comprar ol { grid-template-columns: 1fr; }
   .ficha[open] { grid-template-columns: 1fr; } .ficha .foto { min-height: 0; padding: 24px; } .ficha .foto img { max-height: 38svh; } .ficha .info { padding: 22px 20px 26px; }
 }
-@media (max-width: 719px) { .nome { width: 82%; } .larga { display: none; } .pilha { display: block; } }
+@media (max-width: 719px) { .tresd .cabides:not(.grade) { padding: 0 var(--lado); } .tresd .cabides:not(.grade) .separa { padding: 30px 84px 0 4px; } .tresd .cabides:not(.grade) .separa:not(:first-child) { padding-left: 104px; } .nome { width: 82%; } .larga { display: none; } .pilha { display: block; } }
 @media (max-width: 420px) { .topo { gap: 12px; } .marca { font-size: 1.1rem; } .botao-sacola { padding: 0 11px; } }
 @media (max-width: 420px) { .sacola { padding: 22px 18px; } .sacola li { grid-template-columns: 58px 1fr; gap: 10px; } .sacola li > img { width: 58px; } .sacola select { width: 112px; padding-left: 8px; } .qtd span { min-width: 28px; } }
 @media (max-width: 420px) { .provador h2 { font-size: 8.4vw; } }

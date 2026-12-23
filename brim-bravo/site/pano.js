@@ -121,7 +121,7 @@ export function criaPano(tela, inicial) {
   }
   function quadro(t) {
     if (!visivel || document.hidden) { rodando = false; return; }
-    ac = Math.min(ac + (t - ant) / 1000, .05); ant = t; while (ac >= 1 / 60) { passo(); ac -= 1 / 60; }
+    ac = Math.min(ac + (t - ant) / 1000, .15); ant = t; while (ac >= 1 / 60) { passo(); ac -= 1 / 60; }
     desenha(); requestAnimationFrame(quadro);
   }
   const liga = () => { if (!rodando && visivel && !document.hidden) { rodando = true; ant = performance.now(); requestAnimationFrame(quadro); } };

@@ -51,3 +51,13 @@ export const LOOKS = [
   ['Noite', 'Polo preta com vinco marcado.', '#b9bfca', 'polo-longa:preta', 'alfaiataria:preta', 'derby:preto'],
   ['Folga', 'Moletom e jeans, sem pensar muito.', '#cfd3d6', 'moletom-ziper:grafite', 'jeans-reto:claro', 'tenis:branco'],
 ];
+
+// tecido de cada trama: [arquivo da amostra, brilho de 0 a 1, o que ver de perto]
+export const PANOS = {
+  'malha de algodão': ['malha', .05, 'Laços de fio que cedem com o corpo.'], 'malha': ['malha', .1, 'Laços de fio que cedem com o corpo.'],
+  'moletom': ['moletom', 0, 'Malha fechada e encorpada.'], 'jeans': ['jeans', .08, 'Fio azul em pé e fio branco deitado, em diagonal.'],
+  'sarja': ['sarja', .12, 'Fios em diagonal, firme e resistente.'], 'sarja fina': ['sarja-fina', .25, 'Fios em diagonal, finos e lisos.'],
+  'algodão': ['algodao', .1, 'Um fio por cima, um por baixo, bem fechado.'], 'viscose': ['algodao', .4, 'Fio liso, com caimento leve.'],
+  'algodão oxford': ['oxford', .12, 'Fios em pares, com desenho de cestinha.'], 'linho': ['linho', .05, 'Fio irregular, que deixa o ar passar.'],
+  'tecido técnico': ['tecnico', .7, 'Trama miúda e lisa, com leve brilho.'], 'couro liso': ['couro', .8, 'Superfície com grão, sem trama.'], 'camurça': ['camurca', 0, 'Pelo curto e macio, sem brilho.'],
+};

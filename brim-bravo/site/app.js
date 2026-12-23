@@ -1,4 +1,4 @@
-import { LOJA, PECAS, FILTROS, LOOKS } from './dados.js';
+import { LOJA, PECAS, FILTROS, LOOKS, PANOS } from './dados.js';
 import { criaBanner } from './banner.js';
 import { criaTear } from './tear.js';
 
@@ -17,8 +17,11 @@ let tAviso; const avisa = (t) => { const a = $('#aviso'); a.textContent = t; a.c
 
 /* ---------- do fio ao conjunto ---------- */
 let conjunto = 0; const daVez = () => LOOKS[conjunto].slice(3).map((x) => { const [id, cor] = x.split(':'); return [peca(id), cor]; });
-const tear = criaTear($('#tear'), (i) => { const p = i < 0 ? null : daVez()[i][0]; $('#trama').textContent = p ? `${p.nome}: ${p.trama}` : ''; }); window.__tear = tear;
-function tece() { const it = daVez(), curta = it[1][0].curta; tear?.veste([{ y: .03, h: it[0][0].alt / 100 }, { y: .365, h: it[1][0].alt / 100 }, { y: curta ? .63 : .785, h: .165 }].map((r, k) => ({ ...r, src: foto(...it[k]) }))); }
+const amostras = $('#amostras');
+const tear = criaTear($('#tear'), (i) => { [...amostras.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#trama').textContent = i < 0 ? '' : PANOS[daVez()[i][0].trama][2]; }); window.__tear = tear;
+function tece() { const it = daVez(), curta = it[1][0].curta; tear?.veste([{ y: .03, h: it[0][0].alt / 100 }, { y: .365, h: it[1][0].alt / 100 }, { y: curta ? .63 : .785, h: .165 }].map((r, k) => ({ ...r, src: foto(...it[k]), pano: PANOS[it[k][0].trama][0], brilho: PANOS[it[k][0].trama][1] })));
+  amostras.innerHTML = it.map(([p]) => `<button type="button" aria-pressed="false"><b>${p.trama}</b>${p.nome}</button>`).join(''); }
+amostras.onclick = (e) => { const b = e.target.closest('button'); if (b) tear?.mira([...amostras.children].indexOf(b)); };
 tece(); $('#outro').onclick = () => { conjunto = (conjunto + 1) % LOOKS.length; tece(); };
 
 /* ---------- folga ---------- */

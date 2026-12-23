@@ -7,14 +7,14 @@
 <meta name="description" content="Cabelo, unhas, sobrancelha e maquiagem com hora marcada. Escolha o serviço, a profissional e o horário e agende em menos de um minuto.">
 <!-- Site de exemplo: tirar esta linha quando o salão for de verdade, para o Google encontrar -->
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#a30d48">
+<meta name="theme-color" content="#d31257">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Florê, salão de beleza">
 <meta property="og:description" content="Tire uma hora só pra você. Agende pelo site, sem ligar.">
-<meta property="og:image" content="https://flore-salao.vercel.app/assets/og-1.jpg">
+<meta property="og:image" content="https://flore-salao.vercel.app/assets/og-2.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/icone-1.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/icone-1.png">
+<link rel="icon" href="/assets/icone-2.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icone-2.png">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fontes/gloock.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fontes/figtree.woff2" crossorigin>
 <link rel="preconnect" href="https://txwdnzwedtmgbrkkllwz.supabase.co" crossorigin>
@@ -25,10 +25,6 @@
 </head>
 <body>
 <a class="pular" href="#principal">Pular para o conteúdo</a>
-<svg class="molde" aria-hidden="true" width="0" height="0"><defs>
-  <clipPath id="petala" clipPathUnits="objectBoundingBox"><path d="M.5 0C.56 .13 .74 .17 .87 .32C1 .47 1.02 .66 .95 .8C.88 .94 .7 1 .5 1C.3 1 .12 .94 .05 .8C-.02 .66 0 .47 .13 .32C.26 .17 .44 .13 .5 0Z"/></clipPath>
-</defs></svg>
-
 <header class="topo">
   <a class="marca" href="#inicio" aria-label="Florê, início"><svg data-flor="branca" aria-hidden="true"></svg><span>Florê</span></a>
   <nav class="menu" aria-label="Seções">
@@ -55,34 +51,47 @@
 </section>
 
 <main id="principal">
-  <section class="servicos" id="servicos">
-    <h2>O que vamos fazer hoje?</h2>
+  <section class="secao servicos" id="servicos">
+    <div class="cabeca">
+      <h2>O que vamos fazer hoje?</h2>
+      <p>Escolha o tipo e toque no serviço para ver os horários livres.</p>
+    </div>
+    <div class="categorias" id="categorias" role="tablist" aria-label="Tipos de serviço"></div>
     <div class="servicos-grade">
       <div class="servicos-lado">
-        <div class="categorias" id="categorias" role="tablist" aria-label="Tipos de serviço"></div>
         <div class="cat-quadro"><img id="cat-foto" alt="" width="900" height="1000"></div>
       </div>
       <div class="menu-servicos">
         <div id="lista-servicos" role="tabpanel"></div>
-        <p class="nota">Toque num serviço para ver os horários livres. Onde diz “a partir de”, o valor depende do comprimento e do volume do cabelo.</p>
+        <p class="nota">Onde diz “a partir de”, o valor depende do comprimento e do volume do cabelo.</p>
       </div>
     </div>
   </section>
 
-  <section class="equipe" id="equipe">
-    <h2>Quem vai cuidar de você</h2>
+  <section class="secao equipe" id="equipe">
+    <div class="cabeca">
+      <h2>Quem vai cuidar de você</h2>
+      <p>Já tem a sua preferida? Marque direto com ela.</p>
+    </div>
     <div class="time" id="time"></div>
   </section>
 
-  <section class="esmaltes" id="esmaltes" data-esmaltes>
-    <div class="esmaltes-texto">
-      <h2>Experimente a cor antes de sentar na cadeira</h2>
-      <p>Toque num esmalte e veja na unha. A cor escolhida vai junto na mensagem do seu horário.</p>
-      <div class="cores" id="cores" role="radiogroup" aria-label="Cor do esmalte"></div>
-      <p class="cor-nome" id="cor-nome" aria-live="polite"></p>
-      <button class="btn btn-cor btn-grande" type="button" data-agendar data-servico="Manicure" data-cor>Agendar com essa cor</button>
+  <section class="secao esmaltes" id="esmaltes" data-esmaltes>
+    <div class="cabeca">
+      <h2>Experimente a cor do esmalte</h2>
+      <p>Toque numa cor e veja nas unhas. Ela vai junto na mensagem do seu horário.</p>
     </div>
-    <svg class="mao" id="mao" viewBox="-24 0 648 460" role="img" aria-label="Dedos com as unhas na cor escolhida"></svg>
+    <div class="esmaltes-grade">
+      <div class="maos" id="maos" role="img" aria-label="Duas mãos com as unhas na cor escolhida">
+        <img src="/assets/maos-1/foto.webp" alt="" width="1360" height="1083" loading="lazy">
+        <div class="maos-cor"></div>
+        <img class="maos-luz" src="/assets/maos-1/luz.webp" alt="" width="1360" height="1083" loading="lazy">
+      </div>
+      <div class="esmaltes-lado">
+        <div class="cores" id="cores" role="radiogroup" aria-label="Cor do esmalte"></div>
+        <button class="btn btn-cor btn-grande btn-cheio" type="button" data-agendar data-servico="Manicure" data-cor>Agendar com&nbsp;<span id="cor-nome" aria-live="polite"></span></button>
+      </div>
+    </div>
   </section>
 
   <section class="noivas" id="noivas" data-noivas>
@@ -96,20 +105,20 @@
         <li><strong>O dia</strong> A equipe reservada para você e para quem for junto.</li>
       </ol>
       <div class="acoes">
-        <button class="btn btn-cor" type="button" data-agendar data-servico="Conversa para noivas">Marcar a conversa</button>
-        <a class="btn btn-linha" id="noiva-zap" href="#" target="_blank" rel="noopener">Perguntar no WhatsApp</a>
+        <button class="btn btn-branco" type="button" data-agendar data-servico="Conversa para noivas">Marcar a conversa</button>
+        <a class="btn btn-claro" id="noiva-zap" href="#" target="_blank" rel="noopener">Perguntar no WhatsApp</a>
       </div>
     </div>
   </section>
 
-  <section class="visite" id="visite">
-    <div>
+  <section class="secao visite" id="visite">
+    <div class="cabeca">
       <h2>Quando a gente abre</h2>
-      <button class="btn btn-branco btn-grande" type="button" data-agendar>Agendar horário</button>
-      <a class="btn btn-claro" id="link-insta" href="#" target="_blank" rel="noopener" hidden></a>
+      <p>Pelo site você marca a qualquer hora.</p>
+      <button class="btn btn-cor btn-grande" type="button" data-agendar>Agendar horário</button>
+      <a class="btn btn-linha" id="link-insta" href="#" target="_blank" rel="noopener" hidden></a>
     </div>
     <dl class="horas" id="horas-salao"></dl>
-    <svg class="visite-flor" data-flor="rosa" aria-hidden="true"></svg>
   </section>
 </main>
 

@@ -136,7 +136,8 @@ $$('svg[data-flor]').forEach(s => Flor.cria(s, s.dataset.flor).pinta(1));
 
 /* ---------- Topo ---------- */
 const topo = $('.topo');
-const aoRolar = () => topo.classList.toggle('solido', scrollY > innerHeight * .7);
+const zapFlutua = $('#zap');
+const aoRolar = () => { const passou = scrollY > innerHeight * .7; topo.classList.toggle('solido', passou); zapFlutua.classList.toggle('visivel', passou); };
 addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
 
 /* ---------- Serviços por categoria ---------- */
@@ -163,37 +164,19 @@ addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
 $('#time').append(...C.equipe.map(p => el('article', { class: 'pessoa' },
   el('div', { class: 'pessoa-foto' }, el('img', { src: '/' + p.foto, alt: p.nome + ', ' + p.especialidade, width: 600, height: 800, loading: 'lazy' })),
   el('h3', {}, p.nome), el('p', {}, p.especialidade),
-  el('button', { class: 'btn btn-claro', type: 'button', 'data-agendar': true, 'data-pessoa': p.nome, 'aria-label': 'Agendar com ' + p.nome }, 'Agendar', el('span', { class: 'so-pc' }, '\u00a0com ' + p.nome)))));
+  el('button', { class: 'btn btn-linha', type: 'button', 'data-agendar': true, 'data-pessoa': p.nome, 'aria-label': 'Agendar com ' + p.nome }, 'Agendar', el('span', { class: 'so-pc' }, '\u00a0com ' + p.nome)))));
 
 /* ---------- Experimente o esmalte ---------- */
-// Cinco dedos em pé, cada um com a sua altura; só o esmalte muda de cor
-function desenhaMao(svg) {
-  const NS = 'http://www.w3.org/2000/svg', no = (t, a, pai) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); pai.append(e); return e; };
-  const defs = no('defs', {}, svg), pele = no('linearGradient', { id: 'pele', x1: 0, x2: 1, y1: 0, y2: 0 }, defs), luz = no('linearGradient', { id: 'luz', x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
-  for (const [o, c] of [[0, '#9a5f43'], [.3, '#c48a68'], [.65, '#b97c5b'], [1, '#89503a']]) no('stop', { offset: o, 'stop-color': c }, pele);
-  for (const [o, c] of [[0, 0], [.2, .1], [.3, .55], [.38, .08], [1, 0]]) no('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': c }, luz);
-  for (const [x, topo, l, giro] of [[62, 215, 80, -7], [182, 96, 84, -3], [304, 58, 88, 0], [425, 98, 82, 3], [538, 190, 70, 7]]) {
-    const g = no('g', { class: 'dedo', transform: `translate(${x} ${topo}) rotate(${giro} 0 400)` }, svg), m = l / 2, u = l * .33;
-    no('path', { d: `M${-m} 520V${m * 1.15}C${-m} ${-m * .2} ${-m * .55} ${-m * .35} 0 ${-m * .35}S${m} ${-m * .2} ${m} ${m * 1.15}V520Z`, fill: 'url(#pele)' }, g);
-    for (const y of [212, 221]) no('path', { d: `M${-m * .5} ${y}Q0 ${y + 7} ${m * .5} ${y}`, fill: 'none', stroke: '#7c4531', 'stroke-opacity': .35, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
-    const unha = `M${-u} ${l * .82}C${-u * 1.1} ${l * .2} ${-u * .75} ${-l * .56} 0 ${-l * .56}S${u * 1.1} ${l * .2} ${u} ${l * .82}C${u * .7} ${l * 1.04} ${-u * .7} ${l * 1.04} ${-u} ${l * .82}Z`;
-    no('path', { d: unha, fill: '#7c4531', 'fill-opacity': .35, transform: 'translate(0 3) scale(1.07 1.02)' }, g);
-    no('path', { d: unha, fill: '#ecc3b3' }, g);
-    no('path', { d: unha, class: 'esmalte' }, g);
-    no('path', { d: unha, fill: 'url(#luz)' }, g);
-  }
-}
+// Foto de verdade em três camadas: mãos, cor (recortada na forma das unhas) e luz por cima. Ver fonte/unhas.py
 let corEscolhida = null;
 if (C.esmaltes) {
-  desenhaMao($('#mao'));
-  const mao = $('#mao'), cores = $('#cores'), nome = $('#cor-nome');
+  const maos = $('#maos'), cores = $('#cores'), nome = $('#cor-nome');
   const escolhe = (b, [n, hex]) => {
     corEscolhida = n; nome.textContent = n;
-    mao.style.setProperty('--esmalte', hex);
-    mao.classList.remove('pintando'); void mao.getBoundingClientRect(); mao.classList.add('pintando');
+    maos.style.setProperty('--esmalte', hex);
     $$('button', cores).forEach(x => x.setAttribute('aria-checked', String(x === b)));
   };
-  cores.append(...C.esmaltesCores.map(c => { const b = el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', 'aria-label': c[0], title: c[0], onclick: () => escolhe(b, c) }); b.style.setProperty('--cor', c[1]); return b; }));
+  cores.append(...C.esmaltesCores.map(c => { const b = el('button', { type: 'button', role: 'radio', 'aria-checked': 'false', onclick: () => escolhe(b, c) }, el('i', { 'aria-hidden': 'true' }), c[0]); b.style.setProperty('--cor', c[1]); return b; }));
   escolhe(cores.firstChild, C.esmaltesCores[0]);
 }
 

@@ -5,8 +5,8 @@ window.Flor = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   let serie = 0;
   const TONS = {
-    branca: { sepala: ['#6f8f5a', '#d9809f'], petala: ['#f3a9c1', '#ffffff'], borda: '#e58bab', miolo: '#f4c542', ponta: '#fff3c4', centro: '#c9d99a' },
-    rosa: { sepala: ['#3d6b4f', '#5d8a63'], petala: ['#8f0d40', '#e2517f'], borda: '#7d0a37', miolo: '#f4c542', ponta: '#fff3c4', centro: '#c9d99a' }
+    branca: { sepala: ['#6f8f5a', '#d9809f'], petala: ['#f3a9c1', '#ffffff'], borda: '#e58bab', miolo: '#ffc41f', ponta: '#fff3c4', centro: '#c9d99a' },
+    rosa: { sepala: ['#3d6b4f', '#5d8a63'], petala: ['#b30d4a', '#ff4d8d'], borda: '#980a3d', miolo: '#ffc41f', ponta: '#fff3c4', centro: '#c9d99a' }
   };
   // [pétalas, comprimento, largura, giro inicial]
   const CAMADAS = [[16, 100, 7.5, 0, 's'], [15, 94, 13, 11, 'p'], [14, 82, 14, 0, 'p'], [12, 67, 14, 15, 'p'], [10, 50, 13, 0, 'p'], [8, 34, 11, 20, 'p']];

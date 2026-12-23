@@ -54,8 +54,8 @@ window.SALAO = {
     { nome: 'Conversa para noivas', cat: 'Maquiagem', noivas: true, horas: 1, texto: 'Cabelo, maquiagem e horários do seu dia.' }
   ],
   esmaltesCores: [
-    ['Pitaya', '#b0124f'], ['Vinho', '#5a0f24'], ['Vermelho', '#c8161d'], ['Coral', '#ee6a55'], ['Goiaba', '#e78596'],
-    ['Nude', '#c99682'], ['Leite', '#f6ece8'], ['Lavanda', '#a993cf'], ['Azul', '#27489c'], ['Folha', '#1f5a43']
+    ['Pitaya', '#e8114f'], ['Vermelho', '#e30613'], ['Coral', '#ff5a36'], ['Chiclete', '#ff6fa8'], ['Vinho', '#7a0b2e'],
+    ['Nude', '#d99a80'], ['Leite', '#fff1ea'], ['Lavanda', '#8f6bf2'], ['Azul', '#1f4bff'], ['Folha', '#0a9e63']
   ]
 };
 // Serviços que dependem de uma seção desligada saem do site e do painel.

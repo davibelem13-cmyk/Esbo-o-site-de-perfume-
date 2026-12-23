@@ -3,80 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brim Bravo | Roupa larga masculina</title>
-<meta name="description" content="Oversized, short cargo, jorts e jeans baggy. Monte o look no site e peça pelo WhatsApp.">
-<meta name="theme-color" content="#b9d2ea">
-<meta property="og:title" content="Brim Bravo | Roupa larga masculina">
-<meta property="og:description" content="Oversized, short cargo, jorts e baggy. Peça pelo WhatsApp.">
-<meta property="og:image" content="https://brim-bravo.vercel.app/assets/og.jpg?v=2">
+<title>Brim Bravo | Moda masculina</title>
+<meta name="description" content="Calças, shorts, camisetas e jaquetas masculinas. Monte o look no site e peça pelo WhatsApp.">
+<meta name="theme-color" content="#101113">
+<meta property="og:title" content="Brim Bravo | Moda masculina">
+<meta property="og:description" content="Calças, shorts, camisetas e jaquetas. Peça pelo WhatsApp.">
+<meta property="og:image" content="https://brim-bravo.vercel.app/assets/og.jpg?v=3">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fontes/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/icone.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="assets/fontes/michroma.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
-<link rel="modulepreload" href="dados.js"><link rel="modulepreload" href="pano.js">
+<link rel="modulepreload" href="dados.js"><link rel="modulepreload" href="banner.js">
 </head>
 <body>
 <a class="pular" href="#arara">Ir para as roupas</a>
 <header class="topo">
   <a class="marca" href="#inicio">Brim Bravo</a>
-  <nav aria-label="Seções"><a href="#arara">Roupas</a><a href="#folga">Tamanho</a><a href="#oficio">Por dentro</a><a href="#provador">Looks</a></nav>
+  <nav aria-label="Seções"><a href="#tecido">Tecido</a><a href="#arara">Coleção</a><a href="#folga">Tamanho</a><a href="#provador">Looks</a></nav>
   <button class="botao-sacola" type="button" data-abre="sacola">Sacola <span id="conta" aria-live="polite">0</span></button>
 </header>
 
 <main>
 <section class="abertura" id="inicio">
-  <div class="trilho" aria-hidden="true"></div>
-  <canvas id="pano" aria-hidden="true"></canvas>
-  <div class="soltas" id="soltas"></div>
+  <canvas id="banner" aria-hidden="true"></canvas>
+  <img class="modelo" id="modelo" src="assets/modelo.webp" alt="Modelo com overshirt preta, camiseta branca e calça grafite" fetchpriority="high">
   <div class="abertura-pe">
-    <h1>Largo de propósito.</h1>
-    <div class="abertura-lado">
-      <p id="dica">Jogue as peças de um lado para o outro. Um toque abre a peça.</p>
-      <div class="tecidos" id="tecidos" role="group" aria-label="Trocar o tecido"></div>
-      <div class="acoes"><a class="botao cheio" href="#arara">Ver as roupas</a><a class="botao" href="#provador">Ver os looks</a></div>
-    </div>
+    <h1>O básico, levado a sério.</h1>
+    <div class="acoes"><a class="botao claro" href="#arara">Ver a coleção</a><a class="botao vazado" href="#provador">Montar um look</a></div>
+  </div>
+</section>
+
+<section class="tear" id="tecido">
+  <canvas id="tear" role="img" aria-label="Um conjunto de roupas se formando fio por fio"></canvas>
+  <div class="tear-texto">
+    <h2>Do fio ao conjunto</h2>
+    <p>As peças se formam linha por linha e se juntam. Depois, passe o dedo na roupa para ver a trama de perto.</p>
+    <p class="trama-nome" id="trama" aria-live="polite"></p>
+    <button class="botao vazado" type="button" id="outro">Tecer outro conjunto</button>
   </div>
 </section>
 
 <section class="arara" id="arara">
-  <div class="cabeca"><h2>Puxe a arara</h2><div class="filtros" id="filtros" role="group" aria-label="Filtrar roupas"></div></div>
+  <div class="cabeca"><h2>Coleção</h2><div class="filtros" id="filtros" role="group" aria-label="Filtrar roupas"></div></div>
   <div class="varao-caixa">
     <div class="varao" aria-hidden="true"></div>
     <ul class="cabides" id="cabides"></ul>
   </div>
-  <div class="setas"><button type="button" class="seta" id="volta" aria-label="Peças anteriores">‹</button><button type="button" class="seta" id="vai" aria-label="Próximas peças">›</button></div>
+  <div class="setas"><button type="button" class="botao" id="grade" aria-pressed="false">Ver tudo em grade</button><button type="button" class="seta" id="volta" aria-label="Peças anteriores">‹</button><button type="button" class="seta" id="vai" aria-label="Próximas peças">›</button></div>
 </section>
 
 <section class="folga" id="folga">
   <div class="folga-peca" id="folga-peca">
-    <img src="assets/pecas/camiseta-estonada-indigo.webp" alt="Camiseta estonada índigo" width="640" height="640">
+    <img src="assets/pecas/camiseta-over-preta.webp" alt="Camiseta oversized preta">
     <svg viewBox="0 0 640 640" aria-hidden="true"><path d="M252 34 172 66 92 218l70 38 28-44v372h260V212l28 44 70-38-80-152-80-32c-18 34-118 34-136 0Z"/></svg>
   </div>
   <div class="folga-texto">
     <h2>Quanta folga você quer?</h2>
-    <label for="regua">Arraste e compare com o tracejado, que é uma camiseta comum.</label>
+    <label for="regua">Arraste a régua. A linha clara mostra uma camiseta de corte comum.</label>
     <input type="range" id="regua" min="0" max="100" value="50" aria-describedby="folga-diz">
     <div id="folga-diz" aria-live="polite"><h3></h3><p></p></div>
     <button class="botao cheio" type="button" id="folga-ver">Ver esta camiseta</button>
   </div>
 </section>
 
-<section class="oficio" id="oficio">
-  <div class="mesa" id="mesa"><div class="molde" id="molde"></div></div>
-  <div class="oficio-texto">
-    <h2>Treze pedaços de brim viram uma jaqueta.</h2>
-    <p class="fala" id="fala" aria-live="polite">Espalhados na mesa, ainda não vestem ninguém.</p>
-    <div class="olhar" id="olhar">
-      <p>Toque nos pontos da jaqueta e veja o que olhar antes de comprar qualquer uma.</p>
-    </div>
-    <button class="botao claro" type="button" id="desmonta">Desmontar</button>
-  </div>
-</section>
-
 <section class="provador" id="provador">
   <div class="provador-texto">
-    <h2 id="look-nome">Concreto</h2>
+    <h2 id="look-nome">Grafite</h2>
     <p class="look-frase" id="look-frase"></p>
     <div class="ocasioes" id="ocasioes" role="group" aria-label="Looks prontos"></div>
     <ul class="escolhas" id="escolhas"></ul>
@@ -102,8 +95,8 @@
 </main>
 
 <footer class="rodape">
-  <p class="nome-grande" aria-hidden="true">Brim Bravo</p>
-  <p>Loja em montagem: as peças e os preços mostrados são exemplos e as fotos são ilustrativas.</p>
+  <p class="nome-grande" aria-hidden="true">BRIM BRAVO</p>
+  <p>Loja em montagem: as peças e os preços mostrados são exemplos e as fotos e a trama do tecido são ilustrativas.</p>
 </footer>
 
 <dialog id="ficha" class="ficha" aria-labelledby="ficha-nome"></dialog>

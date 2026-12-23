@@ -1,42 +1,45 @@
 // Tudo o que muda de loja para loja fica aqui: contato, peças, preços e combinações.
 export const LOJA = { nome: 'Brim Bravo', whats: '5587991704414' };
 
-export const TECIDOS = {
-  indigo: { nome: 'Índigo', cor: '#2f4d74', letra: '#e9eef3', linha: '#d9962f', trama: 1.1, padrao: null, fundo: '#b9d2ea' },
-  xadrez: { nome: 'Flanela', cor: '#8a2734', letra: '#f6ead2', linha: '#e2b04a', trama: .7, padrao: 'xadrez', fundo: '#f3b8ad' },
-  sarja: { nome: 'Sarja', cor: '#6d7850', letra: '#eef0dd', linha: '#e3c67c', trama: .7, padrao: null, fundo: '#cbd8a6' },
-  risca: { nome: 'Risca', cor: '#3b414d', letra: '#eef1f5', linha: '#c9584a', trama: .5, padrao: 'risca', fundo: '#d3cbe6' },
-};
-
-const CIMA = ['P', 'M', 'G', 'GG'], BAIXO = ['38', '40', '42', '44', '46', '48'], PE = ['38', '39', '40', '41', '42', '43', '44'];
-// tipo: filtro da arara. onde: lugar no look. alt: altura no look em % do espelho (peças na mesma escala). curta: short, sobe o calçado.
+const CIMA = ['P', 'M', 'G', 'GG'], BAIXO = ['38', '40', '42', '44', '46', '48'], PE = ['38', '39', '40', '41', '42', '43', '44'], ELASTICO = CIMA;
+// tipo: filtro. onde: lugar no look. alt: altura no look em % do espelho (peças na mesma escala). curta: short, sobe o calçado. trama: tecido mostrado na lupa.
 export const PECAS = [
-  { id: 'camiseta-boxy', nome: 'Camiseta boxy', tipo: 'camisetas', onde: 'cima', alt: 37, preco: 89.9, tams: CIMA, desc: 'Curta, larga e de malha grossa. O ombro cai no braço e a manga chega no cotovelo.', cores: [['cru', 'Cru', '#efe6d8'], ['mostarda', 'Mostarda', '#d18a1f'], ['marrom', 'Marrom', '#54322a']] },
-  { id: 'baggy', nome: 'Jeans baggy', tipo: 'calcas', onde: 'baixo', alt: 55, preco: 199.9, tams: BAIXO, desc: 'Perna larga do quadril até o pé, com sobra na barra para dobrar em cima do tênis.', cores: [['vintage', 'Azul vintage', '#4f77a3'], ['indigo', 'Índigo bruto', '#1b2b47'], ['preta', 'Preto lavado', '#37343a']] },
-  { id: 'moletom-capuz', nome: 'Moletom com capuz', tipo: 'moletons', onde: 'cima', alt: 43, preco: 189.9, tams: CIMA, desc: 'Encorpado, com bolso canguru e capuz que fica em pé. Largo no corpo, justo no punho.', cores: [['mescla', 'Mescla', '#a9aaae']] },
-  { id: 'short-cargo', nome: 'Short cargo', tipo: 'shorts', onde: 'baixo', alt: 32, curta: true, preco: 139.9, tams: BAIXO, desc: 'Abaixo do joelho, com um bolso grande de cada lado. Cabe celular, carteira e chave.', cores: [['oliva', 'Oliva', '#5c603a'], ['areia', 'Areia', '#cda888']] },
-  { id: 'camiseta-estonada', nome: 'Camiseta estonada', tipo: 'camisetas', onde: 'cima', alt: 37, preco: 99.9, tams: CIMA, desc: 'Lavada para já chegar com cara de usada. Costura marcada e barra dupla.', cores: [['preta', 'Preto lavado', '#403d3d'], ['indigo', 'Índigo lavado', '#41608b']] },
-  { id: 'jorts', nome: 'Jorts', tipo: 'shorts', onde: 'baixo', alt: 32, curta: true, preco: 129.9, tams: BAIXO, desc: 'O short jeans largo, na altura do joelho e com a barra desfiada.', cores: [['medio', 'Azul médio', '#5a86b3'], ['indigo', 'Índigo com pesponto', '#1f2b45']] },
-  { id: 'jaqueta-jeans', nome: 'Jaqueta jeans', tipo: 'jaquetas', onde: 'cima', alt: 38, preco: 249.9, tams: CIMA, desc: 'Na lavagem clara ela é oversized. Em índigo, o corte é reto. As duas têm botão de metal.', cores: [['claro', 'Clara', '#7fa6cc'], ['indigo', 'Índigo', '#27415f']] },
-  { id: 'tenis', nome: 'Tênis branco', tipo: 'calcados', onde: 'pe', preco: 199.9, tams: PE, desc: 'Liso, sem marca aparente. Vai com qualquer coisa desta arara.', cores: [['branco', 'Branco', '#f0efe9']] },
-  { id: 'moletom-careca', nome: 'Moletom careca', tipo: 'moletons', onde: 'cima', alt: 37, preco: 169.9, tams: CIMA, desc: 'Sem capuz e sem estampa, com a manga cheia e a barra de ribana.', cores: [['petroleo', 'Petróleo', '#33626f']] },
-  { id: 'baggy-rasgada', nome: 'Baggy rasgada', tipo: 'calcas', onde: 'baixo', alt: 55, preco: 219.9, tams: BAIXO, desc: 'Azul gelo com desgaste de propósito e um rasgo em cada joelho.', cores: [['gelo', 'Azul gelo', '#9dbad3']] },
-  { id: 'camisa-aberta', nome: 'Camisa listrada larga', tipo: 'camisas', onde: 'cima', alt: 37, preco: 149.9, tams: CIMA, desc: 'Gola aberta, manga curta e listra marinho. Fechada ou solta por cima da camiseta.', cores: [['listras', 'Cru e marinho', '#e6dccb']] },
-  { id: 'camisa-xadrez', nome: 'Flanela xadrez', tipo: 'camisas', onde: 'cima', alt: 41, preco: 149.9, tams: CIMA, desc: 'Vinho e marinho, macia. Pegue um número maior e use como jaqueta.', cores: [['vinho', 'Vinho', '#7c2331']] },
-  { id: 'bota', nome: 'Bota de camurça', tipo: 'calcados', onde: 'pe', preco: 279.9, tams: PE, desc: 'Cano curto com elástico do lado. Aparece bem embaixo do cargo.', cores: [['areia', 'Areia', '#b18a5e']] },
-  { id: 'jaqueta-camurca', nome: 'Bomber de camurça', tipo: 'jaquetas', onde: 'cima', alt: 40, preco: 329.9, tams: CIMA, desc: 'Toque de camurça, zíper na frente e punho de ribana.', cores: [['marrom', 'Marrom', '#8a4f26']] },
-  { id: 'derby', nome: 'Derby pesado', tipo: 'calcados', onde: 'pe', preco: 259.9, tams: PE, desc: 'Sapato de couro para quebrar a baggy. Fica melhor com a barra caindo em cima.', cores: [['preto', 'Preto', '#232226']] },
+  { id: 'camiseta-over', nome: 'Camiseta oversized', tipo: 'camisetas', onde: 'cima', alt: 34, trama: 'malha de algodão', preco: 89.9, tams: CIMA, desc: 'Larga na medida, com ombro caído e gola fina. Lisa, para usar com tudo.', cores: [['preta', 'Preta', '#1c1c1e'], ['branca', 'Branca', '#f2f2f0'], ['mescla', 'Mescla', '#b9bbbf'], ['marinho', 'Marinho', '#232c42'], ['militar', 'Verde militar', '#4d5340']] },
+  { id: 'jeans-reto', nome: 'Jeans reto', tipo: 'calcas', onde: 'baixo', alt: 50, trama: 'jeans', preco: 169.9, tams: BAIXO, desc: 'Corte reto e barra na altura do tornozelo. Sem rasgo e sem sobra de tecido.', cores: [['azul', 'Azul médio', '#4a6c94'], ['preto', 'Preto', '#202124'], ['escuro', 'Azul escuro', '#24395a'], ['claro', 'Azul claro', '#8fb0d0']] },
+  { id: 'overshirt', nome: 'Overshirt preta', tipo: 'jaquetas', onde: 'cima', alt: 37, trama: 'sarja', preco: 219.9, tams: CIMA, desc: 'Meio camisa, meio jaqueta. Botão escondido e dois bolsos retos no peito.', cores: [['preta', 'Preta', '#1d1e20']] },
+  { id: 'calca-cargo', nome: 'Calça cargo reta', tipo: 'calcas', onde: 'baixo', alt: 50, trama: 'sarja', preco: 179.9, tams: BAIXO, desc: 'Cargo discreta, com um bolso reto de cada lado e perna que não sobra.', cores: [['pedra', 'Pedra', '#c4b8a4'], ['preta', 'Preta', '#222326']] },
+  { id: 'polo', nome: 'Polo', tipo: 'camisetas', onde: 'cima', alt: 34, trama: 'malha', preco: 119.9, tams: CIMA, desc: 'Gola firme e manga na medida. Arruma sem apertar.', cores: [['marinho', 'Marinho', '#1f2c4a']] },
+  { id: 'polo-longa', nome: 'Polo manga longa', tipo: 'camisetas', onde: 'cima', alt: 37, trama: 'malha', preco: 149.9, tams: CIMA, desc: 'Malha preta, gola de camisa e punho justo. Vai do trabalho ao jantar.', cores: [['preta', 'Preta', '#1c1c1e']] },
+  { id: 'short-cargo', nome: 'Short cargo', tipo: 'shorts', onde: 'baixo', alt: 26, curta: true, trama: 'sarja', preco: 129.9, tams: BAIXO, desc: 'O cargo básico: acima do joelho, bolso reto e nenhum detalhe sobrando.', cores: [['preto', 'Preto', '#222326'], ['caqui', 'Cáqui', '#a8977a']] },
+  { id: 'tenis', nome: 'Tênis branco', tipo: 'calcados', onde: 'pe', trama: 'couro liso', preco: 199.9, tams: PE, desc: 'Liso, sem marca aparente. Fecha qualquer look desta página.', cores: [['branco', 'Branco', '#f0efe9']] },
+  { id: 'corta-vento', nome: 'Corta-vento', tipo: 'jaquetas', onde: 'cima', alt: 37, trama: 'tecido técnico', preco: 239.9, tams: CIMA, desc: 'Leve, com zíper e gola alta. Dobra pequeno e cabe na mochila.', cores: [['preto', 'Preto', '#1b1c1f']] },
+  { id: 'alfaiataria', nome: 'Calça de alfaiataria', tipo: 'calcas', onde: 'baixo', alt: 50, trama: 'sarja fina', preco: 199.9, tams: BAIXO, desc: 'Vinco na frente e caimento limpo. Pede sapato, mas aceita tênis branco.', cores: [['preta', 'Preta', '#1e1f22'], ['grafite', 'Grafite', '#53565c']] },
+  { id: 'camisa-larga', nome: 'Camisa branca ampla', tipo: 'camisas', onde: 'cima', alt: 38, trama: 'algodão', preco: 159.9, tams: CIMA, desc: 'Camisa de botão com corte solto. Fechada fica séria, aberta fica leve.', cores: [['branca', 'Branca', '#f3f3f2']] },
+  { id: 'moletom-capuz', nome: 'Moletom com capuz', tipo: 'moletons', onde: 'cima', alt: 42, trama: 'moletom', preco: 189.9, tams: CIMA, desc: 'Encorpado, com bolso canguru e capuz que fica em pé.', cores: [['mescla', 'Mescla', '#a9aaae']] },
+  { id: 'jogger', nome: 'Calça jogger', tipo: 'calcas', onde: 'baixo', alt: 49, trama: 'moletom', preco: 139.9, tams: ELASTICO, desc: 'Cintura com cordão e punho no tornozelo. Conforto sem cara de pijama.', cores: [['preta', 'Preta', '#202124'], ['mescla', 'Mescla', '#a7a9ad']] },
+  { id: 'camiseta', nome: 'Camiseta clássica', tipo: 'camisetas', onde: 'cima', alt: 35, trama: 'malha de algodão', preco: 69.9, tams: CIMA, desc: 'O corte de sempre, mais perto do corpo. Malha grossa que não marca.', cores: [['branca', 'Branca', '#f1f0ec'], ['preta', 'Preta', '#1f2022']] },
+  { id: 'chino', nome: 'Calça chino', tipo: 'calcas', onde: 'baixo', alt: 50, trama: 'sarja', preco: 149.9, tams: BAIXO, desc: 'Sarja de algodão com bolso faca. Mais arrumada que o jeans, confortável do mesmo jeito.', cores: [['marinho', 'Marinho', '#26304a'], ['caqui', 'Cáqui', '#b5966a'], ['oliva', 'Oliva', '#5d6340']] },
+  { id: 'moletom-ziper', nome: 'Moletom com zíper', tipo: 'moletons', onde: 'cima', alt: 42, trama: 'moletom', preco: 199.9, tams: CIMA, desc: 'Zíper inteiro e capuz. Aberto, vira jaqueta por cima da camiseta.', cores: [['grafite', 'Grafite', '#3f4146']] },
+  { id: 'short-jeans', nome: 'Short jeans', tipo: 'shorts', onde: 'baixo', alt: 26, curta: true, trama: 'jeans', preco: 119.9, tams: BAIXO, desc: 'Reto, acima do joelho e com barra feita. Azul médio, sem lavagem marcada.', cores: [['azul', 'Azul médio', '#56789f']] },
+  { id: 'camisa-aberta', nome: 'Camisa manga curta', tipo: 'camisas', onde: 'cima', alt: 35, trama: 'viscose', preco: 149.9, tams: CIMA, desc: 'Gola aberta e corte solto. Fechada ou por cima da camiseta.', cores: [['preta', 'Preta', '#1c1d1f'], ['listras', 'Listrada', '#e6dccb']] },
+  { id: 'short-moletom', nome: 'Short de moletom', tipo: 'shorts', onde: 'baixo', alt: 26, curta: true, trama: 'moletom', preco: 99.9, tams: ELASTICO, desc: 'Cordão na cintura e bolso fundo. Para o treino e para o domingo.', cores: [['mescla', 'Mescla', '#a7a9ad']] },
+  { id: 'manga-longa', nome: 'Camiseta manga longa', tipo: 'camisetas', onde: 'cima', alt: 36, trama: 'malha de algodão', preco: 99.9, tams: CIMA, desc: 'Lisa e encorpada, para usar sozinha ou por baixo da overshirt.', cores: [['preta', 'Preta', '#1c1c1e']] },
+  { id: 'derby', nome: 'Sapato derby', tipo: 'calcados', onde: 'pe', trama: 'couro liso', preco: 259.9, tams: PE, desc: 'Couro preto com cadarço. Arruma até o jeans.', cores: [['preto', 'Preto', '#232226']] },
+  { id: 'moletom-careca', nome: 'Moletom careca', tipo: 'moletons', onde: 'cima', alt: 36, trama: 'moletom', preco: 169.9, tams: CIMA, desc: 'Sem capuz e sem estampa, com barra e punho de ribana.', cores: [['petroleo', 'Petróleo', '#33626f']] },
+  { id: 'bermuda', nome: 'Bermuda chino', tipo: 'shorts', onde: 'baixo', alt: 25, curta: true, trama: 'sarja', preco: 109.9, tams: BAIXO, desc: 'Acima do joelho, com bolso faca. A versão curta da calça chino.', cores: [['areia', 'Areia', '#cdb893']] },
+  { id: 'camisa-linho', nome: 'Camisa de linho', tipo: 'camisas', onde: 'cima', alt: 35, trama: 'linho', preco: 139.9, tams: CIMA, desc: 'Manga curta e gola aberta, para o calor de verdade.', cores: [['salvia', 'Sálvia', '#7c9f84']] },
+  { id: 'blazer', nome: 'Blazer sem forro', tipo: 'jaquetas', onde: 'cima', alt: 39, trama: 'sarja fina', preco: 389.9, tams: CIMA, desc: 'Marinho e leve, sem ombreira dura. Funciona até com camiseta.', cores: [['marinho', 'Marinho', '#232d47']] },
+  { id: 'bota', nome: 'Bota chelsea', tipo: 'calcados', onde: 'pe', trama: 'camurça', preco: 279.9, tams: PE, desc: 'Cano curto com elástico do lado. Calça sem amarrar.', cores: [['areia', 'Areia', '#b18a5e']] },
+  { id: 'camisa-oxford', nome: 'Camisa oxford', tipo: 'camisas', onde: 'cima', alt: 39, trama: 'algodão oxford', preco: 139.9, tams: CIMA, desc: 'Branca, com colarinho de botão e corte mais justo.', cores: [['branca', 'Branca', '#f2f3f3']] },
+  { id: 'jaqueta-jeans', nome: 'Jaqueta jeans clara', tipo: 'jaquetas', onde: 'cima', alt: 36, trama: 'jeans', preco: 249.9, tams: CIMA, desc: 'Lavagem clara, corte solto e botão de metal.', cores: [['claro', 'Azul claro', '#8fb0d0']] },
 ];
-export const FILTROS = [['tudo', 'Tudo'], ['camisetas', 'Camisetas'], ['shorts', 'Cargo e jorts'], ['calcas', 'Baggy'], ['moletons', 'Moletons'], ['jaquetas', 'Jaquetas'], ['camisas', 'Camisas'], ['calcados', 'Calçados']];
+export const FILTROS = [['tudo', 'Tudo'], ['calcas', 'Calças'], ['shorts', 'Shorts'], ['camisetas', 'Camisetas e polos'], ['camisas', 'Camisas'], ['jaquetas', 'Jaquetas'], ['moletons', 'Moletons'], ['calcados', 'Calçados']];
 
 // looks prontos: nome, frase, cor do fundo, peça de cima, de baixo e calçado (peça:cor)
 export const LOOKS = [
-  ['Concreto', 'Camiseta crua e jorts. O básico do calor.', '#e3a93c', 'camiseta-boxy:cru', 'jorts:medio', 'tenis:branco'],
-  ['Asfalto', 'Preto lavado em cima, índigo bruto embaixo.', '#9dbfe0', 'camiseta-estonada:preta', 'baggy:indigo', 'derby:preto'],
-  ['Sem rota', 'Bolso para tudo e hora para nada.', '#b9c795', 'camiseta-boxy:mostarda', 'short-cargo:oliva', 'bota:areia'],
-  ['Bravo', 'Jeans com jeans, os dois largos.', '#f3a294', 'jaqueta-jeans:claro', 'baggy:vintage', 'tenis:branco'],
-  ['Subsolo', 'Moletom petróleo e joelho rasgado.', '#cdbbe2', 'moletom-careca:petroleo', 'baggy-rasgada:gelo', 'tenis:branco'],
+  ['Grafite', 'Tudo escuro, tudo reto. Funciona a qualquer hora.', '#c9cdd2', 'overshirt:preta', 'alfaiataria:grafite', 'derby:preto'],
+  ['Neutro', 'Camiseta branca e cargo preta. Não tem erro.', '#d9d6d0', 'camiseta-over:branca', 'calca-cargo:preta', 'tenis:branco'],
+  ['Calor', 'Curto embaixo, solto em cima.', '#c5d0d3', 'camisa-aberta:preta', 'short-cargo:caqui', 'tenis:branco'],
+  ['Noite', 'Polo preta com vinco marcado.', '#b9bfca', 'polo-longa:preta', 'alfaiataria:preta', 'derby:preto'],
+  ['Folga', 'Moletom e jeans, sem pensar muito.', '#cfd3d6', 'moletom-ziper:grafite', 'jeans-reto:claro', 'tenis:branco'],
 ];
-
-// peças soltas da abertura: peça:cor, posição do centro (% da área), altura (% da área), giro
-export const SOLTAS = [['baggy:vintage', 80, 57, 88, 9], ['short-cargo:oliva', 21, 66, 62, -11], ['moletom-capuz:mescla', 50, 47, 88, -4]];

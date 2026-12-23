@@ -171,3 +171,4 @@ dialog::backdrop { background: #101113b8; }
 @media (max-width: 719px) { .modelo { left: 50%; height: 63%; } }
 @media (max-width: 350px) { .abertura .acoes .botao { padding: 10px 6px; font-size: .9rem; } .marca { font-size: .8rem; } }
 @media (max-width: 350px) { .total strong { font-size: 1.35rem; } .provador .setas { gap: 6px; } }
+@media (max-width: 350px) { .sacola li { grid-template-columns: 44px 1fr; gap: 8px; } .sacola li > img { width: 44px; } .sacola { padding: 20px 14px; } .qtd span { min-width: 20px; } }

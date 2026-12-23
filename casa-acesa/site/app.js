@@ -1,0 +1,146 @@
+import { LOJA, COMODOS, APARELHOS, CIRCUITO } from './config.js';
+import { CIRCUITOS, criaCasa } from './casa.js';
+
+const $ = (s) => document.querySelector(s);
+const suave = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const link = (t) => `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(t)}`;
+const novo = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
+
+/* ---------- estado do pedido ---------- */
+const marcados = {}; // cômodo -> Set de problemas
+CIRCUITOS.forEach((c) => (marcados[c] = new Set()));
+let atual = null, geral = true, casa = null, abrindo = true;
+
+/* ---------- quadro de disjuntores ---------- */
+const chaves = {};
+const quadro = $('#quadro');
+for (const c of ['geral', 'sala', 'cozinha', 'quarto', 'banheiro', 'laje', 'fachada']) {
+  const b = novo('button'); b.type = 'button'; b.append(novo('i'), novo('span', c === 'geral' ? 'Geral' : COMODOS[c].nome));
+  if (c === 'geral') { b.className = 'geral'; b.setAttribute('aria-label', 'Disjuntor geral: ligar ou desligar as luzes da casa'); b.onclick = () => { geral = !geral; abrindo = false; pinta(); }; }
+  else b.onclick = () => (atual === c ? abre(null) : abre(c));
+  chaves[c] = b; quadro.append(b);
+}
+
+function pinta() {
+  for (const c of CIRCUITOS) {
+    const ruim = marcados[c].size > 0;
+    chaves[c].classList.toggle('caiu', ruim || !geral);
+    chaves[c].setAttribute('aria-pressed', String(atual === c));
+    if (casa && !abrindo) casa.brilho(c, !geral ? 0 : ruim ? .07 : atual && atual !== c ? .3 : 1);
+  }
+  chaves.geral.classList.toggle('caiu', !geral); chaves.geral.setAttribute('aria-pressed', String(geral));
+  mensagem();
+}
+
+function abre(c) {
+  const antes = atual; atual = c; abrindo = false; if (c) geral = true;
+  $('#inicio').classList.toggle('perto', !!c); $('#painel').hidden = !c; $('#etiqueta').classList.remove('vis');
+  casa?.olha(c); pinta();
+  if (!c) { if (antes) chaves[antes].focus({ preventScroll: true }); return; }
+  $('#painel-nome').textContent = COMODOS[c].nome;
+  $('#problemas').replaceChildren(...COMODOS[c].problemas.map((p) => {
+    const b = novo('button', p); b.type = 'button'; b.setAttribute('aria-pressed', String(marcados[c].has(p)));
+    b.onclick = () => {
+      const tinha = marcados[c].size; marcados[c].has(p) ? marcados[c].delete(p) : marcados[c].add(p);
+      b.setAttribute('aria-pressed', String(marcados[c].has(p))); pinta();
+      if (!tinha && marcados[c].size) casa?.falha(c, .07);
+    };
+    return b;
+  }));
+  $('#painel-nome').focus({ preventScroll: true });
+  if (innerWidth <= 860) scrollTo({ top: $('#casa').getBoundingClientRect().top + scrollY - 64, behavior: suave ? 'auto' : 'smooth' });
+}
+$('#voltar').onclick = () => abre(null);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && atual) abre(null); });
+
+/* ---------- casa ---------- */
+const alvoCasa = $('#casa'), etiq = $('#etiqueta');
+(async () => {
+  try {
+    const areas = await (await fetch('assets/areas.json')).json();
+    casa = await criaCasa($('#tela'), areas, suave);
+  } catch { casa = null; }
+  if (!casa) return;
+  alvoCasa.classList.add('viva');
+  const ponto = (e) => { const r = alvoCasa.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  alvoCasa.addEventListener('click', (e) => { const c = casa.qual(...ponto(e)); abre(c && c !== atual ? c : null); });
+  alvoCasa.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const c = casa.qual(...ponto(e)); alvoCasa.style.cursor = c || atual ? 'pointer' : 'default';
+    if (c && c !== atual) { const p = ponto(e), r = alvoCasa.clientWidth; etiq.textContent = COMODOS[c].nome; etiq.style.transform = `translate(${p[0] * r + 14}px,${p[1] * r - 44}px)`; etiq.classList.add('vis'); } else etiq.classList.remove('vis');
+  });
+  alvoCasa.addEventListener('pointerleave', () => etiq.classList.remove('vis'));
+  for (const c of ['fachada', 'sala', 'cozinha', 'quarto', 'banheiro', 'laje']) { if (!abrindo) break; casa.brilho(c, 1); if (!suave) await espera(230); }
+  abrindo = false; pinta();
+})();
+
+/* ---------- serviços ---------- */
+const itens = [...document.querySelectorAll('#lista article')];
+itens[0].classList.add('aberto');
+itens.forEach((a) => {
+  a.querySelector('button').onclick = () => {
+    const topo = a.getBoundingClientRect().top;
+    const estava = a.classList.contains('aberto'), largo = innerWidth > 860;
+    itens.forEach((o) => { const s = o === a && (largo || !estava); o.classList.toggle('aberto', s); o.querySelector('button').setAttribute('aria-expanded', String(s)); });
+    if (!largo) scrollBy({ top: a.getBoundingClientRect().top - topo, behavior: 'instant' });
+  };
+});
+
+/* ---------- por que o disjuntor cai ---------- */
+const ligados = new Set(), sec = $('#disjuntor');
+const botoes = APARELHOS.map(([n, w]) => {
+  const b = novo('button', n); b.type = 'button'; b.append(novo('span', w.toLocaleString('pt-BR') + ' W')); b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => { ligados.has(n) ? ligados.delete(n) : ligados.add(n); b.setAttribute('aria-pressed', String(ligados.has(n))); mede(); };
+  return b;
+});
+$('#aparelhos').append(...botoes);
+function mede() {
+  const amp = APARELHOS.reduce((s, [n, w]) => s + (ligados.has(n) ? w : 0), 0) / CIRCUITO.volts, caiu = amp > CIRCUITO.amperes;
+  sec.classList.toggle('caiu', caiu); $('#religar').hidden = !caiu;
+  $('#barra').style.transform = `scaleX(${Math.min(1, amp / CIRCUITO.amperes)})`;
+  const a = amp.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  $('#leitura').textContent = caiu ? `Caiu: ${a} A num circuito de ${CIRCUITO.amperes} A` : `${a} A de ${CIRCUITO.amperes} A`;
+  $('#recado').textContent = caiu ? 'O disjuntor desligou para o fio não esquentar. Trocar por um disjuntor maior tira essa proteção e pode causar incêndio. O certo é dividir os aparelhos em mais circuitos.'
+    : amp > CIRCUITO.amperes * .75 ? 'Está perto do limite. Mais um aparelho forte e a cozinha fica sem energia.' : 'Conta feita para um circuito de tomadas de 20 A em 220 V. O consumo de cada aparelho varia com o modelo.';
+}
+$('#religar').onclick = () => { ligados.clear(); botoes.forEach((b) => b.setAttribute('aria-pressed', 'false')); mede(); botoes[0].focus({ preventScroll: true }); };
+mede();
+
+/* ---------- casa ou rua ---------- */
+const RESP = {
+  sim: ['A falha deve ser na rede da rua. Quem resolve é a Neoenergia, e a ligação é gratuita: ', 'ligue 116', 'tel:116', '. Fio partido, poste danificado e problema no medidor também são com ela.'],
+  nao: ['Deve ser dentro da sua casa. Veja no quadro se algum disjuntor está para baixo e religue uma vez. Se cair de novo, deixe desligado e ', 'peça um orçamento', '#pedido', '.'],
+};
+document.querySelectorAll('[data-rua]').forEach((b) => (b.onclick = () => {
+  document.querySelectorAll('[data-rua]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  const [a, t, h, d] = RESP[b.dataset.rua]; const l = novo('a', t); l.href = h; const p = novo('p'); p.append(a, l, d); $('#resposta').replaceChildren(p);
+}));
+
+/* ---------- pedido ---------- */
+const lista = () => CIRCUITOS.filter((c) => marcados[c].size).map((c) => [c, [...marcados[c]]]);
+function texto() {
+  const v = (id) => $(id).value.trim(), nome = v('#nome'), bairro = v('#bairro'), det = v('#detalhe');
+  const l = [`Olá! ${nome ? `Meu nome é ${nome}. ` : ''}Quero um orçamento de serviço elétrico.`];
+  const p = lista(); if (p.length) l.push('', ...p.map(([c, x]) => `*${COMODOS[c].nome}:* ${x.join(', ')}`));
+  if (det) l.push('', det);
+  l.push('', `*Para quando:* ${document.querySelector('[name=quando]:checked').value}`); if (bairro) l.push(`*Local:* ${bairro}`);
+  return l.join('\n');
+}
+function mensagem() {
+  const fichas = lista().flatMap(([c, x]) => x.map((p) => {
+    const b = novo('button', `${COMODOS[c].nome}: ${p}`); b.type = 'button'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', `Tirar ${p} (${COMODOS[c].nome})`);
+    b.onclick = () => { marcados[c].delete(p); if (atual === c) abre(c); else pinta(); $('#detalhe').focus({ preventScroll: true }); }; return b;
+  }));
+  if (!fichas.length) { const p = novo('p', 'Nada marcado ainda. '), a = novo('a', 'Escolha na casa'); a.href = '#inicio'; p.append(a, ' ou descreva abaixo.'); fichas.push(p); }
+  $('#escolhidos').replaceChildren(...fichas);
+  $('#balao').textContent = texto().replaceAll('*', '');
+}
+$('#form').addEventListener('input', () => { $('#erro').textContent = ''; mensagem(); });
+$('#form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!lista().length && !$('#detalhe').value.trim()) { $('#erro').textContent = 'Marque um problema na casa ou escreva o que está acontecendo.'; $('#detalhe').focus(); return; }
+  open(link(texto()), '_blank', 'noopener');
+});
+document.querySelectorAll('[data-zap]').forEach((a) => { a.href = link('Olá! Quero um orçamento de serviço elétrico.'); a.target = '_blank'; a.rel = 'noopener'; });
+pinta();

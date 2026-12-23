@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casa Acesa: eletricista em Belém do São Francisco</title>
+<meta name="description" content="Toque no cômodo com problema, diga o que aconteceu e mande o pedido de orçamento pronto no WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14224d">
+<meta property="og:title" content="Casa Acesa: eletricista em Belém do São Francisco">
+<meta property="og:description" content="Toque no cômodo com problema e mande o pedido pronto no WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://casa-acesa.vercel.app/assets/og.jpg">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fontes/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="pular" href="#pedido">Ir para o pedido de orçamento</a>
+<header class="topo">
+  <a class="marca" href="#inicio" aria-label="Casa Acesa, início">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 3 3 17v18a2 2 0 0 0 2 2h30a2 2 0 0 0 2-2V17z"/><path class="janela" d="M13 20h14v11H13z"/></svg>
+    <span>Casa Acesa</span>
+  </a>
+  <nav aria-label="Seções">
+    <a href="#servicos">Serviços</a><a href="#disjuntor">Por que o disjuntor cai</a><a href="#rua">Casa ou rua?</a>
+  </nav>
+  <a class="botao zap" data-zap href="#pedido">WhatsApp</a>
+</header>
+
+<main>
+<section class="abertura" id="inicio">
+  <div class="lado">
+    <div class="convite" id="convite">
+      <h1>Eletricista em Belém do São Francisco</h1>
+      <p>Toque no cômodo com problema, diga o que aconteceu e mande o pedido pronto no WhatsApp.</p>
+      <a class="botao claro" href="#pedido">Pedir orçamento</a>
+    </div>
+  </div>
+  <div class="casa" id="casa">
+    <img id="casa-foto" src="assets/img/casa-acesa.webp" width="1400" height="1400" alt="Casa de dois andares vista em corte, à noite, com sala, cozinha, quarto, banheiro, laje e fachada">
+    <canvas id="tela" aria-hidden="true"></canvas>
+    <span class="etiqueta" id="etiqueta" aria-hidden="true"></span>
+  </div>
+  <div class="painel" id="painel" hidden>
+    <button class="voltar" type="button" id="voltar">Ver a casa toda</button>
+    <h2 id="painel-nome" tabindex="-1"></h2>
+    <p>O que está acontecendo? Pode marcar mais de um.</p>
+    <div class="fichas" id="problemas"></div>
+    <a class="botao claro" href="#pedido" id="continuar">Continuar o pedido</a>
+  </div>
+  <div class="quadro" role="group" aria-label="Quadro de luz: escolha o cômodo" id="quadro"></div>
+</section>
+
+<section class="servicos" id="servicos">
+  <div class="cabeca"><h2>O que a gente resolve</h2><p>Toque em um serviço para ver o que entra nele.</p></div>
+  <div class="lista" id="lista">
+    <article>
+      <h3><button type="button" aria-expanded="true">Chuveiro e torneira elétrica</button></h3>
+      <div class="conteudo"><img src="assets/img/perto-chuveiro.webp" width="900" height="720" loading="lazy" alt="Chuveiro elétrico instalado em box de azulejo verde"><p>Troca, instalação e conserto. Conferimos se o fio e o disjuntor aguentam a potência do chuveiro antes de ligar.</p></div>
+    </article>
+    <article>
+      <h3><button type="button" aria-expanded="false">Quadro de luz e disjuntores</button></h3>
+      <div class="conteudo"><img src="assets/img/perto-quadro.webp" width="900" height="720" loading="lazy" alt="Quadro de luz com disjuntores na parede"><p>Disjuntor que cai, quadro antigo, circuitos sem separação e proteção contra choque (DR).</p></div>
+    </article>
+    <article>
+      <h3><button type="button" aria-expanded="false">Tomadas e interruptores</button></h3>
+      <div class="conteudo"><img src="assets/img/perto-tomada.webp" width="900" height="720" loading="lazy" alt="Tomada na parede de azulejo da cozinha"><p>Ponto novo, tomada que esquenta, troca para o padrão de três pinos e interruptor paralelo.</p></div>
+    </article>
+    <article>
+      <h3><button type="button" aria-expanded="false">Iluminação</button></h3>
+      <div class="conteudo"><img src="assets/img/perto-laje.webp" width="900" height="720" loading="lazy" alt="Laje com cordão de lâmpadas aceso"><p>Luminárias, fita de LED, spots, luz de laje e quintal, sensor de presença e refletor.</p></div>
+    </article>
+    <article>
+      <h3><button type="button" aria-expanded="false">Ventilador de teto</button></h3>
+      <div class="conteudo"><img src="assets/img/perto-ventilador.webp" width="900" height="720" loading="lazy" alt="Ventilador de teto com luz em um quarto"><p>Montagem, fixação firme no teto e ligação do controle de velocidade e da lâmpada.</p></div>
+    </article>
+    <article>
+      <h3><button type="button" aria-expanded="false">Circuito para ar-condicionado</button></h3>
+      <div class="conteudo"><img src="assets/img/perto-ar.webp" width="900" height="720" loading="lazy" alt="Quarto com ar-condicionado na parede"><p>Fio e disjuntor só para o aparelho, do quadro até o ponto, para não derrubar o resto da casa.</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="disjuntor" id="disjuntor">
+  <div class="foto" aria-hidden="true"><img id="disj-on" src="assets/img/disj-ligado.webp" width="1000" height="1000" loading="lazy" alt=""><img id="disj-off" src="assets/img/disj-desligado.webp" width="1000" height="1000" loading="lazy" alt=""></div>
+  <div class="texto">
+    <h2>Por que o disjuntor cai?</h2>
+    <p>Ligue os aparelhos no mesmo circuito da cozinha e veja até onde ele aguenta.</p>
+    <div class="aparelhos" id="aparelhos"></div>
+    <div class="medidor"><div class="barra"><i id="barra"></i></div><p id="leitura" aria-live="polite"></p></div>
+    <p class="recado" id="recado"></p>
+    <button class="botao escuro" type="button" id="religar" hidden>Desligar tudo e religar</button>
+  </div>
+</section>
+
+<section class="rua" id="rua">
+  <div class="texto">
+    <h2>O problema é na casa ou na rua?</h2>
+    <p>Olhe pela janela: os vizinhos também estão sem luz?</p>
+    <div class="resposta-botoes">
+      <button type="button" class="botao" data-rua="sim" aria-pressed="false">Sim, a rua toda</button>
+      <button type="button" class="botao" data-rua="nao" aria-pressed="false">Não, só aqui</button>
+    </div>
+    <div class="resposta" id="resposta" aria-live="polite"></div>
+    <p class="perigo"><strong>Cheiro de queimado, faísca ou choque?</strong> Se der para chegar ao quadro com segurança, desligue o disjuntor geral. Fio caído na rua: fique longe e ligue 116.</p>
+  </div>
+  <img src="assets/img/perto-rua.webp" width="900" height="720" loading="lazy" alt="Poste com fios ligados à casa, à noite">
+</section>
+
+<section class="pedido" id="pedido">
+  <form id="form" novalidate>
+    <h2>Peça seu orçamento</h2>
+    <div class="campo"><span class="rotulo" id="r-escolhidos">O que precisa de conserto</span><div class="fichas escolhidos" id="escolhidos" aria-labelledby="r-escolhidos"></div></div>
+    <div class="campo"><label for="detalhe">Conte com suas palavras</label><textarea id="detalhe" rows="3" placeholder="Ex.: a tomada perto da pia soltou faísca ontem"></textarea></div>
+    <div class="dupla">
+      <div class="campo"><label for="nome">Seu nome</label><input id="nome" autocomplete="given-name"></div>
+      <div class="campo"><label for="bairro">Bairro ou rua</label><input id="bairro" autocomplete="address-level3"></div>
+    </div>
+    <fieldset><legend>Para quando?</legend>
+      <label><input type="radio" name="quando" value="É urgente"><span>É urgente</span></label>
+      <label><input type="radio" name="quando" value="Esta semana" checked><span>Esta semana</span></label>
+      <label><input type="radio" name="quando" value="Sem pressa, só o orçamento"><span>Sem pressa</span></label>
+    </fieldset>
+    <p class="erro" id="erro" role="alert"></p>
+    <button class="botao zap grande" type="submit">Enviar no WhatsApp</button>
+  </form>
+  <div class="previa">
+    <h3>Sua mensagem</h3>
+    <div class="balao" id="balao"></div>
+    <ol>
+      <li>Você envia a mensagem e, se puder, uma foto do problema.</li>
+      <li>Combinamos o dia da visita pela conversa.</li>
+      <li>Você recebe o preço antes de o serviço começar.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 3 3 17v18a2 2 0 0 0 2 2h30a2 2 0 0 0 2-2V17z"/><path class="janela" d="M13 20h14v11H13z"/></svg><span>Casa Acesa</span></span>
+  <p>Serviços elétricos em Belém do São Francisco, Pernambuco. Imagens ilustrativas em 3D.</p>
+  <a data-zap href="#pedido">Falar no WhatsApp</a>
+</footer>
+</body>
+</html>

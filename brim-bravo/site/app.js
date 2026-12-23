@@ -36,14 +36,14 @@ $('#regua').addEventListener('input', pintaFolga); pintaFolga(); $('#folga-ver')
 const GANCHO = '<path d="M110 40V27c0-5 8-6 8-13 0-5-3.500-8-8-8s-8 3-8 7" fill="none" stroke="#6f757d" stroke-width="2.500" stroke-linecap="round"/>';
 const CABIDE = { cima: GANCHO, baixo: GANCHO + '<path d="M52 41h116" stroke="#6f757d" stroke-width="4"/><path d="M68 40v17M152 40v17" stroke="#2a2c30" stroke-width="9"/>', pe: '' };
 const lista = $('#cabides'); let filtro = 'tudo';
-const arara = criaArara($('#arara3d'), lista, (li) => { const p = li && peca(li.dataset.id); $('#legenda').innerHTML = p ? `<strong>${p.nome}</strong><span>${nomeCor(p, li.dataset.cor)}</span><span>${reais(p.preco)}</span>` : ''; });
+const arara = criaArara($('#arara3d'), lista, (li) => { const p = li && peca(li.dataset.id); $('#legenda').innerHTML = p ? `<strong>${p.nome}</strong><span>${nomeCor(p, li.dataset.cor)}</span><span>${reais(p.preco)}</span><button type="button" class="botao">Ver esta peça</button>` : ''; $$('#filtros button').forEach((b) => b.classList.toggle('agora', !!p && filtro === 'tudo' && b.dataset.f === p.tipo)); });
 if (arara) $('.arara').classList.add('tresd');
 const botoesCor = (p, sel) => (p.cores.length > 1 ? p.cores.map((c) => `<button type="button" class="cor" data-cor="${c[0]}" aria-label="${p.nome} ${c[1]}" aria-pressed="${c[0] === sel}" style="--c:${c[2]}"></button>`).join('') : '');
 function montaArara() {
   const cats = FILTROS.filter(([id]) => id !== 'tudo' && (filtro === 'tudo' || id === filtro)); let n = 0;
   lista.innerHTML = cats.map(([id, nome]) => { const itens = PECAS.filter((p) => p.tipo === id).flatMap((p) => p.cores.map((c) => [p, c])); return (itens.length ? `<li class="separa"><h3>${nome}</h3></li>` : '') + itens.map(([p, c]) => `<li data-id="${p.id}" data-cor="${c[0]}"><button type="button" class="pendura ${p.onde}${p.curta ? ' curta' : ''}" aria-label="Ver ${p.nome}, ${c[1]}, ${reais(p.preco)}"><span class="vao"><svg viewBox="0 0 220 130" aria-hidden="true">${CABIDE[p.onde]}</svg><img src="${foto(p, c[0])}" alt="" ${n++ > 4 ? 'loading="lazy"' : ''}></span></button><h4>${p.nome}</h4><p class="tom">${c[1]}</p><p class="preco">${reais(p.preco)}</p></li>`).join(''); }).join('');
   giro = $$('.pendura', lista).map((el, i) => ({ el, a: 0, v: (i % 2 ? 1 : -1) * .7 })); lista.scrollLeft = 0; antes = 0;
-  if (arara) { giro = []; arara.monta($$('li[data-id]', lista).map((li) => { const p = peca(li.dataset.id); return { li, src: foto(p, li.dataset.cor), onde: p.onde, alt: p.onde === 'pe' ? 24 : p.alt }; })); } else balanca();
+  if (arara) { giro = []; arara.monta($$('li[data-id]', lista).map((li) => { const p = peca(li.dataset.id); return { li, src: foto(p, li.dataset.cor), onde: p.onde, alt: p.onde === 'pe' ? 29 : p.alt }; })); } else balanca();
 }
 $('#filtros').innerHTML = FILTROS.map(([id, n]) => `<button type="button" data-f="${id}" aria-pressed="${id === filtro}">${n}</button>`).join('');
 $('#filtros').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; filtro = b.dataset.f; $$('#filtros button').forEach((x) => x.setAttribute('aria-pressed', x === b)); montaArara(); });
@@ -61,17 +61,18 @@ lista.addEventListener('pointerdown', (e) => { arrastou = false; if (e.pointerTy
 addEventListener('pointermove', (e) => { if (!puxa) return; const d = e.clientX - puxa.x; if (Math.abs(d) > 6) { arrastou = true; lista.classList.add('puxando'); } if (arrastou) { lista.scrollLeft = puxa.s - d; puxa.v = e.clientX - puxa.u; puxa.u = e.clientX; } });
 addEventListener('pointerup', () => { if (!puxa) return; let v = puxa.v; puxa = null; lista.classList.remove('puxando'); const solto = () => { if (Math.abs(v) < .6 || puxa) return; lista.scrollLeft -= v; v *= .94; requestAnimationFrame(solto); }; if (arrastou) solto(); });
 lista.addEventListener('dragstart', (e) => e.preventDefault());
+$('#legenda').onclick = (e) => { const li = arara?.frente(); if (li && e.target.closest('button')) abreFicha(li.dataset.id, li.dataset.cor); };
 lista.addEventListener('click', (e) => {
-  if (arrastou) { arrastou = false; return; } let li = e.target.closest('li[data-id]'); if (!li) return; const de3d = arara && !lista.classList.contains('grade'); if (de3d && e.pointerType === 'touch') li = arara.em(e.clientX) || li;
-  if (!e.target.closest('.pendura')) return; const abre = () => abreFicha(li.dataset.id, li.dataset.cor);
-  if (de3d) arara.vira(li).then(abre); else abre();
+  if (arrastou) { arrastou = false; return; }
+  if (arara && !lista.classList.contains('grade') && e.detail) { const li = arara.em(e.clientX); if (!li) return; if (li === arara.frente()) abreFicha(li.dataset.id, li.dataset.cor); else arara.centra(li); return; } // de lado: vem para a frente; de frente: abre
+  const li = e.target.closest('li[data-id]'); if (li && e.target.closest('.pendura')) abreFicha(li.dataset.id, li.dataset.cor);
 });
-$('#vai').onclick = () => lista.scrollBy({ left: lista.clientWidth * .7, behavior: 'smooth' }); $('#volta').onclick = () => lista.scrollBy({ left: -lista.clientWidth * .7, behavior: 'smooth' });
-$('#grade').onclick = () => { const g = lista.classList.toggle('grade'); $('#grade').setAttribute('aria-pressed', g); $('#grade').textContent = g ? 'Ver na arara' : 'Ver tudo em grade'; $('.arara').classList.toggle('em-grade', g); arara?.liga(!g); lista.scrollLeft = 0; $('#arara').scrollIntoView(); };
+$('#vai').onclick = () => arara ? arara.anda(1) : lista.scrollBy({ left: lista.clientWidth * .7, behavior: 'smooth' }); $('#volta').onclick = () => arara ? arara.anda(-1) : lista.scrollBy({ left: -lista.clientWidth * .7, behavior: 'smooth' });
+$('#grade').onclick = () => { const g = lista.classList.toggle('grade'); $('#grade').setAttribute('aria-pressed', g); $('#grade').textContent = g ? 'Ver na arara' : 'Ver tudo em grade'; $('.arara').classList.toggle('em-grade', g); lista.scrollLeft = 0; arara?.liga(!g); $('#arara').scrollIntoView(); };
 montaArara();
 
 /* ---------- ficha ---------- */
-const ficha = $('#ficha'); let vendo = null; ficha.addEventListener('close', () => arara?.desvira());
+const ficha = $('#ficha'); let vendo = null; 
 function abreFicha(id, cor) { const p = peca(id); if (!p) return; vendo = { p, cor: p.cores.some((c) => c[0] === cor) ? cor : p.cores[0][0], tam: null }; pintaFicha(); if (!ficha.open) ficha.showModal(); }
 function pintaFicha() {
   const { p, cor, tam } = vendo;

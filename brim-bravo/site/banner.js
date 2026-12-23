@@ -33,7 +33,9 @@ export function criaBanner(tela, texto) {
     const r = tela.getBoundingClientRect(); if (!r.width || (L === Math.round(r.width) && A === Math.round(r.height))) return; L = Math.round(r.width); A = Math.round(r.height); ajusta();
     const c = document.createElement('canvas'), k = Math.min(devicePixelRatio || 1, 2048 / L, 2); c.width = L * k; c.height = A * k; const x = c.getContext('2d'); x.scale(k, k); x.fillStyle = '#fff'; x.textAlign = 'center';
     const em = L < 720, linhas = em ? texto.split(' ') : [texto]; x.font = '100px Michroma'; const maior = Math.max(...linhas.map((l) => x.measureText(l).width)), tam = 100 * L * (em ? .86 : .9) / maior; x.font = `${tam}px Michroma`;
-    linhas.forEach((l, i) => x.fillText(l, L / 2, (em ? A * .1 : A * .2) + tam * .36 + i * tam * 1.12));
+    // centro pela tinta das letras, não pela caixa da fonte
+    const m = linhas.map((l) => x.measureText(l)), alto = m[0].actualBoundingBoxAscent, passo = tam * 1.12, topo = (A - alto - passo * (linhas.length - 1)) / 2;
+    linhas.forEach((l, i) => x.fillText(l, L / 2 + (m[i].actualBoundingBoxLeft - m[i].actualBoundingBoxRight) / 2, topo + alto + i * passo));
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   }

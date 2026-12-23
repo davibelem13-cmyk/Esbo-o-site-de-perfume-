@@ -14,8 +14,6 @@ let tAviso; const avisa = (t) => { const a = $('#aviso'); a.textContent = t; a.c
 
 /* ---------- abertura ---------- */
 document.fonts.load('80px Michroma').catch(() => {}).then(() => { const b = criaBanner($('#banner'), 'BRIM BRAVO'); window.__banner = b; if (!b) $('.abertura').classList.add('sem-gl'); });
-const modelo = $('#modelo'); // o modelo anda um pouco menos que o fundo, para dar profundidade
-$('.abertura').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') modelo.style.translate = `${(.5 - e.clientX / innerWidth) * 26}px ${(.5 - e.clientY / innerHeight) * 12}px`; });
 
 /* ---------- do fio ao conjunto ---------- */
 let conjunto = 0; const daVez = () => LOOKS[conjunto].slice(3).map((x) => { const [id, cor] = x.split(':'); return [peca(id), cor]; });

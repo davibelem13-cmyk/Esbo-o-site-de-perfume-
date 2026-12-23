@@ -1,10 +1,10 @@
-@font-face { font-family: Michroma; src: url(assets/fontes/michroma.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Archivo; src: url(assets/fontes/archivo.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: Instrument; src: url(assets/fontes/instrument.woff2) format('woff2'); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
 :root { --fundo: #e8eaed; --tinta: #101113; --parede: #f4f5f6; --aco: #8b929b; --luz: #dfe6f2; --erro: #a3192c; --lado: clamp(18px, 4.5vw, 72px); --topo: 64px; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--topo); -webkit-text-size-adjust: 100%; }
 body { font: 400 1.06rem/1.5 Instrument, system-ui, sans-serif; color: var(--tinta); background: var(--fundo); transition: background-color .9s; overflow-x: clip; }
-h1, h2, h3, .marca, .nome-grande, .total strong { font-family: Michroma, sans-serif; font-weight: 400; line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
+h1, h2, h3, .marca, .nome-grande, .total strong { font-family: Archivo, sans-serif; font-weight: 700; line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
 h2 { font-size: clamp(1.55rem, 3.2vw, 3rem); }
 button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; background: none; border: 0; }
@@ -36,6 +36,7 @@ ul, ol { list-style: none; padding: 0; }
 .marca img { position: absolute; left: -.5em; top: -.62em; width: 1.25em; height: auto; transform: rotate(-12deg); }
 /* abertura */
 .abertura { position: relative; height: calc(100svh - var(--topo)); min-height: 520px; max-height: 1100px; overflow: hidden; background: var(--tinta); color: #fff; }
+.logo { position: absolute; z-index: 1; left: 50%; top: 50%; width: min(46vw, 92svh, 880px); height: auto; transform: translate(-50%, -46%); overflow: visible; animation: chega .9s cubic-bezier(.2,.8,.2,1) both; } @keyframes chega { from { opacity: 0; transform: translate(-50%, -42%); } }
 #banner { position: absolute; inset: 0; width: 100%; height: 100%; } .sem-gl { background: radial-gradient(circle at 60% 30%, #4a5058, #101113 70%); }
 .abertura::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(transparent, #101113d9); pointer-events: none; }
 .abertura-pe { z-index: 1; position: absolute; left: var(--lado); right: var(--lado); bottom: clamp(24px, 5vh, 54px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
@@ -94,10 +95,10 @@ h1 { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 11em; line-height: 1.2
 
 /* provador */
 .letreiro { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: space-around; color: #fff; opacity: .55; -webkit-mask: linear-gradient(90deg, transparent, #000 22%); mask: linear-gradient(90deg, transparent, #000 22%); }
-.letreiro p { display: flex; width: max-content; font: 400 clamp(3.4rem, 8vw, 8.6rem)/1.1 Michroma, sans-serif; letter-spacing: -.03em; text-transform: uppercase; animation: corre 46s linear infinite; }
+.letreiro p { display: flex; width: max-content; font: 700 clamp(3.4rem, 8vw, 8.6rem)/1.1 Archivo, sans-serif; letter-spacing: -.03em; text-transform: uppercase; animation: corre 46s linear infinite; }
 .letreiro p:nth-child(even) { animation-direction: reverse; } .letreiro span { padding-right: .3em; white-space: nowrap; }
 @keyframes corre { to { transform: translateX(-50%); } }
-.provador h2 { font-size: clamp(2.1rem, 4.6vw, 4.6rem); font-weight: 400; } .look-frase { font-size: 1.25rem; margin-top: -10px; }
+.provador h2 { font-size: clamp(2.1rem, 4.6vw, 4.6rem); } .look-frase { font-size: 1.25rem; margin-top: -10px; }
 .provador { display: grid; grid-template-columns: 1fr 1.15fr; background: var(--look, #d6cfc2); transition: background-color .7s; }
 .provador-texto { padding: clamp(56px, 8vw, 110px) 0 clamp(44px, 6vw, 80px) var(--lado); display: grid; gap: 24px; align-content: center; }
 .escolhas { display: grid; max-width: 30em; }
@@ -117,11 +118,11 @@ h1 { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 11em; line-height: 1.2
 /* compra */
 .comprar { position: relative; background: var(--tinta); color: #fff; padding: clamp(60px, 8vw, 110px) var(--lado); display: grid; gap: 38px; justify-items: start; }
 .comprar ol { counter-reset: p; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 5vw; width: 100%; }
-.comprar li { counter-increment: p; } .comprar li::before { content: counter(p); display: block; font: 400 3.4rem/1 Michroma; color: var(--aco); margin-bottom: 14px; }
+.comprar li { counter-increment: p; } .comprar li::before { content: counter(p); display: block; font: 700 3.4rem/1 Archivo; color: var(--aco); margin-bottom: 14px; }
 .comprar h3 { font-size: 1.35rem; margin-bottom: 8px; } .comprar p { max-width: 28em; }
 .comprar .botao.cheio { background: #fff; color: var(--tinta); border-color: #fff; } .comprar .botao.cheio::before { background: #c3cad3; }
 .rodape { background: var(--tinta); color: #cfd8e6; padding: 0 var(--lado) 34px; overflow: hidden; }
-.nome-grande { font-size: 6.6vw; font-weight: 400; line-height: 1.1; white-space: nowrap; color: #2b2e33; margin-bottom: 18px; }
+.nome-grande { font-size: 6.6vw; line-height: 1.1; white-space: nowrap; color: #2b2e33; margin-bottom: 18px; }
 
 /* janelas */
 dialog { border: 0; padding: 0; color: var(--tinta); background: var(--parede); max-width: none; max-height: none; }
@@ -154,6 +155,7 @@ dialog::backdrop { background: #101113b8; }
 @media (max-width: 820px) {
   :root { --topo: 56px; }
   .topo nav { display: none; }
+  .logo { width: min(74vw, 520px); }
   .abertura-pe { flex-direction: column; align-items: stretch; gap: 16px; bottom: 20px; } h1 { font-size: 1.2rem; max-width: none; text-align: center; text-shadow: 0 2px 14px #000; }
   .tear { background: radial-gradient(ellipse 80% 40% at 50% 34%, #aab2bc, #59616b 48%, transparent 100%) var(--tinta); grid-template-columns: 1fr; gap: 10px; padding-bottom: 54px; } #tear { height: min(132vw, 74svh); }
   .folga { grid-template-columns: 1fr; gap: 26px; } .folga-peca { width: min(100%, 44svh); }

@@ -28,13 +28,13 @@ export const MODELOS = [
   { id: 'grande', nome: 'Grande', tipo: 'acetato', ponte: 17, forma: superelipse(29, 24.5, 2.9), py: 7 },
 ];
 export const CORES = {
-  preto: { nome: 'Preto', hex: '#15181b' },
-  tartaruga: { nome: 'Tartaruga', hex: '#8a4a1c' },
-  petroleo: { nome: 'Azul petróleo', hex: '#0d5266' },
-  vinho: { nome: 'Vinho', hex: '#7d1c33' },
-  cristal: { nome: 'Cristal', hex: '#d9e4e6' },
-  dourado: { nome: 'Dourado', hex: '#cfa14e' },
-  prata: { nome: 'Prata', hex: '#b9c1c6' },
+  preto: { nome: 'Preto', hex: '#15181b', palco: '#c3cfe6' },
+  tartaruga: { nome: 'Tartaruga', hex: '#8a4a1c', palco: '#f2b25c' },
+  petroleo: { nome: 'Azul petróleo', hex: '#0d5266', palco: '#86c9da' },
+  vinho: { nome: 'Vinho', hex: '#7d1c33', palco: '#eda9b8' },
+  cristal: { nome: 'Cristal', hex: '#d9e4e6', palco: '#a8c6f7' },
+  dourado: { nome: 'Dourado', hex: '#cfa14e', palco: '#f4d272' },
+  prata: { nome: 'Prata', hex: '#b9c1c6', palco: '#bccbe4' },
 };
 export const CORES_DO_TIPO = { acetato: ['preto', 'tartaruga', 'petroleo', 'vinho', 'cristal'], metal: ['dourado', 'prata', 'preto'], misto: ['preto', 'tartaruga'] };
 export const centro = (m) => Math.max(...m.forma.map((p) => -p[0])) + m.ponte / 2; // do meio do nariz ao centro da lente

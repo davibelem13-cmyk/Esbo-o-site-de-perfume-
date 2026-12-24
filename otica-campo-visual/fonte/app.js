@@ -13,7 +13,7 @@ const abre = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = 
 const LARG = 1600, ALT = 900, NIVEIS = [.5, 1, 1.5, 2, 3, 4, 5, 6];
 const ACHADOS = [{ id: 'gato', x: 788, y: 385, nome: 'o gato no fio' }, { id: 'pipa', x: 947, y: 378, nome: 'a pipa' }, { id: 'onibus', x: 1182, y: 645, nome: 'para onde vai o ônibus' }];
 const rua = $('#rua'), rx = rua.getContext('2d'), pega = $('#oculos'), borradas = {};
-let nitida, W = 0, H = 0, esc = 1, dpr = 1, pos = { x: 1.35, y: .6 }, vista = .5, pedido = 0, ruaVisivel = true, chegou = false;
+let nitida, W = 0, H = 0, esc = 1, dpr = 1, pos = { x: 1.35, y: .6 }, vista = .5, pedido = 0, ruaVisivel = true, chegou = false, aproxima = 1, giro = 0;
 const borra = (g) => (borradas[g] ??= (() => { const b = {}; abre('rua-' + String(g).replace('.', '')).then((i) => { b.img = i; pinta(); }).catch(() => {}); return b; })());
 function mede() {
   const b = rua.getBoundingClientRect(); if (b.width === W && Math.abs(b.height - H) < 90) return; // a barra do navegador no celular não redesenha
@@ -24,12 +24,12 @@ function pinta() { if (!pedido) pedido = requestAnimationFrame(quadro); }
 function quadro() {
   pedido = 0; if (!ruaVisivel) return;
   const alvo = chegou ? lim(pos.x, 0, 1) : .5; vista = calmo ? alvo : vista + (alvo - vista) * .14; if (Math.abs(alvo - vista) > .0006) pinta();
-  const px = pos.x * W, py = pos.y * H, dx = -(LARG * esc - W) * vista, dy = (H - ALT * esc) / 2, lw = larguraOculos(), mm = lw / VISTA.w, cena = (im) => rx.drawImage(im, dx, dy, LARG * esc, ALT * esc);
+  const px = pos.x * W, py = pos.y * H, dx = -(LARG * esc - W) * vista, dy = (H - ALT * esc) / 2, lw = larguraOculos(), mm = lw / VISTA.w * aproxima, cena = (im) => rx.drawImage(im, dx, dy, LARG * esc, ALT * esc);
   rx.setTransform(dpr, 0, 0, dpr, 0, 0); rx.imageSmoothingQuality = 'high';
   const g = +$('#grau').value, k = NIVEIS.findIndex((n) => n >= g), b = borra(NIVEIS[k]), a = k ? borra(NIVEIS[k - 1]) : b, base = a.img || b.img || borradas[3]?.img; if (!base) return;
   cena(base); if (a.img && b.img && a !== b) { rx.globalAlpha = (g - NIVEIS[k - 1]) / (NIVEIS[k] - NIVEIS[k - 1]); cena(b.img); rx.globalAlpha = 1; }
   if (armacao && nitida) {
-    rx.save(); rx.translate(px, py); rx.scale(mm, mm); rx.save(); rx.clip(armacao.path); rx.scale(1 / mm, 1 / mm); rx.translate(-px, -py); cena(nitida);
+    rx.save(); rx.translate(px, py); rx.rotate(giro); rx.scale(mm, mm); rx.save(); rx.clip(armacao.path); rx.scale(1 / mm, 1 / mm); rx.rotate(-giro); rx.translate(-px, -py); cena(nitida);
     if (est.sol) { rx.fillStyle = 'rgba(10,30,36,.5)'; rx.fillRect(0, 0, W, H); } rx.restore();
     const v = rx.createLinearGradient(-60, -30, 40, 30); v.addColorStop(0, 'rgba(190,225,255,.17)'); v.addColorStop(.3, 'rgba(190,225,255,.03)'); v.addColorStop(1, 'rgba(120,255,210,.06)'); rx.fillStyle = v; rx.fill(armacao.path);
     rx.shadowColor = 'rgba(2,8,40,.6)'; rx.shadowBlur = 20 * dpr; rx.shadowOffsetY = 11 * dpr; rx.drawImage(armacao.img, -VISTA.w / 2, -VISTA.h / 2, VISTA.w, VISTA.h); rx.restore();
@@ -40,9 +40,11 @@ function quadro() {
 }
 function poe(x, y) { pos.x = lim(x, .03, .97); pos.y = lim(y, .24, .86); pinta(); }
 let entrou = false;
-function entra() { // os óculos chegam da direita e param na frente da rua
-  if (entrou) return; entrou = true; const fim = { x: W < 700 ? .48 : .5, y: W < 700 ? .6 : .64 }; if (calmo) { chegou = true; return poe(fim.x, fim.y); }
-  const t0 = performance.now(); (function anda(t) { if (chegou) return; const k = lim((t - t0) / 1500, 0, 1), e = 1 - (1 - k) ** 3; pos.x = 1.35 + (fim.x - 1.35) * e; pos.y = fim.y - .05 * Math.sin(k * Math.PI); pinta(); if (k < 1) requestAnimationFrame(anda); else chegou = true; })(t0);
+function entra() { // a câmera já está dentro da lente esquerda; os óculos recuam até o lugar e a rua em volta perde o foco
+  if (entrou) return; entrou = true; const fim = { x: W < 700 ? .48 : .5, y: W < 700 ? .6 : .64 }; if (calmo || !armacao || !nitida) { chegou = true; return poe(fim.x, fim.y); }
+  const mm = larguraOculos() / VISTA.w, raio = Math.min(...armacao.m.forma.map((p) => Math.hypot(...p))), Z = Math.hypot(W, H) / 2 / (raio * mm) * 1.12, c = centro(armacao.m) * mm; let t0 = 0;
+  const poeEm = (k) => { const e = 1 - (1 - k) ** 3.4, d = 1 - e; aproxima = Z ** d; giro = -.16 * Math.sin(Math.PI * Math.min(1, e * 1.02)) * d ** .5; const lx = .5 * W * d + (fim.x * W - c) * e, ly = .5 * H * d + fim.y * H * e; pos.x = (lx + c * aproxima * Math.cos(giro)) / W; pos.y = (ly + c * aproxima * Math.sin(giro)) / H; pinta(); };
+  poeEm(0); (function anda(t) { if (chegou) { aproxima = 1; giro = 0; return pinta(); } t0 ||= t; const k = lim((t - t0 - 90) / 1500, 0, 1); poeEm(k); if (k < 1) requestAnimationFrame(anda); else { aproxima = 1; giro = 0; chegou = true; poe(fim.x, fim.y); } })(performance.now());
 }
 let g0 = null; pega.addEventListener('pointerdown', (e) => { chegou = true; g0 = [e.clientX - pos.x * W, e.clientY - pos.y * H]; pega.setPointerCapture(e.pointerId); });
 pega.addEventListener('pointermove', (e) => { if (g0) poe((e.clientX - g0[0]) / W, (e.clientY - g0[1]) / H); });
@@ -50,19 +52,20 @@ for (const n of ['pointerup', 'pointercancel']) pega.addEventListener(n, () => {
 pega.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, -.03], ArrowDown: [0, .03] }[e.key]; if (d) { e.preventDefault(); chegou = true; poe(pos.x + d[0], pos.y + d[1]); } });
 $('#grau').addEventListener('input', (e) => { $('#grauV').textContent = (+e.target.value).toFixed(2).replace('.', ','); pinta(); });
 $('#achados').innerHTML = '<li><strong>Ache na rua:</strong></li>' + ACHADOS.map((a) => `<li id="a-${a.id}">${a.nome}</li>`).join('');
-new IntersectionObserver(([e]) => { ruaVisivel = e.isIntersecting; $('.flutua').classList.toggle('ve', !e.isIntersecting); if (ruaVisivel) pinta(); }).observe($('#abertura'));
+new IntersectionObserver(([e]) => { ruaVisivel = e.isIntersecting; $('.flutua').classList.toggle('ve', !e.isIntersecting); if (ruaVisivel) pinta(); }).observe($('.marco')); // a abertura fica presa atrás da folha das armações, então quem avisa é o marco
 
 /* A entrada pelo olho: toca uma vez por visita. ?abertura no endereço mostra de novo. */
 const intro = $('#intro'), html = document.documentElement;
-function fimIntro() { if (fimIntro.ok) return; fimIntro.ok = 1; try { sessionStorage.viu = 1; } catch {} intro.classList.add('sai'); html.classList.remove('em-intro'); setTimeout(() => intro.remove(), 900); entra(); }
+const pronta = (ms) => new Promise((ok) => { const t0 = performance.now(); (function ve() { (armacao && nitida) || performance.now() - t0 > ms ? ok() : setTimeout(ve, 40); })(); });
+function fimIntro() { if (fimIntro.ok) return; fimIntro.ok = 1; try { sessionStorage.viu = 1; } catch {} pronta(1500).then(() => { entra(); intro.classList.add('sai'); html.classList.remove('em-intro'); setTimeout(() => intro.remove(), 400); }); }
 function comecaIntro() {
   let viu = 0; try { viu = sessionStorage.viu; } catch {} if (location.search.includes('abertura')) viu = 0;
-  if (calmo || viu || location.hash || scrollY > 50) { intro.remove(); fimIntro.ok = 1; html.classList.remove('em-intro'); return entra(); }
+  if (calmo || viu || location.hash || scrollY > 50) { intro.remove(); fimIntro.ok = 1; html.classList.remove('em-intro'); return pronta(2500).then(entra); }
   const v = intro.querySelector('video'), mergulha = () => { if (fimIntro.ok || !v.paused) return; intro.classList.add('mergulha'); setTimeout(fimIntro, 1300); };
-  v.src = innerWidth / innerHeight < .6 ? 'assets/mergulho-cel.mp4' : 'assets/mergulho-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
-  v.addEventListener('ended', fimIntro); v.addEventListener('timeupdate', () => { if (v.currentTime > 3.86) fimIntro(); }); v.addEventListener('error', mergulha);
+  v.src = innerWidth / innerHeight < .6 ? 'assets/entrada-cel.mp4' : 'assets/entrada-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
+  v.addEventListener('ended', fimIntro); v.addEventListener('timeupdate', () => { if (v.currentTime > 2.3) fimIntro(); }); v.addEventListener('error', mergulha);
   $('#pular').addEventListener('click', fimIntro); addEventListener('scroll', () => { if (scrollY > 80) fimIntro(); }, { passive: true });
-  setTimeout(() => { if (fimIntro.ok) return; intro.classList.add('vai'); const pronto = v.readyState >= 3 ? Promise.resolve() : new Promise((r) => { v.addEventListener('canplay', r, { once: true }); setTimeout(r, 3500); }); pronto.then(() => v.play()).catch(mergulha); setTimeout(() => { if (v.currentTime < .1) { v.pause(); mergulha(); } }, 5500); }, 1900);
+  setTimeout(() => { if (fimIntro.ok) return; intro.classList.add('vai'); const pronto = v.readyState >= 3 ? Promise.resolve() : new Promise((r) => { v.addEventListener('canplay', r, { once: true }); setTimeout(r, 3500); }); pronto.then(() => v.play()).catch(mergulha); setTimeout(() => { if (v.currentTime < .1) { v.pause(); mergulha(); } }, 5500); }, 1300);
 }
 
 /* ---------- Armações ---------- */
@@ -71,11 +74,12 @@ $('#modelos').innerHTML = MODELOS.map((m) => `<button role="radio" data-m="${m.i
 $('#troca').innerHTML = MODELOS.map((m) => `<button data-m="${m.id}" aria-label="${m.nome}"><img src="" width="1092" height="462" alt=""></button>`).join('');
 async function escolhe(troca = {}, girar = true) {
   Object.assign(est, troca); const m = acha(est.modelo), op = CORES_DO_TIPO[m.tipo]; if (!op.includes(est.cor)) est.cor = op[0];
-  $('#palavra').textContent = m.nome; $('#palavra').style.setProperty('--letras', Math.max(8, m.nome.length)); $('#nomeArm').textContent = `${m.nome}, ${CORES[est.cor].nome.toLowerCase()}`;
+  $('#palavra').textContent = m.nome; $('#palavra').style.setProperty('--letras', Math.max(8, m.nome.length)); $('#armacoes').style.setProperty('--palco', CORES[est.cor].palco); $('#nomeArm').textContent = `${m.nome}, ${CORES[est.cor].nome.toLowerCase()}`;
   if (!troca.cor || troca.modelo || !$('#cores').children.length) $('#cores').innerHTML = op.map((c) => `<button role="radio" data-c="${c}" aria-label="${CORES[c].nome}" title="${CORES[c].nome}"></button>`).join('');
   $('#cores').querySelectorAll('button').forEach((b) => { b.style.setProperty('--c', CORES[b.dataset.c].hex); b.setAttribute('aria-checked', b.dataset.c === est.cor); });
   $('#modelos').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.m === est.modelo));
   $('#troca').querySelectorAll('button').forEach((b) => { const o = CORES_DO_TIPO[acha(b.dataset.m).tipo]; b.firstChild.src = mini(b.dataset.m, o.includes(est.cor) ? est.cor : o[0]); b.setAttribute('aria-pressed', b.dataset.m === est.modelo); });
+  for (const t of ['#modelos', '#troca']) { const c = $(t), b = c.querySelector(`[data-m=${est.modelo}]`); c.scrollTo({ left: b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: calmo ? 'auto' : 'smooth' }); }
   $('#visorFoto').src = src(est.modelo, est.cor); visor?.mostra(est.modelo, est.cor, est.sol, girar);
   const img = await foto(est.modelo, est.cor); if (m.id === est.modelo) { armacao = { m, img, path: contorno(m) }; pinta(); pintaRosto(); if (lentesPerto && est.lente === 3) abreLente(3); }
 }
@@ -84,7 +88,7 @@ $('#sol').addEventListener('change', (e) => escolhe({ sol: e.target.checked }, f
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting || carregandoVisor) return; o.disconnect(); carregandoVisor = 1;
   const s = document.createElement('script'); s.src = 'visor.js'; s.onload = () => { try { visor = window.VISOR.criaVisor($('#visor3d')); visor.mostra(est.modelo, est.cor, est.sol, true); $('.visor').classList.add('pronto'); } catch { visor = null; } }; document.head.append(s);
-}, { rootMargin: '500px' }).observe($('.vitrine'));
+}, { rootMargin: '500px' }).observe($('.visor'));
 
 /* ---------- Provador ---------- */
 const rosto = $('#rosto'), qx = rosto.getContext('2d'), esp = $('#espelho'); rosto.width = 880; rosto.height = 1100;
@@ -160,7 +164,7 @@ function pintaLente() {
   const v = +$('#divisa').value / 100, fx = LENTES[est.lente].foco; lx.imageSmoothingQuality = 'high';
   const cena = (im) => { const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k; lx.drawImage(im, lim(w / 2 - iw * fx, w - iw, 0), (h - ih) * (alto ? .5 : LENTES[est.lente].alto), iw, ih); };
   cena(par[0]); if (v < 1) { lx.save(); lx.beginPath(); lx.rect(w * v, 0, w, h); lx.clip(); cena(par[1]); lx.restore(); }
-  $('#fio').style.left = v * 100 + '%';
+  $('#compara').style.setProperty('--v', v * 100 + '%');
 }
 $('#abas').innerHTML = LENTES.map((l, i) => `<button role="tab" data-l="${i}">${l.nome}</button>`).join('');
 let lentesPerto = false;
@@ -177,7 +181,7 @@ const TERMOS = {
   add: ['Adição', 'É o grau a mais para enxergar de perto. Costuma aparecer depois dos 40 anos e é o que pede lente multifocal ou óculos de leitura.'],
   olhos: ['OD e OE', 'Olho direito e olho esquerdo. É normal cada um ter um grau diferente.'],
 };
-function termo(t) { $('#termoN').textContent = TERMOS[t][0]; $('#termoT').textContent = TERMOS[t][1]; document.querySelectorAll('[data-t]').forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }); }
+function termo(t) { $('.papel').dataset.on = t; $('#termoN').textContent = TERMOS[t][0]; $('#termoT').textContent = TERMOS[t][1]; document.querySelectorAll('[data-t]').forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }); }
 $('.papel').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) termo(b.dataset.t); }); termo('esf');
 
 /* ---------- Loja e WhatsApp ---------- */
@@ -193,6 +197,8 @@ document.querySelectorAll('[data-zap]').forEach((a) => { a.target = '_blank'; a.
 document.querySelectorAll('[data-cidade]').forEach((e) => { e.textContent = L.cidade; }); $('#insta').href = `https://www.instagram.com/${L.instagram}/`; if (L.endereco) { $('#endereco').hidden = false; $('#endereco').textContent = L.endereco; }
 { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Recife', weekday: 'short', day: '2-digit', month: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map((q) => [q.type, q.value])), m = +p.hour * 60 + +p.minute, feriado = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].includes(p.month + '-' + p.day), util = !feriado && !['Sat', 'Sun'].includes(p.weekday); $('#aberto').textContent = util && m >= L.abre && m < L.fecha ? 'No horário de atendimento agora' : 'Fora do horário agora. Pode deixar mensagem.'; }
 
+{ let y0 = scrollY; addEventListener('scroll', () => { if (Math.abs(scrollY - y0) < 12) return; $('.flutua').classList.toggle('sobe', scrollY < y0); y0 = scrollY; }, { passive: true }); } // no celular o botão flutuante só aparece quando a pessoa volta para cima
+
 /* ---------- Partida ---------- */
 html.classList.add('js'); mede(); borra(3); escolhe({}, false).catch(() => {}); comecaIntro();
 abre('rua').then((i) => { nitida = i; pinta(); NIVEIS.forEach(borra); });
@@ -200,3 +206,4 @@ addEventListener('resize', () => { mede(); pintaLente(); });
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); lentesPerto = true; abreLente(est.lente); } }, { rootMargin: '600px' }).observe($('#lentes'));
 { const o = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('nitido'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' }); document.querySelectorAll('.foca').forEach((e) => o.observe(e)); }
 abreLente(0);
+{ const l = [...document.querySelectorAll('.topo nav a')], o = new IntersectionObserver((v) => v.forEach((e) => { const a = l.find((x) => x.hash === '#' + e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-50% 0px -49% 0px' }); document.querySelectorAll('.folha').forEach((s) => o.observe(s)); }

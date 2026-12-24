@@ -24,6 +24,7 @@
   <a class="botao" data-zap="oi">Fale conosco</a>
 </header>
 <main>
+<div class="palco"><i class="marco" aria-hidden="true"></i>
 <section class="abertura" id="abertura">
   <canvas id="rua" role="img" aria-label="Rua de casarões coloridos ao anoitecer, com igreja e ônibus, fora de foco. Dentro das lentes dos óculos ela aparece nítida."></canvas>
   <div class="intro" id="intro"><video muted playsinline preload="auto" poster="assets/fotos/olho.webp" aria-hidden="true"></video><img src="assets/fotos/olho.webp" alt="" class="foto"><p class="nome"><img src="assets/logo.webp" width="136" height="136" alt="Óticas Campo Visual"><span>Ótica em Belém-PE</span></p><button id="pular">Pular</button></div>
@@ -35,51 +36,53 @@
   </div>
 </section>
 
-<section class="armacoes" id="armacoes">
+<section class="armacoes folha" id="armacoes">
   <div class="cab"><h2 class="foca">Escolha a armação e gire com o dedo</h2><p>A que você escolher aqui também vai para a rua lá em cima e para a sua foto, logo abaixo.</p></div>
-  <div class="vitrine">
-    <div class="visor"><span id="palavra" aria-hidden="true"></span><img id="visorFoto" alt="" width="1092" height="462"><canvas id="visor3d" tabindex="0" aria-label="Óculos em 3D. Arraste ou use as setas para girar."></canvas></div>
-    <div class="ficha">
-      <h3 id="nomeArm" aria-live="polite"></h3>
-      <div class="cores" id="cores" role="radiogroup" aria-label="Cor"></div>
-      <label class="chave"><input type="checkbox" id="sol"><i></i><span>Lente de sol</span></label>
-      <a class="botao" data-zap="armacao">Perguntar desta armação</a>
-    </div>
+  <div class="ficha">
+    <h3 id="nomeArm" aria-live="polite"></h3>
+    <div class="cores" id="cores" role="radiogroup" aria-label="Cor"></div>
+    <label class="chave"><input type="checkbox" id="sol"><i></i><span>Lente de sol</span></label>
+    <a class="botao" data-zap="armacao">Perguntar desta armação</a>
   </div>
-  <div class="modelos" id="modelos" role="radiogroup" aria-label="Modelo"></div>
+  <div class="visor"><span id="palavra" aria-hidden="true"></span><img id="visorFoto" alt="" width="1092" height="462"><canvas id="visor3d" tabindex="0" aria-label="Óculos em 3D. Arraste ou use as setas para girar."></canvas></div>
+  <div class="modelos trilho" id="modelos" role="radiogroup" aria-label="Modelo"></div>
   <p class="nota">Modelos ilustrativos. Na loja tem mais.</p>
 </section>
+</div>
 
-<section class="provador" id="provador">
+<section class="provador folha" id="provador">
   <div class="texto"><h2 class="foca">Veja no seu rosto antes de sair de casa</h2>
     <p id="passo">Tire uma foto de frente, sem óculos e com luz no rosto. A foto fica só no seu aparelho: o site não envia nem guarda.</p>
     <div class="acoes"><label class="botao" id="rotuloFoto"><input type="file" id="foto" accept="image/*"><span>Usar minha foto</span></label><button class="botao claro" id="salvar" hidden>Salvar imagem</button></div>
     <label class="ajuste" id="ajuste" hidden><span>Tamanho</span><input type="range" id="tam" min="0.85" max="1.18" step="0.01" value="1"></label>
-    <div class="troca" id="troca" aria-label="Trocar armação"></div>
   </div>
-  <div class="espelho" id="espelho"><canvas id="rosto" role="img" aria-label="Rosto com a armação escolhida"></canvas><button class="olho" id="olhoE" aria-label="Olho da esquerda. Arraste até o meio do olho." hidden></button><button class="olho" id="olhoD" aria-label="Olho da direita. Arraste até o meio do olho." hidden></button><button class="botao" id="ajustar" hidden>Ajustar os olhos</button></div>
+  <div class="camera">
+    <div class="espelho" id="espelho"><canvas id="rosto" role="img" aria-label="Rosto com a armação escolhida"></canvas><button class="olho" id="olhoE" aria-label="Olho da esquerda. Arraste até o meio do olho." hidden></button><button class="olho" id="olhoD" aria-label="Olho da direita. Arraste até o meio do olho." hidden></button><button class="botao" id="ajustar" hidden>Ajustar os olhos</button></div>
+    <div class="troca trilho" id="troca" role="group" aria-label="Trocar armação"></div>
+  </div>
 </section>
 
-<section class="lentes" id="lentes">
-  <div class="cab"><h2 class="foca">O que cada lente faz</h2><div class="abas" id="abas" role="tablist"></div></div>
-  <div class="compara"><canvas id="lente"></canvas><span class="lado sem" id="ladoSem">Lente comum</span><span class="lado com" id="ladoCom"></span><input type="range" id="divisa" min="0" max="100" value="50" aria-label="Comparar: arraste para os lados"><i id="fio" aria-hidden="true"></i></div>
-  <p class="explica" id="explica" aria-live="polite"></p>
-  <a class="botao" data-zap="lente">Pedir orçamento desta lente</a>
+<section class="lentes folha" id="lentes">
+  <div class="compara" id="compara"><canvas id="lente"></canvas><span class="lado sem" id="ladoSem">Lente comum</span><span class="lado com" id="ladoCom"></span><input type="range" id="divisa" min="0" max="100" value="55" aria-label="Comparar: arraste para os lados"><i id="fio" aria-hidden="true"></i></div>
+  <h2 class="foca">O que cada lente faz</h2>
+  <div class="abas" id="abas" role="tablist" aria-label="Lentes"></div>
+  <div class="detalhe"><p class="explica" id="explica" aria-live="polite"></p><a class="botao" data-zap="lente">Pedir orçamento desta lente</a></div>
 </section>
 
-<section class="receita" id="receita">
+<section class="receita folha" id="receita">
+  <h2 class="foca">Entenda a sua receita</h2>
   <div class="papel">
     <p class="exemplo">Receita de exemplo. Toque em cada parte.</p>
     <table><thead><tr><td></td><th><button data-t="esf">Esférico</button></th><th><button data-t="cil">Cilíndrico</button></th><th><button data-t="eixo">Eixo</button></th><th><button data-t="dnp">DNP</button></th></tr></thead>
     <tbody><tr><th><button data-t="olhos">OD</button></th><td>−2,25</td><td>−0,75</td><td>180°</td><td>31</td></tr><tr><th><button data-t="olhos">OE</button></th><td>−2,00</td><td>−0,50</td><td>10°</td><td>32</td></tr></tbody></table>
     <p class="adicao"><button data-t="add">Adição</button> <span>+1,50</span></p>
   </div>
-  <div class="texto"><h2 class="foca">Entenda a sua receita</h2><div class="termo" aria-live="polite"><h3 id="termoN"></h3><p id="termoT"></p></div>
-    <div class="acoes"><a class="botao" data-zap="receita">Mandar a foto da receita</a><a class="solto" data-zap="exame">Ainda não tenho receita</a></div></div>
+  <div class="termo" aria-live="polite"><h3 id="termoN"></h3><p id="termoT"></p></div>
+  <div class="acoes"><a class="botao" data-zap="receita">Mandar a foto da receita</a><a class="solto" data-zap="exame">Ainda não tenho receita</a></div>
 </section>
 </main>
 
-<footer class="loja" id="loja">
+<footer class="loja folha" id="loja">
   <img class="cena" src="assets/fotos/olho.webp" alt="" loading="lazy" width="1920" height="1080">
   <div class="cartao"><h2 class="foca">A loja fica em <span data-cidade></span></h2><p id="aberto"></p><p>Segunda a sexta, das 8h às 17h30</p><p id="endereco" hidden></p>
     <div class="acoes"><a class="botao" data-zap="agendar">Agendar</a><a class="botao" data-zap="oi">Fale conosco</a><a class="solto" id="insta" target="_blank" rel="noopener">Ver o Instagram</a></div></div>

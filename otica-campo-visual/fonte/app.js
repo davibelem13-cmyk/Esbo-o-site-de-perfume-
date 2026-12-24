@@ -59,7 +59,8 @@ function comecaIntro() {
   let viu = 0; try { viu = sessionStorage.viu; } catch {} if (location.search.includes('abertura')) viu = 0;
   if (calmo || viu || location.hash || scrollY > 50) { intro.remove(); fimIntro.ok = 1; html.classList.remove('em-intro'); return entra(); }
   const v = intro.querySelector('video'), mergulha = () => { if (fimIntro.ok || !v.paused) return; intro.classList.add('mergulha'); setTimeout(fimIntro, 1300); };
-  v.src = innerWidth < 900 ? 'assets/abertura-cel.mp4' : 'assets/abertura.mp4'; v.addEventListener('ended', fimIntro); v.addEventListener('timeupdate', () => { if (v.currentTime > 3.45) fimIntro(); }); v.addEventListener('error', mergulha);
+  v.src = innerWidth / innerHeight < .6 ? 'assets/passagem-cel.mp4' : 'assets/passagem-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
+  v.addEventListener('ended', fimIntro); v.addEventListener('timeupdate', () => { if (v.currentTime > 3.3) fimIntro(); }); v.addEventListener('error', mergulha);
   $('#pular').addEventListener('click', fimIntro); addEventListener('scroll', () => { if (scrollY > 80) fimIntro(); }, { passive: true });
   setTimeout(() => { if (fimIntro.ok) return; intro.classList.add('vai'); const pronto = v.readyState >= 3 ? Promise.resolve() : new Promise((r) => { v.addEventListener('canplay', r, { once: true }); setTimeout(r, 3500); }); pronto.then(() => v.play()).catch(mergulha); setTimeout(() => { if (v.currentTime < .1) { v.pause(); mergulha(); } }, 5500); }, 1900);
 }
@@ -107,13 +108,17 @@ $('#foto').addEventListener('change', async (e) => {
   try { const i = new Image(), u = URL.createObjectURL(f); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = u; }); const k = Math.min(1, 1600 / Math.max(i.width, i.height)); retrato = tela(i.width * k, i.height * k); retrato.getContext('2d').drawImage(i, 0, 0, retrato.width, retrato.height); URL.revokeObjectURL(u); }
   catch { $('#passo').textContent = 'Essa foto não abriu. Tente outra, em JPG ou PNG.'; return; }
   olhos = [[350, 480], [530, 480]]; esp.classList.add('sua'); for (const s of ['#olhoE', '#olhoD', '#salvar', '#ajuste']) $(s).hidden = false;
-  $('#passo').textContent = 'Arraste os dois pontos amarelos até o meio dos seus olhos. Os óculos se encaixam sozinhos.'; $('#rotuloFoto span').textContent = 'Trocar a foto'; pintaRosto(); esp.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' });
+  $('#passo').textContent = 'Arraste os dois pontos amarelos até o meio dos seus olhos. Os óculos se encaixam e os pontos somem sozinhos.'; $('#rotuloFoto span').textContent = 'Trocar a foto'; pintaRosto(); pontos(9000); esp.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' });
 });
+// os pontos somem sozinhos para o olho aparecer; tocar na foto ou em "Ajustar os olhos" traz de volta
+let apagar = 0; const pontos = (ms) => { clearTimeout(apagar); esp.classList.remove('limpo'); $('#ajustar').hidden = true; if (ms) apagar = setTimeout(() => { esp.classList.add('limpo'); $('#ajustar').hidden = false; }, ms); };
+$('#ajustar').addEventListener('click', (e) => { e.stopPropagation(); pontos(6000); });
+esp.addEventListener('click', (e) => { if (retrato && !e.target.closest('.olho')) pontos(4000); });
 [$('#olhoE'), $('#olhoD')].forEach((p, i) => {
   let on = false; const vai = (x, y) => { olhos[i] = [lim(x, 20, 860), lim(y, 20, 1080)]; pintaRosto(); };
-  p.addEventListener('pointerdown', (e) => { on = true; p.setPointerCapture(e.pointerId); }); p.addEventListener('pointermove', (e) => { if (!on) return; const b = esp.getBoundingClientRect(); vai((e.clientX - b.left) / b.width * 880, (e.clientY - b.top) / b.height * 1100); });
-  for (const n of ['pointerup', 'pointercancel']) p.addEventListener(n, () => { on = false; });
-  p.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (d) { e.preventDefault(); vai(olhos[i][0] + d[0], olhos[i][1] + d[1]); } });
+  p.addEventListener('pointerdown', (e) => { on = true; pontos(0); p.setPointerCapture(e.pointerId); }); p.addEventListener('pointermove', (e) => { if (!on) return; const b = esp.getBoundingClientRect(); vai((e.clientX - b.left) / b.width * 880, (e.clientY - b.top) / b.height * 1100); });
+  for (const n of ['pointerup', 'pointercancel']) p.addEventListener(n, () => { on = false; pontos(2500); });
+  p.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (d) { e.preventDefault(); pontos(4000); vai(olhos[i][0] + d[0], olhos[i][1] + d[1]); } });
 });
 $('#salvar').addEventListener('click', () => rosto.toBlob(async (b) => {
   const f = new File([b], 'meus-oculos.jpg', { type: 'image/jpeg' });

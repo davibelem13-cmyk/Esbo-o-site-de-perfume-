@@ -181,6 +181,7 @@ const MSG = {
   armacao: () => `Olá! Vi no site a armação ${acha(est.modelo).nome}, cor ${CORES[est.cor].nome.toLowerCase()}${est.sol ? ', com lente de sol' : ''}. Vocês têm parecida na loja?`,
   lente: () => `Olá! Quero um orçamento de lente ${LENTES[est.lente].nome.toLowerCase()}.`,
   receita: () => 'Olá! Tenho a receita e quero um orçamento. Vou mandar a foto dela aqui.',
+  agendar: () => 'Olá! Quero agendar um horário na ótica. Quais dias vocês têm?',
   exame: () => 'Olá! Ainda não tenho receita. Quando vai ter exame de vista?',
 };
 document.querySelectorAll('[data-zap]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; const liga = () => { a.href = `https://wa.me/${L.whatsapp}?text=${encodeURIComponent(MSG[a.dataset.zap]())}`; }; liga(); for (const n of ['pointerdown', 'focus', 'click']) a.addEventListener(n, liga); });

@@ -25,3 +25,5 @@ Site estático em `site/`. Nome, WhatsApp, cômodos, problemas e aparelhos: `sit
 - Descer a página só escolhe o cômodo; o vídeo toca a passagem até lá em velocidade normal (mais rápido se a pessoa pular vários). Não voltar a prender cada quadro à rolagem: travava no celular.
 - Com vídeo bloqueado, internet lenta, economia de dados ou movimento reduzido, troca direto para a foto do cômodo.
 - Ao refazer o vídeo, usar outro nome de arquivo (cache de 1 dia).
+
+- Luz de cada cômodo: o interruptor do passeio (`#luz`) e a tecla do cômodo atual apagam e acendem. As fotos escuras `apagada-*.webp` saem de `fonte/apagada.py`; rode de novo se trocar uma foto.

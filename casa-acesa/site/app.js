@@ -118,6 +118,20 @@ const PARA = .25, CAMINHA = 2.4, PASSO = PARA + CAMINHA, IDA = (N - 1) * PASSO +
 const comVideo = !suave && !navigator.connection?.saveData;
 let quer = 0, esta = 0, indo = 0, inicio = 0, saltou = false, pronto = false, vigia = 0, mostrado = -1, aberta = false;
 
+// luz de cada cômodo: apagada fica apagada até a pessoa acender de novo
+const escuras = [...porta.querySelectorAll('.apagada')], luz = $('#luz'), semLuz = new Set(), NOMES = ['da sala', 'da cozinha', 'do banheiro', 'do quarto', 'da laje'];
+function mostraLuz() {
+  const escuro = !indo && semLuz.has(esta);
+  porta.classList.toggle('escuro', escuro); escuras.forEach((x, n) => x.classList.toggle('agora', escuro && n === esta));
+  teclas.forEach((x, n) => x.classList.toggle('sem-luz', semLuz.has(n)));
+  luz.setAttribute('aria-pressed', String(!escuro)); luz.setAttribute('aria-label', 'Luz ' + NOMES[esta]); luz.lastChild.textContent = escuro ? 'Acender' : 'Apagar';
+}
+function apagaOuAcende() {
+  if (indo) return;
+  porta.classList.add('mexeu'); semLuz.has(esta) ? semLuz.delete(esta) : semLuz.add(esta); mostraLuz(); estalo(!semLuz.has(esta));
+}
+luz.onclick = apagaOuAcende;
+
 function carrega() {
   if (!comVideo || filme.children.length) return;
   const f = palco.clientWidth / palco.clientHeight < .95 ? 'cel' : 'pc'; // tela em pé usa o vídeo já recortado
@@ -131,12 +145,12 @@ function marcaComodo(i) {
   [quartos, falas, teclas].forEach((l) => l.forEach((x, n) => x.classList.toggle('agora', n === i)));
   teclas.forEach((x, n) => (n === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); falas.forEach((f, n) => (f.inert = n !== i));
 }
-function chega(i) { esta = i; indo = 0; clearTimeout(vigia); filme.pause(); marcaComodo(i); porta.classList.remove('andando'); if (quer !== esta) parte(); }
+function chega(i) { esta = i; indo = 0; clearTimeout(vigia); filme.pause(); marcaComodo(i); porta.classList.remove('andando'); mostraLuz(); if (quer !== esta) parte(); }
 function semVideo() { filme.classList.remove('pronta'); chega(quer); } // vídeo bloqueado ou lento: troca para a foto do cômodo
 function parte() {
   if (indo || !aberta || quer === esta) return;
   if (!comVideo) { chega(quer); return; }
-  indo = quer > esta ? 1 : -1; inicio = parada(esta, indo < 0); porta.classList.add('andando'); estalo(true);
+  indo = quer > esta ? 1 : -1; inicio = parada(esta, indo < 0); porta.classList.add('andando'); mostraLuz(); estalo(true);
   if (Math.abs(filme.currentTime - inicio) > .1) { saltou = true; filme.currentTime = inicio; } else saltou = false;
   filme.playbackRate = 1; vigia = setTimeout(() => { if (indo && filme.currentTime < inicio + .1) semVideo(); }, 2500);
   filme.play().catch((e) => { if (e.name !== 'AbortError' && indo) semVideo(); });
@@ -165,11 +179,12 @@ function anda() {
 }
 let pedidoQuadro = false;
 const marca = () => { if (!pedidoQuadro) { pedidoQuadro = true; requestAnimationFrame(anda); } };
-new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); quartos.forEach((x) => (x.loading = 'eager')); carrega(); } }, { rootMargin: '1500px' }).observe(visita);
-teclas.forEach((b, i) => (b.onclick = () => scrollTo({ top: visita.offsetTop + palco.clientHeight * (ABRE + (i + .4) * TRECHO), behavior: 'instant' })));
+new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); quartos.forEach((x) => (x.loading = 'eager')); escuras.forEach((x) => (x.src = x.dataset.src)); carrega(); } }, { rootMargin: '1500px' }).observe(visita);
+// a tecla leva ao cômodo; no cômodo em que a pessoa já está, ela apaga e acende
+teclas.forEach((b, i) => (b.onclick = () => i === esta && !indo && quer === esta ? apagaOuAcende() : scrollTo({ top: visita.offsetTop + palco.clientHeight * (ABRE + (i + .4) * TRECHO), behavior: 'instant' })));
 marcaComodo(0); addEventListener('scroll', marca, { passive: true }); addEventListener('resize', marca); anda();
 // lanterna: no escuro, o dedo ou o mouse ilumina
-porta.addEventListener('pointermove', (e) => { const r = porta.getBoundingClientRect(); breu.style.setProperty('--x', e.clientX - r.left + 'px'); breu.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
+for (const ev of ['pointermove', 'pointerdown']) porta.addEventListener(ev, (e) => { if (e.target.closest('button,.fala')) return; const r = porta.getBoundingClientRect(); breu.style.setProperty('--x', e.clientX - r.left + 'px'); breu.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
 
 /* ---------- antes e depois ---------- */
 document.querySelectorAll('.compara').forEach((c) => c.querySelector('input').addEventListener('input', (e) => c.style.setProperty('--p', e.target.value + '%')));

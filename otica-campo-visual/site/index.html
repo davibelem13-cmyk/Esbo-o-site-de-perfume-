@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="em-intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,19 +12,21 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://otica-campo-visual.vercel.app/assets/og.jpg">
 <link rel="icon" href="assets/icone.png">
+<link rel="preload" href="assets/fotos/olho.webp" as="image">
 <link rel="preload" href="assets/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <a class="pula" href="#armacoes">Pular para as armações</a>
 <header class="topo">
-  <a class="marca" href="#abertura"><img src="assets/logo.webp" width="60" height="60" alt="Óticas Campo Visual"></a>
+  <a class="marca" href="#abertura"><img src="assets/logo.webp" width="76" height="76" alt="Óticas Campo Visual"></a>
   <nav aria-label="Seções"><a href="#armacoes">Armações</a><a href="#provador">Provador</a><a href="#lentes">Lentes</a><a href="#receita">Receita</a><a href="#loja">A loja</a></nav>
   <a class="botao" data-zap="oi">Chamar no WhatsApp</a>
 </header>
 <main>
 <section class="abertura" id="abertura">
-  <canvas id="rua" role="img" aria-label="Rua de uma cidade do interior ao anoitecer, desfocada. Dentro das lentes dos óculos ela aparece nítida."></canvas>
+  <canvas id="rua" role="img" aria-label="Rua de casarões coloridos ao anoitecer, com igreja e ônibus, fora de foco. Dentro das lentes dos óculos ela aparece nítida."></canvas>
+  <div class="intro" id="intro"><video muted playsinline preload="auto" poster="assets/fotos/olho.webp" aria-hidden="true"></video><img src="assets/fotos/olho.webp" alt="" class="foto"><p class="nome"><img src="assets/logo.webp" width="136" height="136" alt="Óticas Campo Visual"><span>Ótica em Belém-PE</span></p><button id="pular">Pular</button></div>
   <div class="frase"><h1>Arraste os óculos. A&nbsp;rua aparece.</h1><p>É assim que a gente trabalha na Campo Visual: escolhe a armação com você e acerta a lente.</p></div>
   <div id="oculos" tabindex="0" role="application" aria-label="Óculos. Use as setas do teclado para mover pela rua."></div>
   <div class="painel">
@@ -34,9 +36,9 @@
 </section>
 
 <section class="armacoes" id="armacoes">
-  <div class="cab"><h2>Escolha a armação e gire com o dedo</h2><p>A que você escolher aqui também vai para a rua lá em cima e para a sua foto, logo abaixo.</p></div>
+  <div class="cab"><h2 class="foca">Escolha a armação e gire com o dedo</h2><p>A que você escolher aqui também vai para a rua lá em cima e para a sua foto, logo abaixo.</p></div>
   <div class="vitrine">
-    <div class="visor"><img id="visorFoto" alt="" width="1092" height="462"><canvas id="visor3d" tabindex="0" aria-label="Óculos em 3D. Arraste ou use as setas para girar."></canvas></div>
+    <div class="visor"><span id="palavra" aria-hidden="true"></span><img id="visorFoto" alt="" width="1092" height="462"><canvas id="visor3d" tabindex="0" aria-label="Óculos em 3D. Arraste ou use as setas para girar."></canvas></div>
     <div class="ficha">
       <h3 id="nomeArm" aria-live="polite"></h3>
       <div class="cores" id="cores" role="radiogroup" aria-label="Cor"></div>
@@ -49,7 +51,7 @@
 </section>
 
 <section class="provador" id="provador">
-  <div class="texto"><h2>Veja no seu rosto antes de sair de casa</h2>
+  <div class="texto"><h2 class="foca">Veja no seu rosto antes de sair de casa</h2>
     <p id="passo">Tire uma foto de frente, sem óculos e com luz no rosto. A foto fica só no seu aparelho: o site não envia nem guarda.</p>
     <div class="acoes"><label class="botao" id="rotuloFoto"><input type="file" id="foto" accept="image/*"><span>Usar minha foto</span></label><button class="botao claro" id="salvar" hidden>Salvar imagem</button></div>
     <label class="ajuste" id="ajuste" hidden><span>Tamanho</span><input type="range" id="tam" min="0.85" max="1.18" step="0.01" value="1"></label>
@@ -59,8 +61,8 @@
 </section>
 
 <section class="lentes" id="lentes">
-  <div class="cab"><h2>O que cada lente faz</h2><div class="abas" id="abas" role="tablist"></div></div>
-  <div class="compara"><canvas id="lente"></canvas><span class="lado sem">Lente comum</span><span class="lado com" id="ladoCom"></span><input type="range" id="divisa" min="0" max="100" value="50" aria-label="Comparar: arraste para os lados"><i id="fio" aria-hidden="true"></i></div>
+  <div class="cab"><h2 class="foca">O que cada lente faz</h2><div class="abas" id="abas" role="tablist"></div></div>
+  <div class="compara"><canvas id="lente"></canvas><span class="lado sem" id="ladoSem">Lente comum</span><span class="lado com" id="ladoCom"></span><input type="range" id="divisa" min="0" max="100" value="50" aria-label="Comparar: arraste para os lados"><i id="fio" aria-hidden="true"></i></div>
   <p class="explica" id="explica" aria-live="polite"></p>
   <a class="botao" data-zap="lente">Pedir orçamento desta lente</a>
 </section>
@@ -72,16 +74,16 @@
     <tbody><tr><th><button data-t="olhos">OD</button></th><td>−2,25</td><td>−0,75</td><td>180°</td><td>31</td></tr><tr><th><button data-t="olhos">OE</button></th><td>−2,00</td><td>−0,50</td><td>10°</td><td>32</td></tr></tbody></table>
     <p class="adicao"><button data-t="add">Adição</button> <span>+1,50</span></p>
   </div>
-  <div class="texto"><h2>Entenda a sua receita</h2><div class="termo" aria-live="polite"><h3 id="termoN"></h3><p id="termoT"></p></div>
+  <div class="texto"><h2 class="foca">Entenda a sua receita</h2><div class="termo" aria-live="polite"><h3 id="termoN"></h3><p id="termoT"></p></div>
     <div class="acoes"><a class="botao" data-zap="receita">Mandar a foto da receita</a><a class="solto" data-zap="exame">Ainda não tenho receita</a></div></div>
 </section>
 </main>
 
 <footer class="loja" id="loja">
-  <canvas id="ruaDia" aria-hidden="true"></canvas>
-  <div class="cartao"><img src="assets/logo.webp" width="104" height="104" alt="">
-    <div><h2>A loja fica em <span data-cidade></span></h2><p id="aberto"></p><p>Segunda a sexta, das 8h às 17h30</p><p id="endereco" hidden></p>
-    <div class="acoes"><a class="botao" data-zap="oi">Chamar no WhatsApp</a><a class="solto" id="insta" target="_blank" rel="noopener">Ver o Instagram</a></div></div></div>
+  <img class="cena" src="assets/fotos/rua.webp" alt="" loading="lazy" width="2560" height="1440">
+  <div class="cartao"><h2 class="foca">A loja fica em <span data-cidade></span></h2><p id="aberto"></p><p>Segunda a sexta, das 8h às 17h30</p><p id="endereco" hidden></p>
+    <div class="acoes"><a class="botao" data-zap="oi">Chamar no WhatsApp</a><a class="solto" id="insta" target="_blank" rel="noopener">Ver o Instagram</a></div></div>
+  <p class="credito">Imagens ilustrativas.</p>
 </footer>
 <a class="flutua" data-zap="armacao" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-3.9-.5-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.600Zm5.900-7.900c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.100-.8 1-1 1.300-.4.200-.700.100a8.700 8.700 0 0 1-4.300-3.800c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.6l-1-2.400c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.400s-1.200 1.100-1.200 2.800 1.200 3.200 1.400 3.500a12.700 12.700 0 0 0 5.600 4.700c2 .8 2.800.9 3.800.700.6-.1 1.900-.8 2.200-1.500s.3-1.400.2-1.500-.3-.2-.700-.400Z"/></svg></a>
 <script src="config.js"></script><script src="app.js"></script>

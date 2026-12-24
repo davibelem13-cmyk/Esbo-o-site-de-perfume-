@@ -1,6 +1,6 @@
 """Corta as folhas geradas no ElevenLabs e grava os WebP do site.
 Uso: python fotos_ia.py <pasta_das_folhas> <site/assets/img>
-Folhas: casa.png, c1.png e c2.png (antes e depois), int.png (cômodos), quadro.png (sala).
+Folhas: casa.png, c1.png e c2.png (antes e depois), int.png (cômodos), quadro.png (sala)."""
 import sys, numpy as np
 from PIL import Image, ImageFilter
 import os; BASE = os.path.dirname(os.path.abspath(__file__))+'/base'

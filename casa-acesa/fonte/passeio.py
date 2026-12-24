@@ -1,9 +1,9 @@
-"""Transforma os 4 vídeos do passeio (w1..w4.mp4) nos quadros que a rolagem mostra.
-Uso: python passeio.py <pasta dos vídeos> <site/assets/passeio> <foto-sala.webp>
+"""Transforma os 4 vídeos do passeio (w1..w4.mp4) num vídeo só, que toca sozinho no site.
+Uso: python passeio.py <pasta dos vídeos> <site/assets/video> <foto-sala.webp>
 - O começo do vídeo 1 era uma fusão: vira uma panorâmica da foto da sala até a porta.
 - Os quadros são redistribuídos para a câmera andar em velocidade parecida o tempo todo; os
   intermediários são calculados pelo movimento da imagem (OpenCV), não por fusão simples."""
-import subprocess, sys
+import subprocess, sys, tempfile
 from multiprocessing import Pool
 from pathlib import Path
 import cv2
@@ -11,9 +11,10 @@ import numpy as np
 from PIL import Image
 
 VID, SAIDA, SALA = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
-W, H, CW, CH = 1280, 720, 528, 900
-Q = 72 # quadros por trecho; o mesmo número de app.js
-# (momento 0..1, enquadramento em %) de cada trecho; o mesmo quadro de FOCO em app.js
+W, H, CW, CH = 1600, 900, 634, 1080
+FPS, PARA, CAMINHA = 30, 4, 3.2 # segundos parado em cada cômodo e andando; os mesmos números de app.js
+Q = round(CAMINHA * FPS)
+# (momento 0..1, enquadramento em %) de cada trecho
 FOCO = [[(0, 54), (.6, 54), (1, 3)], [(0, 3), (.45, 66), (1, 38)], [(0, 38), (.35, 78), (1, 70)], [(0, 70), (.3, 78), (1, 56)]]
 PULA, PAN, SOBRE = 28, 44, .3
 
@@ -51,20 +52,46 @@ def entre(a, b, t):
     return cv2.addWeighted(A, 1 - t, B, t, 0)
 
 def trecho(k):
+    """Os quadros da caminhada k, em velocidade nivelada, já nos dois formatos."""
     cv2.setNumThreads(1); v = quadros(k)
     if k == 0: v = panoramica(v[PULA]) + list(v[PULA:])
     g = [pequeno(f) for f in v]
     passo = np.array([cv2.absdiff(p, q).mean() for p, q in zip(g, g[1:])]) # quanto a imagem muda em cada quadro
     passo = np.convolve(np.pad(passo, 4, 'edge'), np.ones(9) / 9, 'valid') ** .8 + .25 * passo.mean()
     onde = np.concatenate([[0], np.cumsum(passo)]); onde /= onde[-1]
+    pc, cel = [], []
     for j in range(Q):
-        t = j / (Q - 1); e = t * .75 + .25 * t * t * (3 - 2 * t) # sai e chega um pouco mais devagar
+        t = j / (Q - 1); e = t * .3 + .7 * t * t * (3 - 2 * t) # sai e chega devagar
         s = np.interp(e, onde, np.arange(len(v))); i = min(int(s), len(v) - 2)
         im = Image.fromarray(entre(v[i], v[i + 1], float(s - i)))
-        im.resize((W, H), Image.LANCZOS).save(SAIDA / 'pc' / f'{k+1}-{j:02d}.webp', quality=62, method=4)
-        w = 1080 * CW / CH; x = (1920 - w) * foco(k, t) / 100
-        im.resize((CW, CH), Image.LANCZOS, (x, 0, x + w, 1080)).save(SAIDA / 'cel' / f'{k+1}-{j:02d}.webp', quality=62, method=4)
+        pc.append(np.asarray(im.resize((W, H), Image.LANCZOS)))
+        w = 1080 * CW / CH; x = (1920 - w) * foco(k, e) / 100
+        cel.append(np.asarray(im.resize((CW, CH), Image.LANCZOS, (x, 0, x + w, 1080))))
+    np.savez(TMP / f'{k}.npz', pc=np.stack(pc), cel=np.stack(cel))
+
+def monta(d):
+    """Parada na sala, caminhada, parada na cozinha... até a laje, num vídeo só."""
+    larg, alt = (W, H) if d == 'pc' else (CW, CH)
+    cam = [np.load(TMP / f'{k}.npz')[d] for k in range(4)]
+    cmd = lambda *fim: ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{larg}x{alt}', '-r', str(FPS), '-i', '-', '-an',
+                        '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-g', '45', *fim]
+    ps = [subprocess.Popen(cmd('-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-profile:v', 'high', '-movflags', '+faststart', SAIDA / f'passeio-{d}.mp4'), stdin=subprocess.PIPE),
+          subprocess.Popen(cmd('-c:v', 'libvpx-vp9', '-crf', '36', '-b:v', '0', '-cpu-used', '5', '-deadline', 'realtime', '-row-mt', '1', SAIDA / f'passeio-{d}.webm'), stdin=subprocess.PIPE)]
+    def manda(f):
+        b = f.tobytes()
+        for p in ps: p.stdin.write(b)
+    n = int(PARA * FPS)
+    for k in range(5):
+        fica = cam[k][0] if k < 4 else cam[3][-1]; veio = cam[k - 1][-1] if k else fica
+        for j in range(n): manda(cv2.addWeighted(veio, 1 - (j + 1) / 12, fica, (j + 1) / 12, 0) if j < 11 else fica)
+        if k < 4:
+            for f in cam[k]: manda(f)
+    for p in ps: p.stdin.close()
+    for p in ps: assert p.wait() == 0
 
 if __name__ == '__main__':
-    for d in ('pc', 'cel'): (SAIDA / d).mkdir(parents=True, exist_ok=True)
-    with Pool(4) as p: p.map(trecho, range(4))
+    SAIDA.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as t:
+        TMP = Path(t)
+        with Pool(4) as p: p.map(trecho, range(4))
+        for d in ('cel', 'pc'): monta(d)

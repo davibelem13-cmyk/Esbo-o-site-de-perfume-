@@ -29,7 +29,7 @@
     <a href="#servicos">Serviços</a><a href="#casos">Antes e depois</a><a href="#sinais">Sinais de risco</a><a href="#disjuntor">Disjuntor</a><a href="#rua">Casa ou rua?</a>
   </nav>
   <button type="button" class="som" id="som" aria-pressed="false" aria-label="Sons do site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="ondas" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mudo" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  <a class="botao zap" data-zap href="#pedido">WhatsApp</a>
+  <a class="botao fale" data-zap href="#pedido">Fale conosco</a>
 </header>
 
 <main>
@@ -56,7 +56,7 @@
   <div class="quadro" role="group" aria-label="Quadro de luz: escolha o cômodo" id="quadro"></div>
 </section>
 
-<section class="visita" id="servicos" aria-label="Serviços, cômodo por cômodo" style="--n:5">
+<section class="visita" id="servicos" aria-label="Serviços, cômodo por cômodo">
   <div class="palco" id="palco">
     <h2 class="entre" id="entre">Entre. A luz a gente resolve.</h2>
     <div class="porta" id="porta">
@@ -65,9 +65,10 @@
       <img class="quarto" src="assets/img/foto-banheiro.webp" style="object-position:38% 50%" width="1520" height="855" loading="lazy" alt="Chuveiro elétrico no box do banheiro">
       <img class="quarto" src="assets/img/foto-quarto.webp" style="object-position:70% 50%" width="1520" height="855" loading="lazy" alt="Quarto com ventilador de teto e ar-condicionado">
       <img class="quarto" src="assets/img/foto-laje.webp" style="object-position:56% 50%" width="1520" height="855" loading="lazy" alt="Laje à noite com cordão de lâmpadas aceso">
-      <canvas class="filme" id="filme" aria-hidden="true"></canvas>
+      <video class="filme" id="filme" muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
       <div class="breu" id="breu" aria-hidden="true"></div>
-      <div class="falas">
+      <button type="button" class="tocar" id="tocar"><i aria-hidden="true"></i><span>Pausar</span></button>
+      <div class="falas" id="falas">
         <article class="fala agora"><h3>Quadro de luz e disjuntores</h3><p>Disjuntor que cai, quadro antigo, circuitos misturados e proteção contra choque (DR).</p><button type="button" class="botao" data-caso="Quadro de luz e disjuntores" aria-pressed="false">Quero este serviço</button></article>
         <article class="fala"><h3>Tomadas e interruptores</h3><p>Ponto novo, tomada que esquenta, troca para três pinos e circuito para os aparelhos fortes.</p><button type="button" class="botao" data-caso="Tomadas e interruptores" aria-pressed="false">Quero este serviço</button></article>
         <article class="fala"><h3>Chuveiro elétrico</h3><p>Troca, instalação e conserto. Antes de ligar, conferimos se o fio e o disjuntor aguentam a potência.</p><button type="button" class="botao" data-caso="Chuveiro elétrico" aria-pressed="false">Quero este serviço</button></article>
@@ -212,7 +213,7 @@
 <footer>
   <span class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 3 3 17v18a2 2 0 0 0 2 2h30a2 2 0 0 0 2-2V17z"/><path class="janela" d="M13 20h14v11H13z"/></svg><span>Casa Acesa</span></span>
   <p>Serviços elétricos em toda a região. Imagens ilustrativas.</p>
-  <a data-zap href="#pedido">Falar no WhatsApp</a>
+  <a data-zap href="#pedido">Fale conosco</a>
 </footer>
 </body>
 </html>

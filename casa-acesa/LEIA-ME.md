@@ -21,6 +21,6 @@ Site estático em `site/`. Nome, WhatsApp, cômodos, problemas e aparelhos: `sit
 
 ## Passeio por dentro da casa (seção Serviços)
 - 4 vídeos de 4 s do ElevenLabs (veo-3.1-lite, foto do cômodo atual como primeiro quadro e a do próximo como último; 606 créditos cada). Originais em /mnt/project-files/casa-acesa/videos/.
-- `fonte/passeio.py` vira os vídeos em quadros: `site/assets/passeio2/pc` e `cel` (72 por trecho, `cel` já recortado em pé), com velocidade nivelada e quadros intermediários calculados (OpenCV). O início do vídeo 1 era uma fusão e foi trocado por uma panorâmica.
-- `site/passeio.js` desenha os quadros conforme a rolagem; a linha do tempo (porta, paradas, caminhadas) fica em `site/app.js`. Sem quadros, com economia de dados ou movimento reduzido, ficam as fotos. Os números de FOCO existem nos dois arquivos: mudar juntos.
-- Ao refazer quadros, usar outra pasta (cache de 1 dia).
+- `fonte/passeio.py` junta tudo em `site/assets/video/passeio-pc` e `passeio-cel` (mp4 e webm): 4 s parado em cada cômodo e 3,2 s andando. Os mesmos tempos estão em `site/app.js` (PARA e CAMINHA): mudar juntos. O início do vídeo 1 era uma fusão e foi trocado por uma panorâmica.
+- O vídeo toca sozinho quando a seção aparece, repete, e para quando ela sai da tela. Com vídeo bloqueado, internet lenta, economia de dados ou movimento reduzido, as fotos trocam sozinhas no mesmo tempo.
+- Ao refazer o vídeo, usar outro nome de arquivo (cache de 1 dia).

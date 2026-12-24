@@ -107,62 +107,67 @@ function estalo(liga) { // o clique seco de um interruptor
 }
 addEventListener('click', (e) => { if (e.target.closest('.quadro button,.fichas button,.aparelhos button,.avisos button,[data-caso]')) estalo(e.target.closest('button').getAttribute('aria-pressed') === 'true'); });
 
-/* ---------- visita: o passeio pela casa toca sozinho e acende cada cômodo ---------- */
-const visita = $('#servicos'), palco = $('#palco'), porta = $('#porta'), breu = $('#breu'), filme = $('#filme'), tocar = $('#tocar');
+/* ---------- visita: descer a página escolhe o cômodo, e o vídeo toca a passagem até lá em velocidade normal ---------- */
+const visita = $('#servicos'), palco = $('#palco'), porta = $('#porta'), breu = $('#breu'), filme = $('#filme');
 const quartos = [...porta.querySelectorAll('.quarto')], falas = [...porta.querySelectorAll('.fala')], teclas = [...$('#interruptores').children], N = quartos.length;
-// segundos parado em cada cômodo e andando até o próximo; os mesmos números de fonte/passeio.py
-const PARA = 4, CAMINHA = 3.2, PASSO = PARA + CAMINHA, FIM = N * PARA + (N - 1) * CAMINHA;
-let comVideo = !suave && !navigator.connection?.saveData; // sem vídeo, as fotos trocam sozinhas no mesmo tempo
-let t = 0, visivel = false, aberta = false, pausado = false, seguro = false, soltar = 0, rodando = false, antes = 0, esperando = 0, onde = -1, aceso = null;
+// telas roladas: abrir a porta e depois um trecho por cômodo
+const ABRE = .5, TRECHO = .75;
+visita.style.setProperty('--telas', (ABRE + N * TRECHO + 1).toFixed(2));
+// segundos parado e andando dentro do arquivo, que tem a ida e depois a volta; os mesmos números de fonte/passeio.py
+const PARA = .25, CAMINHA = 2.4, PASSO = PARA + CAMINHA, IDA = (N - 1) * PASSO + PARA, MEIO = PARA / 2;
+const comVideo = !suave && !navigator.connection?.saveData;
+let quer = 0, esta = 0, indo = 0, inicio = 0, saltou = false, pronto = false, vigia = 0, mostrado = -1, aberta = false;
 
 function carrega() {
-  if (filme.src || filme.children.length || !comVideo) return;
+  if (!comVideo || filme.children.length) return;
   const f = palco.clientWidth / palco.clientHeight < .95 ? 'cel' : 'pc'; // tela em pé usa o vídeo já recortado
-  for (const [ext, tipo] of [['mp4', 'video/mp4; codecs="avc1.640028"'], ['webm', 'video/webm; codecs="vp9"']]) { const s = novo('source'); s.src = `assets/video/passeio-${f}.${ext}`; s.type = tipo; filme.append(s); }
+  for (const [ext, tipo] of [['mp4', 'video/mp4; codecs="avc1.64002a"'], ['webm', 'video/webm; codecs="vp9"']]) { const s = novo('source'); s.src = `assets/video/casa-${f}.${ext}`; s.type = tipo; filme.append(s); }
   filme.load();
 }
-function mostra() {
-  const k = Math.min(N - 1, Math.floor(t / PASSO)), dentro_ = t - k * PASSO, c = k === N - 1 ? 0 : Math.max(0, (dentro_ - PARA) / CAMINHA);
-  const i = c > .5 ? k + 1 : k, luz = aberta && t > .7 && t < FIM - .5 && (c < .03 || c > .92);
-  porta.classList.toggle('andando', c >= .03 && c <= .92);
-  if (i !== onde) { onde = i; [quartos, falas, teclas].forEach((l) => l.forEach((x, n) => x.classList.toggle('agora', n === i))); teclas.forEach((x, n) => (n === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); falas.forEach((f, n) => (f.inert = n !== i)); }
-  if (luz !== aceso) { if (aceso !== null && visivel) estalo(luz); aceso = luz; porta.classList.toggle('acesa', luz); }
+// posição no arquivo da parada no cômodo i, na ida ou na volta
+const parada = (i, volta) => (volta ? IDA + (N - 1 - i) * PASSO : i * PASSO) + MEIO;
+function marcaComodo(i) {
+  if (i === mostrado) return; mostrado = i;
+  [quartos, falas, teclas].forEach((l) => l.forEach((x, n) => x.classList.toggle('agora', n === i)));
+  teclas.forEach((x, n) => (n === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); falas.forEach((f, n) => (f.inert = n !== i));
 }
-const deveTocar = () => visivel && aberta && !pausado && !seguro && !document.hidden;
-function quadroVisita(agora) {
-  if (!deveTocar()) { rodando = false; return; }
-  const d = Math.min(.1, (agora - antes) / 1000); antes = agora;
-  if (comVideo && filme.readyState >= 3 && !filme.paused && !filme.seeking) {
-    if (esperando > 2.5 && Math.abs(filme.currentTime - t) > .4) filme.currentTime = t; // o vídeo chegou depois das fotos
-    else { t = filme.currentTime; filme.classList.add('pronta'); }
-    esperando = 0;
-  } else if (!comVideo || (esperando += d) > 2.5) { filme.classList.remove('pronta'); t = (t + d) % FIM; } // vídeo lento ou bloqueado: seguem as fotos
-  mostra(); requestAnimationFrame(quadroVisita);
+function chega(i) { esta = i; indo = 0; clearTimeout(vigia); filme.pause(); marcaComodo(i); porta.classList.remove('andando'); if (quer !== esta) parte(); }
+function semVideo() { filme.classList.remove('pronta'); chega(quer); } // vídeo bloqueado ou lento: troca para a foto do cômodo
+function parte() {
+  if (indo || !aberta || quer === esta) return;
+  if (!comVideo) { chega(quer); return; }
+  indo = quer > esta ? 1 : -1; inicio = parada(esta, indo < 0); porta.classList.add('andando'); estalo(true);
+  if (Math.abs(filme.currentTime - inicio) > .1) { saltou = true; filme.currentTime = inicio; } else saltou = false;
+  filme.playbackRate = 1; vigia = setTimeout(() => { if (indo && filme.currentTime < inicio + .1) semVideo(); }, 2500);
+  filme.play().catch((e) => { if (e.name !== 'AbortError' && indo) semVideo(); });
+  requestAnimationFrame(segue);
 }
-function decide() {
-  const s = deveTocar();
-  if (s && comVideo) filme.play().catch(() => {}); else filme.pause();
-  if (s && !rodando) { rodando = true; antes = performance.now(); requestAnimationFrame(quadroVisita); }
-  tocar.lastElementChild.textContent = !comVideo ? 'Ver em vídeo' : pausado ? 'Continuar' : 'Pausar';
-  tocar.classList.toggle('parado', pausado || !comVideo);
+function segue() {
+  if (!indo) return;
+  const t = filme.currentTime, longe = Math.abs(quer - esta);
+  if (!filme.seeking && !filme.paused && filme.readyState > 2 && t >= inicio - .02) {
+    filme.classList.add('pronta');
+    const volta = indo < 0, alvo = parada(esta + indo, volta), segueReto = (quer - esta) * indo > 1;
+    filme.playbackRate = segueReto ? 1.8 : 1; // quem desce rápido vê a casa passar mais rápido, sem pular
+    if (t - inicio > PASSO * .55) marcaComodo(esta + indo);
+    if (t >= alvo - .03) {
+      if (segueReto) { esta += indo; inicio = alvo; clearTimeout(vigia); } else { chega(esta + indo); return; }
+    }
+  }
+  requestAnimationFrame(segue);
 }
-new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); quartos.forEach((x) => (x.loading = 'eager')); carrega(); } }, { rootMargin: '1200px' }).observe(visita);
-new IntersectionObserver((v) => {
-  visivel = v.at(-1).intersectionRatio >= .55;
-  if (visivel && !aberta) { aberta = true; porta.classList.add('aberta'); }
-  decide();
-}, { threshold: [0, .55, .9] }).observe(palco);
-document.addEventListener('visibilitychange', decide);
-tocar.onclick = () => { if (!comVideo) { comVideo = true; pausado = false; carrega(); } else pausado = !pausado; decide(); };
-teclas.forEach((b, i) => (b.onclick = () => { t = i * PASSO + (i ? .4 : .8); if (comVideo && filme.readyState) filme.currentTime = t; mostra(); }));
-// quem está lendo ou tocando no cartão não perde o cartão
-const caixa = $('#falas'), segura = (s) => { clearTimeout(soltar); if (seguro !== s) { seguro = s; decide(); } };
-caixa.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') segura(true); });
-caixa.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') segura(false); });
-caixa.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { segura(true); soltar = setTimeout(() => segura(false), 3500); } });
-caixa.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) segura(true); });
-caixa.addEventListener('focusout', () => segura(false));
-mostra(); decide();
+function anda() {
+  pedidoQuadro = false;
+  const r = visita.getBoundingClientRect(), alt = palco.clientHeight, p = -r.top / alt;
+  if (p > -.35 && !aberta) { aberta = true; porta.classList.add('aberta', 'acesa'); setTimeout(parte, suave ? 0 : 1300); }
+  const novoQuer = Math.min(N - 1, Math.max(0, Math.floor((p - ABRE) / TRECHO + .0001)));
+  if (novoQuer !== quer) { quer = novoQuer; parte(); }
+}
+let pedidoQuadro = false;
+const marca = () => { if (!pedidoQuadro) { pedidoQuadro = true; requestAnimationFrame(anda); } };
+new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); quartos.forEach((x) => (x.loading = 'eager')); carrega(); } }, { rootMargin: '1500px' }).observe(visita);
+teclas.forEach((b, i) => (b.onclick = () => scrollTo({ top: visita.offsetTop + palco.clientHeight * (ABRE + (i + .4) * TRECHO), behavior: 'instant' })));
+marcaComodo(0); addEventListener('scroll', marca, { passive: true }); addEventListener('resize', marca); anda();
 // lanterna: no escuro, o dedo ou o mouse ilumina
 porta.addEventListener('pointermove', (e) => { const r = porta.getBoundingClientRect(); breu.style.setProperty('--x', e.clientX - r.left + 'px'); breu.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
 

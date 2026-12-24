@@ -21,6 +21,9 @@ window.SALAO = {
   // Igual à tabela flo_expediente do banco (lá a semana é 1 = segunda ... 7 = domingo).
   expediente: { 2: [9, 19], 3: [9, 19], 4: [9, 19], 5: [9, 19], 6: [8, 18] },
   // servicos: o que cada profissional faz (igual à tabela flo_prof_servicos). sigla: aparece no calendário do mês do painel.
+  // Modelo do carrossel da equipe: 'baralho' (cartas empilhadas) ou 'tela' (uma pessoa em tela cheia).
+  // Para comparar sem trocar aqui: /?carrossel=tela#equipe
+  carrossel: 'baralho',
   // fotoGrande, cor e qualidades (até 3 frases curtas) aparecem no carrossel da equipe.
   equipe: [
     { nome: 'Marina', sigla: 'M', especialidade: 'Corte e cor', foto: 'assets/equipe/marina.webp', fotoGrande: 'assets/equipe-2/marina.webp', cor: '#a80c45',

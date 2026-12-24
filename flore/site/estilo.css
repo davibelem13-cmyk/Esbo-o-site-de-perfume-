@@ -293,6 +293,42 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
   .pessoa h3{font-size:56px}.pessoa ul{margin-bottom:16px}.pessoa li{padding:6px 0;font-size:16px}
   .time-nav{display:none}
 }
+/* Modelo "baralho": cartas empilhadas; a de cima sai voando e mostra a próxima */
+@media (min-height:540px){
+  .baralho .trilho{background:none}
+  .baralho .time{transform:none;transition:none;display:block;position:absolute;inset:30px 0 0;height:auto}
+  .baralho .pessoa{position:absolute;display:block;top:0;left:22px;right:22px;height:calc(100% - 46px);border-radius:28px;background:linear-gradient(#fbeae4 50%,var(--cor) 50%);overflow:hidden;box-shadow:0 10px 34px #6b0a2a2e;container-type:inline-size;transform-origin:50% 100%;z-index:calc(10 - var(--k));transform:translateY(calc(var(--k)*15px)) scale(calc(1 - var(--k)*.055));transition:transform .7s cubic-bezier(.3,.8,.25,1),opacity .3s}
+  .baralho .pessoa.passou{transform:translate(-125%,-5%) rotate(-16deg);opacity:0;transition:transform .7s cubic-bezier(.45,.1,.4,1),opacity .25s .45s}
+  .baralho .pessoa-foto{position:absolute;inset:0 0 20%}
+  .baralho .pessoa-foto img{transform:none}
+  .baralho .pessoa-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 49%,color-mix(in srgb,var(--cor) 84%,transparent) 72%,var(--cor) 93%)}
+  .baralho .pessoa-texto{position:absolute;inset:auto 0 0;padding:0 22px 22px}
+  .baralho .pessoa h3{font-size:clamp(54px,20cqw,88px)}
+  .baralho .pessoa p{margin:4px 0 12px;font-size:18px;font-weight:600}
+  .baralho .pessoa ul{margin:0 0 16px;max-width:none}
+  .baralho .pessoa li{padding:7px 0;font-size:16px;line-height:1.35}
+  .baralho .pessoa .btn{width:100%;min-height:54px;padding:12px 20px}
+  .baralho .time-nav{top:6px;left:22px;right:22px;width:auto;gap:8px}
+  .baralho .time-nav button{color:var(--tinta)}
+}
+@media (min-height:540px) and (max-height:740px) and (max-width:760px){
+  .baralho .pessoa h3{font-size:50px}
+  .baralho .pessoa p{margin-bottom:8px;font-size:17px}
+  .baralho .pessoa li{padding:5px 0;font-size:15.5px}
+  .baralho .pessoa ul{margin-bottom:12px}
+  .baralho .pessoa-texto{padding-bottom:18px}
+}
+@media (min-height:540px) and (max-height:900px) and (min-width:761px){
+  .baralho .pessoa h3{font-size:72px}
+  .baralho .pessoa li{padding:5px 0}
+}
+/* No computador as cartas abrem em leque, com as vizinhas dos lados */
+@media (min-height:540px) and (min-width:761px){
+  .baralho .time{inset:84px 0 0;cursor:pointer}
+  .baralho .pessoa,.baralho .pessoa.passou{cursor:auto;left:50%;right:auto;width:440px;margin-left:-220px;height:min(calc(100% - 44px),720px);opacity:1;transform-origin:50% 120%;z-index:calc(10 - var(--ck));transform:translateX(calc(var(--c)*88%)) rotate(calc(var(--c)*5deg)) scale(calc(1 - var(--ck)*.1));transition:transform .75s cubic-bezier(.3,.8,.25,1)}
+  .baralho .time-nav{top:20px;left:50%;right:auto;width:440px;margin-left:-220px}
+  .baralho .time-nav button{font-size:15px}
+}
 /* Celular com a barra do navegador aberta: texto mais junto, para a flor caber inteira */
 @media (max-width:760px) and (max-height:740px){
   .abertura h1{font-size:clamp(36px,10.6vw,46px)}

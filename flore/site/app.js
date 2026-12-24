@@ -169,13 +169,19 @@ addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
     return a;
   });
   time.append(...paineis);
+  const modelo = new URLSearchParams(location.search).get('carrossel') || C.carrossel;
+  $('#equipe').classList.toggle('baralho', modelo !== 'tela');
   let atual = -1;
   const passo = () => (trilho.offsetHeight - trilho.firstElementChild.offsetHeight) / Math.max(1, n - 1);
   const inicio = () => trilho.getBoundingClientRect().top + scrollY - topo.offsetHeight;
   const mostra = i => {
     if (i === atual) return; atual = i;
     time.style.setProperty('--i', i); trilho.style.setProperty('--cor', C.equipe[i].cor || '#a80c45');
-    paineis.forEach((p, k) => { p.inert = cabe.matches && k !== i; p.classList.toggle('ativa', k === i); });
+    paineis.forEach((p, k) => { p.inert = cabe.matches && k !== i; p.classList.toggle('ativa', k === i);
+      // --k: posição na pilha (celular); --c: posição no leque, dando a volta (computador)
+      const d = k - i, volta = d > n / 2 ? d - n : d < -(n - 1) / 2 ? d + n : d;
+      for (const [nome, v] of [['--k', d], ['--c', volta], ['--ck', Math.abs(volta)]]) p.style.setProperty(nome, v);
+      p.classList.toggle('passou', d < 0); });
     botoes.forEach((b, k) => { b.setAttribute('aria-current', String(k === i)); b.classList.toggle('vista', k <= i); });
   };
   const vai = i => { if (i >= 0 && i < n) scrollTo({ top: inicio() + i * passo(), behavior: 'smooth' }); };
@@ -186,6 +192,8 @@ addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
   addEventListener('scroll', le, { passive: true }); addEventListener('resize', le);
   cabe.addEventListener('change', () => { atual = -1; mostra(0); le(); });
   mostra(0); le();
+  // As cartas do lado ficam inertes, então o clique nelas chega aqui
+  time.addEventListener('click', e => { if (e.target === time && cabe.matches) vai(atual + (e.clientX > innerWidth / 2 ? 1 : -1)); });
   let x0 = null, y0 = 0;
   time.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
   time.addEventListener('touchend', e => {

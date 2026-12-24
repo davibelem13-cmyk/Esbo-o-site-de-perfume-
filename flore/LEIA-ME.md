@@ -28,7 +28,9 @@ Hoje são exemplos: nome, equipe, fotos (geradas por IA), serviços, preços, ho
 - `fonte/recorte-campanha.py`: tira o fundo da foto da abertura (`campanha/pc-2.webp` e `cel-2.webp`). Usar só sobre a cor pitaya.
 - Em telas com menos de 620 px de altura, a abertura rola normalmente, sem a entrada na flor.
 
-## Carrossel da equipe (23/12/2026)
+## Carrossel da equipe (23 e 24/12/2026)
+
+- Dois modelos, escolhidos em `config.js` (`carrossel`): `baralho` (cartas empilhadas no celular, leque no computador; o atual) e `tela` (uma pessoa em tela cheia). Para comparar: `/?carrossel=tela#equipe`.
 
 - Uma profissional por vez, em tela cheia: rolar para baixo passa para a próxima; também passa com o dedo para o lado e pelas barras no alto. Fica em `site/app.js` (bloco Equipe).
 - `config.js`, em cada pessoa da `equipe`: `fotoGrande` (assets/equipe-2, feita por `fonte/recorte-equipe.py`), `cor` e `qualidades` (até 3 frases curtas, hoje de exemplo).

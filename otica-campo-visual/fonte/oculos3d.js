@@ -34,11 +34,23 @@ export const quandoTartaruga = (f) => { tartaruga.pronta = f; };
 const ACETATO = { preto: '#0a0c0f', petroleo: '#07566f', vinho: '#7d1231', cristal: '#c3dbe4' };
 function acetato(cor) {
   const m = new T.MeshPhysicalMaterial({ color: ACETATO[cor] || '#ffffff', roughness: .3, clearcoat: 1, clearcoatRoughness: .03, ior: 1.5 });
-  if (cor === 'tartaruga') m.map = tartaruga();
-  if (cor === 'cristal') { m.transparent = true; m.opacity = .62; m.roughness = .08; }
+  if (cor === 'tartaruga') { m.map = m.emissiveMap = tartaruga(); m.emissive.set('#ffffff'); m.emissiveIntensity = .07; } // um pouco de luz atravessa o acetato
+  if (cor === 'cristal') { m.roughness = .06; vidro(m, { base: .3, borda: .62 }); }
   return m;
 }
-const metal = (cor) => new T.MeshPhysicalMaterial({ color: cor === 'preto' ? '#22262a' : CORES[cor].hex, metalness: 1, roughness: cor === 'preto' ? .34 : .16 });
+// Vidro e cristal: o corpo é quase transparente, o reflexo é somado por cima inteiro e a borda fica mais densa, como na peça real.
+function vidro(m, { base, borda, reflexo = [1, 1, 1], degrade = 0 }) {
+  Object.assign(m, { transparent: true, premultipliedAlpha: true }); if (degrade) m.defines.USE_UV = '';
+  const n = (v) => v.toFixed(3);
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `vec3 brilho = max(outgoingLight - totalDiffuse - totalEmissiveRadiance, vec3(0.)) * vec3(${reflexo.map(n)});
+      float beira = pow(1. - saturate(abs(dot(normalize(normal), normalize(vViewPosition)))), 2.5), cobre = clamp(${n(base)} + beira * ${n(borda)}${degrade ? ` + (vUv.y - .5) * ${n(degrade)}` : ''}, 0., 1.);
+      gl_FragColor = vec4(totalDiffuse + totalEmissiveRadiance, 1.);`)
+      .replace('#include <premultiplied_alpha_fragment>', `vec3 luz = linearToOutputTexel(vec4(toneMapping(brilho), 1.)).rgb; gl_FragColor = vec4(gl_FragColor.rgb * cobre * (1. - luz) + luz, cobre + (1. - cobre) * max(luz.r, max(luz.g, luz.b)));`);
+  };
+  m.customProgramCacheKey = () => [base, borda, reflexo, degrade].join(); return m;
+}
+const metal = (cor) => new T.MeshPhysicalMaterial({ color: cor === 'preto' ? '#22262a' : CORES[cor].hex, metalness: 1, roughness: cor === 'preto' ? .3 : .13 });
 
 function entorta(g) {
   const p = g.attributes.position, n = g.attributes.normal, v = new T.Vector3();
@@ -53,14 +65,14 @@ function arame(pts, r, fechado) {
   return new T.TubeGeometry(c, fechado ? 320 : 64, r, 20, fechado);
 }
 function haste(X, Y, lado, larg, alt, de, ate) {
-  const caminho = [], N = 60, M = 20, pos = [], uv = [], idx = [];
+  const caminho = [], N = 110, M = 28, pos = [], uv = [], idx = [];
   for (let i = 0; i <= N; i++) {
     const s = de + (ate - de) * i / N, d = s * 142;
-    const cai = d > 92 ? 34 * ((d - 92) / 50) ** 1.7 : 0;
+    const cai = d > 84 ? 34 * ((d - 84) / 58) ** 1.9 : 0;
     caminho.push([lado * (X - .035 * d - (d > 70 ? ((d - 70) / 72) ** 2 * 3 : 0)), Y - cai, curva(X) - d * (1 - .0005 * cai), s]);
   }
   caminho.forEach((c, i) => {
-    const h = alt(c[3]), w = larg(c[3]);
+    const fim = Math.min(1, (ate - c[3]) * 142 / 3.2), arr = ate === 1 ? Math.sqrt(Math.max(.02, 1 - (1 - fim) ** 2)) : 1, h = alt(c[3]) * arr, w = larg(c[3]) * arr;
     const a = caminho[Math.max(0, i - 1)], b = caminho[Math.min(N, i + 1)], ty = b[1] - a[1], tz = b[2] - a[2], l = Math.hypot(ty, tz), ny = -tz / l, nz = ty / l;
     for (let j = 0; j <= M; j++) {
       const t = j / M * Math.PI * 2, u = Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** .55 * w, v = Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** .55 * h;
@@ -73,12 +85,20 @@ function haste(X, Y, lado, larg, alt, de, ate) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
+// lente com curva de verdade: anéis do contorno até o centro, mais alta no meio
+function lente(f) {
+  const n = f.length, K = 16, mx = f.reduce((t, p) => t + p[0], 0) / n, my = f.reduce((t, p) => t + p[1], 0) / n, y0 = Math.min(...f.map((p) => p[1])), y1 = Math.max(...f.map((p) => p[1])), pos = [mx, my, curva(mx) + 2.5], uv = [.5, (my - y0) / (y1 - y0)], idx = [];
+  for (let k = 1; k <= K; k++) for (const [a, b] of f) { const t = k / K, x = mx + (a - mx) * t, y = my + (b - my) * t; pos.push(x, y, curva(x) + 2.5 * (1 - t * t)); uv.push(.5, (y - y0) / (y1 - y0)); }
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(0, 1 + i, 1 + j); for (let k = 0; k < K - 1; k++) { const a = 1 + k * n, b = a + n; idx.push(a + i, b + i, b + j, a + i, b + j, a + j); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
 export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
   const G = new T.Group(), cx = centro(m);
   const dir = m.forma.map(([x, y]) => [x + cx, y]), esq = m.forma.map(([x, y]) => [-x - cx, y]).reverse();
   const topo = Math.max(...m.forma.map((p) => p[1])), fora = Math.max(...dir.map((p) => p[0]));
   const mat = m.tipo === 'metal' ? metal(cor) : acetato(cor), ouro = metal(m.tipo === 'misto' ? 'dourado' : cor === 'preto' ? 'prata' : 'dourado');
-  const poe = (g, mt, parte) => { const o = new T.Mesh(g, mt); o.userData.parte = parte || (mt === ouro ? 'ouro' : 'corpo'); if (mt.transparent) mt.side = T.DoubleSide; G.add(o); return o; };
+  const poe = (g, mt, parte) => { const o = new T.Mesh(g, mt); o.userData.parte = parte || (mt === ouro ? 'ouro' : 'corpo'); if (mt.transparent) mt.side = T.DoubleSide; o.castShadow = o.receiveShadow = parte !== 'lente' && parte !== 'plaqueta'; G.add(o); return o; };
   const yH = topo - (m.tipo === 'metal' ? 9 : 7); let X = fora + 5;
 
   if (m.tipo === 'acetato') {
@@ -100,7 +120,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
     if (m.dupla) { const y = topo - 1.2, x = cx - 9; poe(arame([[-x, y, .6], [-x * .4, y + 1, 1.3], [x * .4, y + 1, 1.3], [x, y, .6]], .95), aro); }
     for (const s of [-1, 1]) {
       poe(arame([[s * (xb - .4), -1, 0], [s * (xb - 2.4), -2.5, -3.5], [s * (xb - 1.6), -5, -5]], .45), aro);
-      const p = poe(new T.SphereGeometry(1, 20, 14), new T.MeshPhysicalMaterial({ color: '#eef3f3', transparent: true, opacity: .55, roughness: .1 }), 'plaqueta'); p.scale.set(1.3, 4.2, 2.3); p.position.set(s * (xb - 1.6), -6, -5.4); p.rotation.z = s * .22;
+      const p = poe(new T.SphereGeometry(1, 20, 14), vidro(new T.MeshPhysicalMaterial({ color: '#f3f6f4', roughness: .12 }), { base: .34, borda: .5 }), 'plaqueta'); p.scale.set(1.3, 4.2, 2.3); p.position.set(s * (xb - 1.6), -6, -5.4); p.rotation.z = s * .22;
       if (m.tipo === 'metal') { const xo = Math.max(...dir.filter((q) => Math.abs(q[1] - yH) < 2.4).map((q) => q[0])); X = fora + 4.6; poe(arame([[s * (xo - .2), yH, 0], [s * (xo + 2.6), yH + .3, .8], [s * (X - .3), yH, 0], [s * X, yH, -3]], 1.05), aro); }
     }
     if (m.tipo === 'misto') {
@@ -119,23 +139,56 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
     if (m.tipo === 'metal') { poe(haste(X, yH, s, () => .75, () => 1.05, .01, .72), mat); poe(haste(X, yH, s, () => 1.5, (k) => 1.9 + 1.4 * k, .66, 1), acetato(cor === 'preto' ? 'preto' : 'tartaruga'), 'ponteira'); }
     else poe(haste(X, yH, s, () => 1.75, (k) => 4 - 1.7 * Math.sin(Math.min(1, k * 1.5) * Math.PI / 2) + (k > .7 ? (k - .7) * 4.5 : 0), .012, 1), mat);
   }
-  G.children.slice(antes).forEach((c) => { c.userData.haste = true; });
+  if (hastes) { // dobradiça: cada haste gira no próprio pino, então pode abrir e fechar
+    const zP = curva(X) - (m.tipo === 'metal' ? 3 : 2.6), pecas = G.children.slice(antes), porLado = pecas.length / 2; G.userData.hastes = [];
+    [-1, 1].forEach((s, k) => {
+      const eixo = new T.Group(), xP = s * (X - (m.tipo === 'metal' ? .2 : 1.9)); eixo.position.set(xP, yH, zP); G.add(eixo);
+      for (const p of pecas.slice(k * porLado, (k + 1) * porLado)) { p.position.set(-xP, -yH, -zP); p.userData.haste = true; eixo.add(p); }
+      const pino = (y, h, r, onde) => { const o = poe(new T.CylinderGeometry(r, r, h, 24), ouro); o.position.set(onde === eixo ? 0 : xP, onde === eixo ? y : yH + y, onde === eixo ? 0 : zP); onde.add(o); o.userData.haste = true; };
+      if (m.tipo === 'metal') { pino(0, 1.7, 1.15, eixo); pino(1.15, .5, 1.15, G); pino(-1.15, .5, 1.15, G); }
+      else { // três gomos por dentro e a chapinha presa na haste, com dois rebites por fora
+        pino(0, 1.5, 1, eixo); pino(1.65, 1.5, 1, G); pino(-1.65, 1.5, 1, G);
+        const ch = poe(new T.BoxGeometry(.5, 3, 7.5), ouro); ch.position.set(s * -.05, 0, -4.4); ch.userData.haste = true; eixo.add(ch);
+        for (const dz of [-5, -8]) { const b = poe(new T.CylinderGeometry(.6, .6, .5, 24), ouro); b.rotation.z = Math.PI / 2; b.position.set(s * (1.9 + 1.72 + .035 * dz), 0, dz); b.userData.haste = true; eixo.add(b); }
+      }
+      G.userData.hastes.push({ eixo, s });
+    });
+  }
   if (lentes) for (const f of [dir, esq]) {
-    const g = new T.ShapeGeometry(new T.Shape(f.map((p) => new T.Vector2(...p)))); entorta(g);
-    const sol = lentes === 'sol';
-    const o = poe(g, new T.MeshPhysicalMaterial({ color: sol ? '#1c2b2a' : '#e6f5f0', transparent: true, opacity: sol ? .86 : .16, roughness: .03, clearcoat: 1, side: T.DoubleSide, depthWrite: false }), 'lente'); o.renderOrder = 2;
+    const sol = lentes === 'sol', mt = new T.MeshPhysicalMaterial({ color: sol ? '#10201f' : '#dff3ea', roughness: .015, ior: sol ? 1.6 : 1.5, side: T.DoubleSide, depthWrite: false });
+    poe(lente(f), vidro(mt, sol ? { base: .84, borda: .16, degrade: .24 } : { base: .035, borda: .3, reflexo: [.27, .42, .37] }), 'lente').renderOrder = 2; // reflexo esverdeado do antirreflexo
   }
   return G;
 }
-// o mesmo estúdio de fonte/estudio.py: caixas de luz em volta, sem luz pontual
-function estudio() {
-  const s = new T.Scene(); s.background = new T.Color(.42, .49, .62);
-  const luz = (pos, w, h, f, cor = '#ffffff') => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(cor).multiplyScalar(f), side: T.DoubleSide })); o.position.set(...pos); o.lookAt(0, 0, 0); s.add(o); };
-  luz([0, 26, 16], 44, 9, 9, '#fff6e8'); luz([-6, 24, 40], 46, 13, 5, '#fffaf2'); luz([-30, 8, 20], 6, 34, 9); luz([32, 2, 12], 4, 30, 10, '#dcebff'); luz([0, -24, 14], 34, 4, 5); luz([0, 6, -26], 40, 20, 1.6, '#e6f0ff');
+// Estúdio de produto: ambiente escuro com caixas de luz, para o brilho ter contraste. O chão e a parede levam a cor do fundo da seção, que assim aparece refletida na peça.
+function estudio(fundo) {
+  const s = new T.Scene(), cor = new T.Color(fundo), ceu = cor.clone().lerp(new T.Color('#ffffff'), .35).multiplyScalar(.3); s.background = ceu;
+  const luz = (pos, w, h, f, c = '#ffffff') => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(f), side: T.DoubleSide })); o.position.set(...pos); o.lookAt(0, 0, 0); s.add(o); };
+  luz([0, -30, 4], 90, 70, .62, fundo); luz([0, 4, -60], 120, 50, .7, fundo);
+  luz([0, 27, 14], 46, 9, 13, '#fff7ea'); luz([-10, 22, 38], 34, 8, 7, '#fffaf2');
+  luz([-34, 6, 18], 7, 40, 11); luz([-26, 4, 34], 2, 34, 6); luz([36, 4, 10], 3, 38, 8, '#e4efff'); luz([20, 0, 46], 7, 9, 1.6, '#f2f7ff');
+  luz([-30, 10, -26], 4, 34, 2.4); luz([30, 10, -28], 4, 34, 2);
+  luz([-24, 0, 22], 5, 44, .02); luz([24, 0, 26], 7, 44, .02); luz([0, -14, 34], 60, 5, .03); // bandeiras pretas: desenham o contorno
   return s;
 }
 export function palco(canvas, extra = {}) {
-  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, ...extra }); r.setClearColor(0, 0); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1;
-  const c = new T.Scene(), p = new T.PMREMGenerator(r); c.environment = p.fromScene(estudio(), .012, .1, 200).texture; p.dispose();
-  return { r, c, T };
+  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, ...extra }); r.setClearColor(0, 0); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
+  const c = new T.Scene(), p = new T.PMREMGenerator(r), feitos = {};
+  const ambiente = (fundo = '#c3cfe6') => { c.environment = (feitos[fundo] ??= p.fromScene(estudio(fundo), .008, .1, 200)).texture; }; ambiente();
+  const sol = new T.DirectionalLight('#fff4e2', 1.5); sol.position.set(-50, 130, 110); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.radius = 5; sol.shadow.bias = -.0006; sol.shadow.normalBias = .35; Object.assign(sol.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 10, far: 400 }); c.add(sol);
+  return { r, c, T, ambiente };
+}
+// Sombra de contato: a peça é vista de baixo, desfocada e pintada no chão, então a sombra gira junto com os óculos.
+export function chao(r, c, y = -37, L = 250, S = 256) {
+  const alvos = [0, 1].map(() => new T.WebGLRenderTarget(S, S)), cam = new T.OrthographicCamera(-L / 2, L / 2, L / 2, -L / 2, 0, 90); cam.position.set(0, y, 0); cam.rotation.x = Math.PI / 2;
+  const alto = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying float z; void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); z = gl_Position.z * .5 + .5; }', fragmentShader: 'varying float z; void main(){ gl_FragColor = vec4(0., 0., 0., clamp(1.15 - z * 1.1, 0., 1.)); }' });
+  const tela = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, blending: T.NoBlending, uniforms: { t: { value: null }, d: { value: new T.Vector2() } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D t; uniform vec2 d; void main(){ float s = 0., p = 0.; for (int i = -8; i <= 8; i++) { float w = exp(-float(i * i) / 28.); s += texture2D(t, u + d * float(i)).a * w; p += w; } gl_FragColor = vec4(0., 0., 0., s / p); }' })); tela.frustumCulled = false;
+  const so = new T.Scene(); so.add(tela); const plana = new T.OrthographicCamera();
+  const piso = new T.Mesh(new T.PlaneGeometry(L, L), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: alvos[0].texture } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D t; void main(){ vec2 q = abs(u - .5) * 2.; float a = min(1., texture2D(t, vec2(u.x, 1. - u.y)).a * 1.25) * smoothstep(1., .7, max(q.x, q.y)); gl_FragColor = vec4(vec3(.027, .06, .2) * a * .62, a * .62); }', blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor })); piso.rotation.x = -Math.PI / 2; piso.position.y = y; piso.renderOrder = -1; c.add(piso);
+  return () => {
+    const some = []; c.traverse((o) => { if (o === piso || o.userData.parte === 'lente') { if (o.visible) { o.visible = false; some.push(o); } } });
+    c.overrideMaterial = alto; const sombra = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(alvos[0]); r.clear(); r.render(c, cam); c.overrideMaterial = null; r.shadowMap.autoUpdate = sombra; some.forEach((o) => { o.visible = true; });
+    for (const e of [1.6, .8]) for (const [a, b, v] of [[0, 1, [e, 0]], [1, 0, [0, e]]]) { tela.material.uniforms.t.value = alvos[a].texture; tela.material.uniforms.d.value.set(v[0] / S, v[1] / S); r.setRenderTarget(alvos[b]); r.render(so, plana); }
+    r.setRenderTarget(null);
+  };
 }

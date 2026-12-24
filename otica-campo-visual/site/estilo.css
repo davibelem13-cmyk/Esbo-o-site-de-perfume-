@@ -65,7 +65,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .visor{grid-area:visor;position:relative;min-height:0;margin-top:-5svh}
 .visor::before{content:"";position:absolute;left:26%;right:26%;bottom:1%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(7,23,79,.36),transparent)}
 #palavra{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:calc(min(21vw,42svh)*8/var(--letras,8));letter-spacing:-.065em;line-height:.8;color:#fff;white-space:nowrap;pointer-events:none}
-.visor canvas{position:absolute;left:0;top:-17%;width:100%;height:134%;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .3s}.visor.pronto canvas{opacity:1}.visor.pronto img{opacity:0}
+.visor canvas{position:absolute;left:0;top:-17%;width:100%;height:134%;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .3s}.visor.pronto canvas{opacity:1}.visor.pronto img,.visor.pronto::before{opacity:0}
 .visor img{position:absolute;inset:0;margin:auto;height:86%;width:auto;max-width:86%;object-fit:contain}
 .ficha{grid-area:ficha;z-index:1;display:grid;gap:14px;justify-items:end;padding-right:var(--lado)}.ficha h3{font-size:clamp(1.5rem,2.4vw,2.1rem)}
 .cores{display:flex;gap:6px}

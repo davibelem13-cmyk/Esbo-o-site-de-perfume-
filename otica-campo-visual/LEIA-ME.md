@@ -5,3 +5,4 @@
 - A abertura toca uma vez por visita; `?abertura` no endereço mostra de novo.
 - Montar: `npm i three polygon-clipping esbuild` nesta pasta e `sh fonte/monta.sh`.
 - Mudou forma ou cor de armação: `chapa.js` faz a frente abaulada. Para refazer as fotos: empacotar `exporta.js` com esbuild, rodar `exporta.cjs` (gera o JSON da geometria) e `estudio.py` (Blender, `pip install bpy`), que fotografa com luz de estúdio; depois `python3 fonte/guarda.py pasta_png site/assets/armacao`. `tartaruga.py` desenha o acetato tartaruga.
+- 3D (`oculos3d.js`, `visor.js`): lentes curvas com reflexo próprio (`vidro`), estúdio que leva a cor do fundo da seção (`estudio`), dobradiças com hastes que abrem ao trocar de modelo e sombra de contato real no chão (`chao`).

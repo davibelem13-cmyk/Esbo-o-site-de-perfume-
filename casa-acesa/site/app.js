@@ -1,4 +1,4 @@
-import { LOJA, COMODOS, APARELHOS, CIRCUITO } from './config.js';
+import { LOJA, COMODOS, APARELHOS, CIRCUITO, SINAIS } from './config.js';
 import { CIRCUITOS, criaCasa } from './casa.js';
 
 const $ = (s) => document.querySelector(s);
@@ -10,6 +10,8 @@ const novo = (tag, texto, classe) => { const e = document.createElement(tag); if
 /* ---------- estado do pedido ---------- */
 const marcados = {}; // cômodo -> Set de problemas
 CIRCUITOS.forEach((c) => (marcados[c] = new Set()));
+marcados.casa = new Set(); // casos e sinais de risco, que valem para a casa toda
+const nomeDe = (c) => (c === 'casa' ? 'Na casa' : COMODOS[c].nome);
 let atual = null, geral = true, casa = null, abrindo = true;
 
 /* ---------- quadro de disjuntores ---------- */
@@ -87,6 +89,24 @@ itens.forEach((a) => {
   };
 });
 
+/* ---------- antes e depois ---------- */
+document.querySelectorAll('.compara').forEach((c) => c.querySelector('input').addEventListener('input', (e) => c.style.setProperty('--p', e.target.value + '%')));
+const troca = (p) => { marcados.casa.has(p) ? marcados.casa.delete(p) : marcados.casa.add(p); pinta(); };
+document.querySelectorAll('[data-caso]').forEach((b) => (b.onclick = () => troca(b.dataset.caso)));
+
+/* ---------- sinais de risco ---------- */
+const avisos = SINAIS.map(([s, r]) => {
+  const b = novo('button'); b.type = 'button'; b.dataset.sinal = s; b.append(novo('i'), novo('strong', s), novo('span', r)); b.onclick = () => troca(s); return b;
+});
+$('#avisos').append(...avisos);
+$('#revisao').onclick = () => { marcados.casa.add('Revisão geral da instalação'); pinta(); $('#pedido').scrollIntoView(); };
+function casaToda() {
+  avisos.forEach((b) => b.setAttribute('aria-pressed', String(marcados.casa.has(b.dataset.sinal))));
+  document.querySelectorAll('[data-caso]').forEach((b) => { const s = marcados.casa.has(b.dataset.caso); b.setAttribute('aria-pressed', String(s)); b.textContent = s ? 'Está no seu pedido' : 'Quero resolver isso'; });
+  const n = avisos.filter((b) => marcados.casa.has(b.dataset.sinal)).length;
+  $('#conta').textContent = n === 0 ? 'Nenhum sinal marcado.' : n === 1 ? '1 sinal marcado. Já vale olhar de perto.' : `${n} sinais marcados. Peça uma revisão antes que vire conserto.`;
+}
+
 /* ---------- por que o disjuntor cai ---------- */
 const ligados = new Set(), sec = $('#disjuntor');
 const botoes = APARELHOS.map(([n, w]) => {
@@ -118,18 +138,19 @@ document.querySelectorAll('[data-rua]').forEach((b) => (b.onclick = () => {
 }));
 
 /* ---------- pedido ---------- */
-const lista = () => CIRCUITOS.filter((c) => marcados[c].size).map((c) => [c, [...marcados[c]]]);
+const lista = () => [...CIRCUITOS, 'casa'].filter((c) => marcados[c].size).map((c) => [c, [...marcados[c]]]);
 function texto() {
   const v = (id) => $(id).value.trim(), nome = v('#nome'), bairro = v('#bairro'), det = v('#detalhe');
   const l = [`Olá! ${nome ? `Meu nome é ${nome}. ` : ''}Quero um orçamento de serviço elétrico.`];
-  const p = lista(); if (p.length) l.push('', ...p.map(([c, x]) => `*${COMODOS[c].nome}:* ${x.join(', ')}`));
+  const p = lista(); if (p.length) l.push('', ...p.map(([c, x]) => `*${nomeDe(c)}:* ${x.join(', ')}`));
   if (det) l.push('', det);
   l.push('', `*Para quando:* ${document.querySelector('[name=quando]:checked').value}`); if (bairro) l.push(`*Local:* ${bairro}`);
   return l.join('\n');
 }
 function mensagem() {
+  casaToda();
   const fichas = lista().flatMap(([c, x]) => x.map((p) => {
-    const b = novo('button', `${COMODOS[c].nome}: ${p}`); b.type = 'button'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', `Tirar ${p} (${COMODOS[c].nome})`);
+    const b = novo('button', c === 'casa' ? p : `${COMODOS[c].nome}: ${p}`); b.type = 'button'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', `Tirar ${p} (${nomeDe(c)})`);
     b.onclick = () => { marcados[c].delete(p); if (atual === c) abre(c); else pinta(); $('#detalhe').focus({ preventScroll: true }); }; return b;
   }));
   if (!fichas.length) { const p = novo('p', 'Nada marcado ainda. '), a = novo('a', 'Escolha na casa'); a.href = '#inicio'; p.append(a, ' ou descreva abaixo.'); fichas.push(p); }

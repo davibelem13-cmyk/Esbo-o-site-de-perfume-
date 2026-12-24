@@ -6,7 +6,7 @@
 <title>Casa Acesa: eletricista em Belém do São Francisco</title>
 <meta name="description" content="Toque no cômodo com problema, diga o que aconteceu e mande o pedido de orçamento pronto no WhatsApp.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#14224d">
+<meta name="theme-color" content="#ffc821">
 <meta property="og:title" content="Casa Acesa: eletricista em Belém do São Francisco">
 <meta property="og:description" content="Toque no cômodo com problema e mande o pedido pronto no WhatsApp.">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
     <span>Casa Acesa</span>
   </a>
   <nav aria-label="Seções">
-    <a href="#servicos">Serviços</a><a href="#disjuntor">Por que o disjuntor cai</a><a href="#rua">Casa ou rua?</a>
+    <a href="#servicos">Serviços</a><a href="#casos">Antes e depois</a><a href="#sinais">Sinais de risco</a><a href="#disjuntor">Disjuntor</a><a href="#rua">Casa ou rua?</a>
   </nav>
   <a class="botao zap" data-zap href="#pedido">WhatsApp</a>
 </header>
@@ -36,7 +36,7 @@
     <div class="convite" id="convite">
       <h1>Eletricista em Belém do São Francisco</h1>
       <p>Toque no cômodo com problema, diga o que aconteceu e mande o pedido pronto no WhatsApp.</p>
-      <a class="botao claro" href="#pedido">Pedir orçamento</a>
+      <a class="botao" href="#pedido">Pedir orçamento</a>
     </div>
   </div>
   <div class="casa" id="casa">
@@ -49,7 +49,7 @@
     <h2 id="painel-nome" tabindex="-1"></h2>
     <p>O que está acontecendo? Pode marcar mais de um.</p>
     <div class="fichas" id="problemas"></div>
-    <a class="botao claro" href="#pedido" id="continuar">Continuar o pedido</a>
+    <a class="botao" href="#pedido" id="continuar">Continuar o pedido</a>
   </div>
   <div class="quadro" role="group" aria-label="Quadro de luz: escolha o cômodo" id="quadro"></div>
 </section>
@@ -82,6 +82,75 @@
       <div class="conteudo"><img src="assets/img/perto-ar.webp" width="900" height="720" loading="lazy" alt="Quarto com ar-condicionado na parede"><p>Fio e disjuntor só para o aparelho, do quadro até o ponto, para não derrubar o resto da casa.</p></div>
     </article>
   </div>
+</section>
+
+<section class="casos" id="casos">
+  <div class="cabeca"><h2>Já aconteceu na sua casa?</h2><p>Arraste a imagem para ver como fica depois do conserto.</p></div>
+  <div class="grade">
+    <article>
+      <div class="compara" style="--p:62%">
+        <img src="assets/img/caso-tomada-depois.webp" width="960" height="768" loading="lazy" alt="Depois do conserto: a tomada esquentou e ficou preta">
+        <img class="antes" src="assets/img/caso-tomada-antes.webp" width="960" height="768" loading="lazy" alt="Antes do conserto: a tomada esquentou e ficou preta">
+        <span class="selo a" aria-hidden="true">Antes</span><span class="selo d" aria-hidden="true">Depois</span><i aria-hidden="true"></i>
+        <input type="range" min="0" max="100" value="62" aria-label="Comparar antes e depois: A tomada esquentou e ficou preta">
+      </div>
+      <h3>A tomada esquentou e ficou preta</h3>
+      <p>Vários aparelhos num benjamim só. O fio esquenta até derreter a tomada.</p>
+      <p>Trocamos a tomada, conferimos o fio e criamos pontos novos para cada aparelho.</p>
+      <p class="evita"><strong>Evita:</strong> incêndio por sobrecarga.</p>
+      <button type="button" class="botao" data-caso="Tomada esquentou ou ficou preta" aria-pressed="false">Quero resolver isso</button>
+    </article>
+    <article>
+      <div class="compara" style="--p:62%">
+        <img src="assets/img/caso-chuveiro-depois.webp" width="960" height="768" loading="lazy" alt="Depois do conserto: tomei choque no chuveiro">
+        <img class="antes" src="assets/img/caso-chuveiro-antes.webp" width="960" height="768" loading="lazy" alt="Antes do conserto: tomei choque no chuveiro">
+        <span class="selo a" aria-hidden="true">Antes</span><span class="selo d" aria-hidden="true">Depois</span><i aria-hidden="true"></i>
+        <input type="range" min="0" max="100" value="62" aria-label="Comparar antes e depois: Tomei choque no chuveiro">
+      </div>
+      <h3>Tomei choque no chuveiro</h3>
+      <p>Emenda malfeita, com fita e fio exposto perto da água, e chuveiro sem aterramento.</p>
+      <p>Refazemos a ligação com conector próprio, ligamos o terra e instalamos o DR, que corta a energia na fuga.</p>
+      <p class="evita"><strong>Evita:</strong> choque grave no banho.</p>
+      <button type="button" class="botao" data-caso="Choque no chuveiro" aria-pressed="false">Quero resolver isso</button>
+    </article>
+    <article>
+      <div class="compara" style="--p:62%">
+        <img src="assets/img/caso-quadro-depois.webp" width="960" height="768" loading="lazy" alt="Depois do conserto: o disjuntor cai toda hora">
+        <img class="antes" src="assets/img/caso-quadro-antes.webp" width="960" height="768" loading="lazy" alt="Antes do conserto: o disjuntor cai toda hora">
+        <span class="selo a" aria-hidden="true">Antes</span><span class="selo d" aria-hidden="true">Depois</span><i aria-hidden="true"></i>
+        <input type="range" min="0" max="100" value="62" aria-label="Comparar antes e depois: O disjuntor cai toda hora">
+      </div>
+      <h3>O disjuntor cai toda hora</h3>
+      <p>Quadro sem divisão: chuveiro, tomadas e luz dependem dos mesmos fios.</p>
+      <p>Separamos os circuitos, trocamos os disjuntores e deixamos tudo identificado.</p>
+      <p class="evita"><strong>Evita:</strong> curto-circuito e casa no escuro.</p>
+      <button type="button" class="botao" data-caso="Disjuntor cai toda hora" aria-pressed="false">Quero resolver isso</button>
+    </article>
+    <article>
+      <div class="compara" style="--p:62%">
+        <img src="assets/img/caso-tv-depois.webp" width="960" height="768" loading="lazy" alt="Depois do conserto: caiu um raio e queimou a tv">
+        <img class="antes" src="assets/img/caso-tv-antes.webp" width="960" height="768" loading="lazy" alt="Antes do conserto: caiu um raio e queimou a tv">
+        <span class="selo a" aria-hidden="true">Antes</span><span class="selo d" aria-hidden="true">Depois</span><i aria-hidden="true"></i>
+        <input type="range" min="0" max="100" value="62" aria-label="Comparar antes e depois: Caiu um raio e queimou a TV">
+      </div>
+      <h3>Caiu um raio e queimou a TV</h3>
+      <p>A descarga entra pela rede e queima o que estiver ligado na tomada.</p>
+      <p>Instalamos o DPS no quadro, que desvia o pico de energia para o terra.</p>
+      <p class="evita"><strong>Evita:</strong> perda de TV, geladeira e roteador.</p>
+      <button type="button" class="botao" data-caso="Proteção contra raio (DPS)" aria-pressed="false">Quero resolver isso</button>
+    </article>
+  </div>
+  <p class="fonte">Em 2025 o Brasil teve 1.304 incêndios de origem elétrica, segundo o anuário da Abracopel. <a href="https://canalsolar.com.br/acidentes-origem-eletrica-superam-2-mil-casos-brasil/" target="_blank" rel="noopener">Ver a notícia</a></p>
+</section>
+
+<section class="sinais" id="sinais">
+  <div class="texto">
+    <h2>A casa avisa antes de dar problema</h2>
+    <p>Marque o que você já percebeu. Cada sinal tem um risco que dá para evitar.</p>
+    <p class="conta" id="conta" aria-live="polite"></p>
+    <button type="button" class="botao" id="revisao">Pedir uma revisão</button>
+  </div>
+  <div class="avisos" id="avisos"></div>
 </section>
 
 <section class="disjuntor" id="disjuntor">

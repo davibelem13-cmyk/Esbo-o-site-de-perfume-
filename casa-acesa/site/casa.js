@@ -5,7 +5,7 @@ const VS = 'attribute vec2 p;varying vec2 u;void main(){u=p*vec2(.5,-.5)+.5;gl_P
 const FS = `precision highp float;varying vec2 u;uniform sampler2D n,r,l0,l1,l2,l3,l4,l5;uniform float b[6];uniform vec3 z;
 vec3 q(sampler2D t,vec2 v){vec3 c=texture2D(t,v).rgb;return pow(c,vec3(2.4))*3.;}
 void main(){vec2 v=(u-.5)/z.z+z.xy;float a=texture2D(r,v).r;
-vec3 c=q(n,v)*.62+q(l0,v)*b[0]+q(l1,v)*b[1]+q(l2,v)*b[2]+q(l3,v)*b[3]+q(l4,v)*b[4]+q(l5,v)*b[5];
+vec3 c=q(n,v)*.8+q(l0,v)*b[0]+q(l1,v)*b[1]+q(l2,v)*b[2]+q(l3,v)*b[3]+q(l4,v)*b[4]+q(l5,v)*b[5];
 vec2 e=smoothstep(vec2(0.),vec2(.04),u)*smoothstep(vec2(0.),vec2(.04),1.-u);float m=mix(1.,e.x*e.y,clamp((z.z-1.)*3.,0.,1.));
 gl_FragColor=vec4(pow(clamp(1.-exp(-c*1.55),0.,1.),vec3(1./2.2)),a)*m;gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(gl_FragColor.a));}`;
 

@@ -19,3 +19,13 @@ export const APARELHOS = [
   ['Air fryer', 1500], ['Micro-ondas', 1400], ['Ferro de passar', 1200], ['Cafeteira', 800], ['Sanduicheira', 750], ['Liquidificador', 600], ['Geladeira', 200],
 ];
 export const CIRCUITO = { amperes: 20, volts: 220 };
+
+// Sinais de risco: o que a pessoa percebe e o que uma revisão evita.
+export const SINAIS = [
+  ['Tomada ou plugue fica quente', 'Fio derretendo e princípio de incêndio'],
+  ['A luz enfraquece quando ligo o chuveiro', 'Fio fino trabalhando no limite'],
+  ['Uso benjamim ou extensão todo dia', 'Sobrecarga, uma das maiores causas de incêndio em casa'],
+  ['Sinto um choquinho na geladeira ou na máquina', 'Choque grave por falta de aterramento'],
+  ['O quadro não tem DR (o que tem botão de teste)', 'Choque sem corte automático da energia'],
+  ['A instalação é antiga e nunca foi revisada', 'Curto dentro da parede, onde ninguém vê'],
+];

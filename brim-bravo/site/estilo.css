@@ -179,9 +179,10 @@ dialog::backdrop { background: #101113b8; }
   .abertura .acoes .botao { flex: 1; padding: 10px; }
   .cabides li { flex-basis: 66vw; } .cabides.grade li[data-id] { flex: 0 0 calc(50% - 3px); min-width: 0; } .cabides.grade h4 { font-size: 1rem; } .pendura .vao { height: 104vw; max-height: 480px; }
   .filtros, .ocasioes { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--lado) * -1); padding: 0 var(--lado); scrollbar-width: none; } .filtros button, .ocasioes button { flex: none; }
-  .provador { grid-template-columns: minmax(0, 1fr); } .provador-texto { display: contents; }
-  .provador-texto > * { margin: 0 var(--lado); order: 3; } .provador-texto > h2 { order: 0; margin-top: 56px; } .provador-texto > .look-frase { order: 0; margin-top: 10px; } .provador-texto > .ocasioes { order: 1; margin: 18px 0 0; } .espelho { order: 2; min-height: 0; height: min(150vw, 82svh); }
-  .provador-texto > .total { margin-top: 18px; } .provador-texto > .acoes { margin: 14px var(--lado) 50px; } .provador .acoes .botao { flex: 1 1 100%; }
+  .provador { display: flex; flex-direction: column; padding-bottom: 26px; } .provador-texto { display: contents; }
+  .provador-texto > * { margin: 0 var(--lado); order: 3; } .provador-texto > h2 { order: 0; margin-top: 56px; } .provador-texto > .look-frase { order: 0; margin-top: 10px; } .provador-texto > .ocasioes { order: 1; margin: 18px 0 0; } .espelho { order: 2; min-height: 0; height: min(150vw, calc(100svh - var(--topo) - 76px)); flex: none; }
+  .provador-texto > .total { margin-top: 18px; } .provador-texto > .acoes { position: sticky; bottom: 0; z-index: 6; order: 4; margin: 14px 0 0; padding: 10px var(--lado) calc(10px + env(safe-area-inset-bottom)); flex-wrap: nowrap; gap: 8px; background: var(--look, #d6cfc2); transition: background-color .7s; } /* sortear fica sempre à mão enquanto se vê o look */
+  .provador .acoes .botao { flex: 1 1 0; min-width: 0; padding: 8px 10px; white-space: nowrap; } #sorteia { order: -1; background: var(--tinta); color: #fff; } #look-sacola { background: transparent; color: var(--tinta); } .provador .so-pc { display: none; }
   .corpo { inset: 22px 0 10px; } .letreiro { -webkit-mask: none; mask: none; }
   .comprar ol { grid-template-columns: 1fr; }
   .ficha[open] { grid-template-columns: 1fr; } .ficha .foto { min-height: 0; padding: 24px; } .ficha .foto img { max-height: 38svh; } .ficha .info { padding: 22px 20px 26px; }

@@ -126,6 +126,7 @@ h1 { font-size: clamp(1.35rem, 2.3vw, 2.5rem); max-width: 11em; line-height: 1.2
 .espelho { position: relative; min-height: min(calc(100svh - var(--topo)), 900px); touch-action: pan-y; }
 .corpo { position: absolute; inset: 40px 0 26px; }
 .corpo img { position: absolute; left: 50%; max-width: none; transform: translateX(-50%); filter: drop-shadow(0 14px 13px #1011134a); user-select: none; -webkit-user-drag: none; }
+.corpo canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .corpo.vivo img { opacity: 0; animation: none; filter: none; }
 .entra-d { animation: entra .55s cubic-bezier(.2, 1.2, .4, 1); --de: 70%; } .entra-e { animation: entra .55s cubic-bezier(.2, 1.2, .4, 1); --de: -170%; }
 .sai { animation: sai .35s forwards ease-in; }
 @keyframes entra { from { transform: translateX(var(--de)) rotate(7deg); opacity: 0; } }

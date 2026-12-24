@@ -2,6 +2,7 @@ import { LOJA, PECAS, FILTROS, LOOKS, SORTEIO, PANOS } from './dados.js';
 import { criaBanner } from './banner.js';
 import { criaTear } from './tear.js';
 import { criaArara } from './arara3d.js';
+import { criaPano } from './pano.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reais = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -95,13 +96,14 @@ ficha.addEventListener('click', (e) => {
 /* ---------- provador ---------- */
 const VARIA = {}; for (const o of ['cima', 'baixo', 'pe']) VARIA[o] = PECAS.filter((p) => p.onde === o).flatMap((p) => p.cores.map((c) => [p.id, c[0]]));
 const look = { cima: null, baixo: null, pe: null }, corpo = $('#corpo');
+const pano = criaPano(corpo, $('#espelho'));
 const LUGAR = { cima: [3, 36], baixo: [36.5, 43], pe: [78.5, 16.5] }; // topo e altura, em % do espelho
 function veste(onde, id, cor, lado = 1) {
   const p = peca(id); look[onde] = [id, cor];
   $$(`img[data-onde=${onde}]`, corpo).forEach((v) => { v.style.setProperty('--para', lado > 0 ? '-170%' : '70%'); v.className = 'sai'; setTimeout(() => v.remove(), 350); });
   const im = new Image(); im.src = foto(p, cor); im.alt = `${p.nome} ${nomeCor(p, cor)}`; im.dataset.onde = onde; im.className = lado > 0 ? 'entra-d' : 'entra-e'; im.draggable = false;
   const curta = peca(look.baixo?.[0])?.curta; const [t, h] = [LUGAR[onde][0], p.alt || LUGAR[onde][1]];
-  im.style.cssText = `top:${t}%;height:${h}%;z-index:${{ pe: 1, baixo: 2, cima: 3 }[onde]}`; corpo.append(im);
+  im.style.cssText = `top:${t}%;height:${h}%;z-index:${{ pe: 1, baixo: 2, cima: 3 }[onde]}`; corpo.append(im); pano?.entra(im, lado);
   const pe = $$('img[data-onde=pe]:not(.sai)', corpo)[0]; if (pe) { pe.style.transition = 'top .5s'; pe.style.top = (curta ? 63 : LUGAR.pe[0]) + '%'; }
   if (look.cima && look.baixo && look.pe) pintaLook();
 }

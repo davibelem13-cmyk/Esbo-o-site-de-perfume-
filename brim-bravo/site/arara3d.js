@@ -1,11 +1,13 @@
 // Arara em 3D: a peça do meio fica de frente, as outras ficam de lado no varão. A lista do HTML continua por cima (rolagem, toque, teclado); aqui só se desenha.
 const VS = `#version 300 es
-in vec3 p; in vec3 n; in vec2 uv; uniform vec4 lugar; uniform vec2 giro, tela; uniform vec3 mede; uniform vec3 pano; out vec2 v; out vec3 nn; out float prof;
+in vec3 p; in vec3 n; in vec2 uv; uniform vec4 lugar; uniform vec2 giro, tela; uniform vec3 mede; uniform vec3 pano, vento; out vec2 v; out vec3 nn; out float prof;
+// vento: x = tempo, y = força da brisa, z = quanto a barra fica para trás quando o cabide balança.
 // pano: x = curva do corpo, y = tamanho das dobras, z = fase. As dobras nascem no ombro e crescem até a barra.
-float dobra(vec2 u){ float k = 2. * u.x - 1.; return pano.x * (.5 - k * k) + pano.y * u.y * u.y * (sin(u.x * 15. + pano.z) + .55 * sin(u.x * 26. - pano.z * 1.7 + 1.3)); }
+float u2(float y){ return y * y; }
+float dobra(vec2 u){ float k = 2. * u.x - 1.; return pano.x * (.5 - k * k) + pano.y * u.y * u.y * (sin(u.x * 15. + pano.z) + .55 * sin(u.x * 26. - pano.z * 1.7 + 1.3)) + vento.y * u.y * (sin(vento.x * 1.5 - u.y * 6. + u.x * 5.) + .6 * sin(vento.x * 2.3 + u.x * 11. - u.y * 4.)); }
 void main(){
   vec3 q = p * mede, m = normalize(n / max(abs(mede), .001));
-  if (pano.x > 0.) { float e = .01; q.z += dobra(uv); m = normalize(vec3(-(dobra(uv + vec2(e, 0.)) - dobra(uv - vec2(e, 0.))) / (2. * e * mede.x), -(dobra(uv + vec2(0., e)) - dobra(uv - vec2(0., e))) / (2. * e * mede.y), 1.)); }
+  if (pano.x > 0.) { float e = .01; q.z += dobra(uv); q.x += u2(uv.y) * (vento.z + vento.y * .8 * sin(vento.x - uv.y * 2.5)); m = normalize(vec3(-(dobra(uv + vec2(e, 0.)) - dobra(uv - vec2(e, 0.))) / (2. * e * mede.x), -(dobra(uv + vec2(0., e)) - dobra(uv - vec2(0., e))) / (2. * e * mede.y), 1.)); }
   float c = cos(giro.x), s = sin(giro.x), a = cos(giro.y), b = sin(giro.y);
   q.y += lugar.w; q = vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s); nn = vec3(m.x * c + m.z * s, m.y, m.z * c - m.x * s);
   q = vec3(q.x * a - q.y * b, q.x * b + q.y * a, q.z); prof = q.z; v = uv;
@@ -31,7 +33,7 @@ export function criaArara(tela, lista, aoFocar) {
   const gl = tela.getContext('webgl2', { alpha: false, antialias: true }); if (!gl) return null;
   const pg = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(o)); return null; } gl.attachShader(pg, o); }
   ['p', 'n', 'uv'].forEach((n, i) => gl.bindAttribLocation(pg, i, n)); gl.linkProgram(pg); gl.useProgram(pg);
-  const U = {}; for (const u of ['lugar', 'giro', 'tela', 'mede', 'cor', 'pano', 'modo', 'longe', 'some', 'mede2']) U[u] = gl.getUniformLocation(pg, u);
+  const U = {}; for (const u of ['lugar', 'giro', 'tela', 'mede', 'cor', 'pano', 'vento', 'modo', 'longe', 'some', 'mede2']) U[u] = gl.getUniformLocation(pg, u);
   gl.enable(gl.BLEND); gl.cullFace(gl.FRONT); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(232 / 255, 234 / 255, 237 / 255, 1);
   function malha(dados, indices) { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const bs = [gl.createBuffer(), gl.createBuffer()]; gl.bindBuffer(gl.ARRAY_BUFFER, bs[0]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dados), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bs[1]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW); [3, 3, 2].forEach((q, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, q, gl.FLOAT, false, 32, [0, 12, 24][i]); }); gl.bindVertexArray(null); return { vao, bs, n: indices.length }; }
   // tubo que segue um caminho no plano do cabide: serve para gancho, ombro, barra e varão
@@ -61,13 +63,15 @@ export function criaArara(tela, lista, aoFocar) {
     return { tx, sb: vulto(im), r: im.naturalWidth / im.naturalHeight };
   }
   const fino = gl.getExtension('EXT_texture_filter_anisotropic'), solta = (m) => { gl.deleteTexture(m.tx); gl.deleteTexture(m.sb); };
-  let L = 0, A = 0, itens = [], visivel = false, ligado = true, roda = false, ant = 0, rolagem = 0, sobre = null, foco = null, fila = 0, parado = 0, dedo = false, indo = null, tam = 300, chega = 1; const VARAO = 24, DE_LADO = 1.06;
+  let L = 0, A = 0, itens = [], visivel = false, ligado = true, roda = false, ant = 0, rolagem = 0, sobre = null, foco = null, fila = 0, parado = 0, dedo = false, indo = null, tam = 300, chega = 1, tempo = 0, lento = 0, brisa = true; const VARAO = 24, DE_LADO = 1.06;
   function mede() { const r = tela.getBoundingClientRect(); if (!r.width) return; const era = foco; L = r.width; A = r.height; const k = Math.min(devicePixelRatio || 1, 2); tela.width = Math.round(L * k); tela.height = Math.round(A * k); gl.viewport(0, 0, tela.width, tela.height); posicoes(); if (era) centra(era.li, false); acorda(); }
   const posicoes = () => itens.forEach((i) => { i.x = i.li.offsetLeft + i.li.offsetWidth / 2; });
   const centra = (li, suave = true) => { const i = itens.find((q) => q.li === li); parado = -.7; indo = suave ? i : null; if (i) lista.scrollTo({ left: i.x - L / 2, behavior: suave ? 'smooth' : 'instant' }); acorda(); };
   function carrega(it) { it.pede = true; fila++; const im = new Image(); im.src = it.src; im.decode().then(() => { if (itens.includes(it)) it.m = peca(im); }).catch(() => { it.falhou = true; }).finally(() => { fila--; it.pede = false; acorda(); }); }
   function quadro(agora) {
-    if (!visivel || !ligado || !L || !itens.length) { roda = false; return; } const dt = Math.min((agora - ant) / 1000, .05); ant = agora; let vivo = false;
+    if (!visivel || !ligado || !L || !itens.length) { roda = false; return; } if (parado > .5 && agora - ant < 13) { requestAnimationFrame(quadro); return; } // parada, a arara não passa de 60 quadros por segundo
+    const dt = Math.min((agora - ant) / 1000, .05); ant = agora; let vivo = brisa; tempo += dt; if (brisa && parado > .5) { lento = dt > .034 ? lento + 1 : Math.max(0, lento - 1); if (lento > 45) brisa = false; } // aparelho fraco: desliga a brisa e fica só o balanço
+    const rajada = brisa ? .45 + Math.max(0, Math.sin(tempo * .8) * Math.sin(tempo * .33 + .7)) * 1.3 : 0;
     const s = lista.scrollLeft, d = s - rolagem, passo = itens[0].li.offsetWidth, meio = s + L / 2, H = A - 134, vao = L > 820 ? Math.min(92, L * .062) : L * .12; rolagem = s; if (Math.abs(d) > .1) { vivo = true; parado = 0; } else parado += dt;
     let perto = itens[0]; for (const i of itens) if (Math.abs(i.x - meio) < Math.abs(perto.x - meio)) perto = i;
     if (perto !== foco) { foco = perto; aoFocar(foco.li); }
@@ -81,7 +85,7 @@ export function criaArara(tela, lista, aoFocar) {
       i.rel = (i.x - meio) / passo; const q = Math.abs(i.rel), k = Math.min(q, 1), sinal = Math.sign(i.rel), e = k * k * (3 - 2 * k); i.e = e;
       i.tx = L / 2 + sinal * (e * (tam * .5 + vao * .62) + Math.max(0, q - 1) * vao) + chega * L * .9;
       const h = i === sobre && i !== foco ? 1 : 0; i.fo += (h - i.fo) * suave; if (Math.abs(h - i.fo) > .003) vivo = true;
-      i.v += d * .0003 * (1 + (i.k % 3) * .2) - i.a * 46 * dt; i.v *= Math.exp(-dt * 2.6); i.a = Math.max(-.09, Math.min(.09, i.a + i.v * dt * 7)); if (Math.abs(i.a) + Math.abs(i.v) > .0006) vivo = true; else i.a = i.v = 0;
+      i.v += Math.sin(tempo * 1.7 - i.k * .55) * rajada * .075 * dt; i.v += d * .0004 * (1 + (i.k % 3) * .2) - i.a * 46 * dt; i.v *= Math.exp(-dt * 2.6); i.a = Math.max(-.11, Math.min(.11, i.a + i.v * dt * 7)); i.b += (i.v - i.b) * (1 - Math.exp(-dt * 7)); if (Math.abs(i.a) + Math.abs(i.v) > .0006) vivo = true; else i.a = i.v = 0;
     }
     for (const i of [...itens].sort((p, q) => Math.abs(q.rel) - Math.abs(p.rel))) { // de longe para perto: a do meio cobre as outras
       const x = i.tx, fora = Math.abs(x - L / 2) - L / 2;
@@ -95,8 +99,8 @@ export function criaArara(tela, lista, aoFocar) {
       const gz = .98 - yaw * .12; gl.enable(gl.DEPTH_TEST); for (const m of [gancho, ponta]) metal(m, x, y, 0, 0, gz, i.a, 1, 1, 1, aco, .8, so, lo); gl.disable(gl.DEPTH_TEST); metal(anel, x, y, 0, 37, gz, i.a, 1, 1, 1, aco, .8, so, lo); // o gancho gira: fica sempre atravessado no varão
 
       gl.uniform4f(U.cor, 0, 0, 0, 0); gl.uniform4f(U.lugar, x, y, z, topo); gl.uniform2f(U.giro, yaw, i.a); gl.uniform3f(U.mede, larg, h, 1); gl.uniform1f(U.longe, lo); gl.uniform1f(U.some, so);
-      if (i.onde === 'pe') gl.uniform3f(U.pano, .1, 0, 0); else gl.uniform3f(U.pano, larg * (.03 + .13 * i.e), larg * .016 * i.e, i.k * 1.9 + i.a * 9);
-      gl.bindVertexArray(folha.vao); gl.drawElements(gl.TRIANGLES, folha.n, gl.UNSIGNED_SHORT, 0);
+      if (i.onde === 'pe') gl.uniform3f(U.pano, .1, 0, 0); else gl.uniform3f(U.pano, larg * (.03 + .13 * i.e), larg * .016 * i.e, i.k * 1.9 + i.a * 9); if (i.onde !== 'pe') gl.uniform3f(U.vento, tempo * 1.4 - i.k * .5, larg * .027 * rajada, Math.max(-.16, Math.min(.16, i.b * 1.6)) * h);
+      gl.bindVertexArray(folha.vao); gl.drawElements(gl.TRIANGLES, folha.n, gl.UNSIGNED_SHORT, 0); gl.uniform3f(U.vento, 0, 0, 0);
       if (i.onde !== 'cima') { const c = Math.cos(yaw), g = Math.sin(yaw); for (const e of [-1, 1]) for (const [m, k, br] of [[borracha, preto, .25], [placa, aco, .8]]) metal(m, x + e * q * c, y, z - e * q * g, 58, yaw, i.a, 1, 1, 1, k, br, so, lo); }
     }
     if (vivo) requestAnimationFrame(quadro); else roda = false;
@@ -104,11 +108,11 @@ export function criaArara(tela, lista, aoFocar) {
   function acorda() { if (!roda && visivel && ligado) { roda = true; ant = performance.now(); requestAnimationFrame(quadro); } }
   new IntersectionObserver((v) => { visivel = v[v.length - 1].isIntersecting; acorda(); }, { rootMargin: '200px' }).observe(tela); lista.addEventListener('scroll', acorda, { passive: true }); new ResizeObserver(mede).observe(tela);
   const em = (cx) => { const x = cx - tela.getBoundingClientRect().left; let m = null; for (const i of itens) if (i.m && Math.abs(x - i.tx) < i.meia + 4 && (!m || i.lz < m.lz)) m = i; return m; };
-  lista.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !ligado) return; const n = em(e.clientX); if (n !== sobre) { sobre = n; acorda(); } }); lista.addEventListener('pointerleave', () => { sobre = null; acorda(); });
+  lista.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !ligado) return; const n = em(e.clientX); if (n) n.v += Math.max(-30, Math.min(30, e.movementX)) * .0006; if (n !== sobre) { sobre = n; acorda(); } }); lista.addEventListener('pointerleave', () => { sobre = null; acorda(); });
   lista.addEventListener('pointerdown', () => { dedo = true; indo = null; }); for (const f of ['pointerup', 'touchend', 'touchcancel']) addEventListener(f, () => { dedo = false; parado = 0; acorda(); }, { passive: true });
   lista.addEventListener('focusin', (e) => { const li = e.target.closest('li[data-id]'); if (ligado && li && e.target.matches(':focus-visible')) centra(li); });
   return {
-    monta(novos) { itens.forEach((i) => i.m && solta(i.m)); itens = novos.map((i, k) => ({ ...i, k, a: 0, v: 0, fo: 0, ap: 0, x: 0, tx: -9e3, meia: 0 })); sobre = foco = null; chega = .6; mede(); if (itens.length) centra(itens[Math.min(4, itens.length >> 1)].li, false); rolagem = lista.scrollLeft; },
+    monta(novos) { itens.forEach((i) => i.m && solta(i.m)); itens = novos.map((i, k) => ({ ...i, k, a: 0, v: 0, b: 0, fo: 0, ap: 0, x: 0, tx: -9e3, meia: 0 })); sobre = foco = null; chega = .6; mede(); if (itens.length) centra(itens[Math.min(4, itens.length >> 1)].li, false); rolagem = lista.scrollLeft; },
     cor(id, cor) { const i = itens.find((q) => q.li.dataset.id === id && q.li.dataset.cor === cor); if (i) centra(i.li); }, em: (x) => em(x)?.li || null, frente: () => foco?.li || null, centra,
     anda(n) { const k = itens.indexOf(indo || foco) + n; if (itens[k]) centra(itens[k].li); },
     liga(v) { ligado = v; const f = foco; mede(); if (v && f) centra(f.li, false); },

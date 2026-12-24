@@ -64,13 +64,15 @@ h1 b{display:block;font-size:1.78em;font-weight:800;letter-spacing:-.035em;line-
 
 .cabeca{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 40px;margin-bottom:clamp(28px,4vw,52px)}
 /* visita pela casa */
-.visita{position:relative;height:calc((var(--n) + 1.8)*(100svh - 64px));background:var(--lamp)}
+.visita{position:relative;height:calc(var(--telas,9.2)*(100svh - 64px));background:var(--lamp)}
 .palco{position:sticky;top:64px;height:calc(100svh - 64px);overflow:hidden}
 .entre{position:absolute;inset:0 var(--lado) auto;top:5vh;text-align:center;font-size:var(--t1);opacity:calc(1 - var(--a,0))}
 .porta{--a:1;position:absolute;inset:0;overflow:hidden;background:#060a1c;clip-path:inset(calc(var(--a)*32%) calc(var(--a)*max(0px,50% - 17vh)) 0 round calc(var(--a)*14px) calc(var(--a)*14px) 0 0)}
-.quarto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(var(--z,1.02));will-change:transform}
+.quarto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.filme{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}.filme.pronta{visibility:visible}
 .quarto.agora{opacity:1}
 .breu{--x:62%;--y:42%;position:absolute;inset:0;background:radial-gradient(circle 24vmax at var(--x) var(--y),#060a1c4d 0,#060a1cb8 45%,#060a1cf2 100%);transition:opacity .12s}
+.andando .breu{opacity:.36;transition-duration:.4s}
 .acesa .breu{opacity:0;animation:acende .62s}
 @keyframes acende{0%{opacity:1}14%{opacity:.25}30%{opacity:.85}52%{opacity:.1}66%{opacity:.35}100%{opacity:0}}
 .falas{position:absolute;left:var(--lado);bottom:clamp(116px,17vh,160px);width:min(480px,calc(100% - 2*var(--lado)));opacity:calc(1 - var(--a)*3)}

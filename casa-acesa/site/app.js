@@ -1,3 +1,4 @@
+import { criaPasseio } from './passeio.js';
 import { LOJA, COMODOS, APARELHOS, CIRCUITO, SINAIS } from './config.js';
 import { CIRCUITOS, criaCasa } from './casa.js';
 
@@ -112,21 +113,41 @@ const visita = $('#servicos'), palco = $('#palco'), porta = $('#porta'), breu = 
 const quartos = [...porta.querySelectorAll('.quarto')], falas = [...porta.querySelectorAll('.fala')], teclas = [...$('#interruptores').children], N = quartos.length;
 let onde = -1, aceso = null, pedidoQuadro = false;
 quartos.forEach((q) => { new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { quartos.forEach((x) => (x.loading = 'eager')); o.disconnect(); } }, { rootMargin: '1200px' }).observe(visita); });
+// linha do tempo em telas roladas: a porta abre, depois uma parada por cômodo e uma caminhada entre eles
+const ABRE = .8, PARA = .6, CAMINHA = suave ? .3 : 1.1, PASSO = PARA + CAMINHA;
+visita.style.setProperty('--telas', (ABRE + N * PARA + (N - 1) * CAMINHA + 1).toFixed(2));
+// enquadramento (%) ao longo de cada caminhada, para telas estreitas; os mesmos números de fonte/passeio.py
+const FOCO = [[[0, 54], [.6, 54], [1, 3]], [[0, 3], [.45, 66], [1, 38]], [[0, 38], [.35, 78], [1, 70]], [[0, 70], [.3, 78], [1, 56]]];
+function foco(v) {
+  const k = Math.min(N - 2, Math.floor(v)), t = v - k, f = FOCO[k], j = f.findIndex(([b]) => t <= b);
+  if (j < 0) return f.at(-1)[1]; if (!j) return f[0][1];
+  const [a, x] = f[j - 1], [b, y] = f[j], e = (t - a) / (b - a); return x + (y - x) * e * e * (3 - 2 * e);
+}
+let passeio = null, quadrosPorTrecho = 0;
+if (!suave && !navigator.connection?.saveData) new IntersectionObserver((v, o) => {
+  if (!v[0].isIntersecting) return; o.disconnect();
+  const pe = palco.clientWidth / palco.clientHeight < .62; // celular em pé usa quadros já recortados
+  quadrosPorTrecho = pe ? 40 : 48;
+  passeio = criaPasseio($('#filme'), { trechos: N - 1, quadros: quadrosPorTrecho, pasta: `assets/passeio/${pe ? 'cel' : 'pc'}`, foco: pe ? undefined : foco });
+  anda(); passeio.baixa();
+}, { rootMargin: '1200px' }).observe(visita);
 function anda() {
   pedidoQuadro = false;
-  const r = visita.getBoundingClientRect(), alt = palco.clientHeight, p = -r.top / alt; // em telas roladas
+  const r = visita.getBoundingClientRect(), alt = palco.clientHeight, p = -r.top / alt;
   if (p < -1.2 || r.bottom < -alt) return;
-  const e = Math.min(1, Math.max(0, p / .8)), abre_ = suave ? Number(e > .3) : e * e * (3 - 2 * e);
+  const e = Math.min(1, Math.max(0, p / ABRE)), abre_ = suave ? Number(e > .3) : e * e * (3 - 2 * e);
   porta.style.setProperty('--a', (1 - abre_).toFixed(4)); $('#entre').style.setProperty('--a', Math.min(1, abre_ * 2.2).toFixed(3));
-  const t = Math.max(0, p - .8), i = Math.min(N - 1, Math.floor(t)), dentro_ = t - i;
-  const luz = p > .72 && dentro_ > (i ? .16 : 0) && (i === N - 1 || dentro_ < .94);
-  if (!suave) quartos[i].style.setProperty('--z', (1.02 + Math.min(1, dentro_) * .13).toFixed(4));
-  if (i !== onde) { onde = i; [quartos, falas, teclas].forEach((l) => l.forEach((x, k) => x.classList.toggle('agora', k === i))); teclas.forEach((x, k) => (k === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); falas.forEach((f, k) => (f.inert = k !== i)); }
-  if (luz !== aceso) { if (aceso !== null && p > .5 && p < N + 1) estalo(luz); aceso = luz; porta.classList.toggle('acesa', luz); }
+  const t = Math.max(0, p - ABRE), k = Math.min(N - 1, Math.floor(t / PASSO)), dentro_ = t - k * PASSO;
+  const c = k === N - 1 ? 0 : Math.max(0, Math.min(1, (dentro_ - PARA) / CAMINHA)); // quanto da caminhada já foi
+  const i = c > .5 ? k + 1 : k, luz = p > ABRE * .92 && (c < .04 || c > .93);
+  passeio?.vai((k + c) * quadrosPorTrecho);
+  porta.classList.toggle('andando', c >= .04 && c <= .93);
+  if (i !== onde) { onde = i; [quartos, falas, teclas].forEach((l) => l.forEach((x, n) => x.classList.toggle('agora', n === i))); teclas.forEach((x, n) => (n === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); falas.forEach((f, n) => (f.inert = n !== i)); }
+  if (luz !== aceso) { if (aceso !== null && p > .5 && r.bottom > alt * .5) estalo(luz); aceso = luz; porta.classList.toggle('acesa', luz); }
 }
 const marca = () => { if (!pedidoQuadro) { pedidoQuadro = true; requestAnimationFrame(anda); } };
 addEventListener('scroll', marca, { passive: true }); addEventListener('resize', marca); anda();
-teclas.forEach((b, i) => (b.onclick = () => scrollTo({ top: visita.offsetTop + palco.clientHeight * (.8 + i + .5), behavior: suave ? 'auto' : 'smooth' })));
+teclas.forEach((b, i) => (b.onclick = () => scrollTo({ top: visita.offsetTop + palco.clientHeight * (ABRE + i * PASSO + PARA * .45), behavior: suave ? 'auto' : 'smooth' })));
 // lanterna: no escuro, o dedo ou o mouse ilumina
 porta.addEventListener('pointermove', (e) => { const r = porta.getBoundingClientRect(); breu.style.setProperty('--x', e.clientX - r.left + 'px'); breu.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
 

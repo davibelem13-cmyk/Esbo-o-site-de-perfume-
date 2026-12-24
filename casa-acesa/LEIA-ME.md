@@ -18,3 +18,9 @@ Site estático em `site/`. Nome, cidade, WhatsApp, cômodos, problemas e aparelh
 
 ## Abertura noite e dia (23/12/2026, 22h)
 `body.noite` deixa a página de noite. Filme de ~4 s em `app.js` (seção "casa"): a sala pisca e acende, a câmera recua, os cômodos acendem e a geral liga o dia. Toca no máximo uma vez por hora (localStorage `abertura`), qualquer toque pula, e não roda com movimento reduzido. Desligar a geral volta para a noite.
+
+## Passeio por dentro da casa (seção Serviços)
+- 4 vídeos de 4 s do ElevenLabs (veo-3.1-lite, foto do cômodo atual como primeiro quadro e a do próximo como último; 606 créditos cada). Originais em /mnt/project-files/casa-acesa/videos/.
+- `fonte/passeio.py` vira os vídeos em quadros: `site/assets/passeio/pc` (48 por trecho) e `cel` (40, já recortados em pé). O início do vídeo 1 era uma fusão e foi trocado por uma panorâmica.
+- `site/passeio.js` desenha os quadros conforme a rolagem; a linha do tempo (porta, paradas, caminhadas) fica em `site/app.js`. Sem quadros, com economia de dados ou movimento reduzido, ficam as fotos. Os números de FOCO existem nos dois arquivos: mudar juntos.
+- Ao refazer quadros, usar outra pasta (cache de 1 dia).

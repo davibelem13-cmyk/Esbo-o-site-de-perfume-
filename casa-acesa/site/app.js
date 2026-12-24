@@ -123,24 +123,25 @@ function foco(v) {
   if (j < 0) return f.at(-1)[1]; if (!j) return f[0][1];
   const [a, x] = f[j - 1], [b, y] = f[j], e = (t - a) / (b - a); return x + (y - x) * e * e * (3 - 2 * e);
 }
-let passeio = null, quadrosPorTrecho = 0;
-if (!suave && !navigator.connection?.saveData) new IntersectionObserver((v, o) => {
-  if (!v[0].isIntersecting) return; o.disconnect();
+const QUADROS = 72; // por caminhada; o mesmo Q de fonte/passeio.py
+let passeio = null, aAntes = -1;
+if (!suave && !navigator.connection?.saveData) {
   const pe = palco.clientWidth / palco.clientHeight < .62; // celular em pé usa quadros já recortados
-  quadrosPorTrecho = pe ? 40 : 48;
-  passeio = criaPasseio($('#filme'), { trechos: N - 1, quadros: quadrosPorTrecho, pasta: `assets/passeio/${pe ? 'cel' : 'pc'}`, foco: pe ? undefined : foco });
-  anda(); passeio.baixa();
-}, { rootMargin: '1200px' }).observe(visita);
+  passeio = criaPasseio($('#filme'), { trechos: N - 1, quadros: QUADROS, pasta: `assets/passeio2/${pe ? 'cel' : 'pc'}`, foco: pe ? undefined : foco });
+  // começa a baixar depois que a abertura terminou de carregar, ou antes se a pessoa já desceu
+  const baixa = () => passeio.baixa(); addEventListener('load', () => setTimeout(baixa, 1500));
+  new IntersectionObserver((v, o) => { if (!v[0].isIntersecting) return; o.disconnect(); baixa(); passeio.chega(); }, { rootMargin: '1200px' }).observe(visita);
+}
 function anda() {
   pedidoQuadro = false;
   const r = visita.getBoundingClientRect(), alt = palco.clientHeight, p = -r.top / alt;
   if (p < -1.2 || r.bottom < -alt) return;
   const e = Math.min(1, Math.max(0, p / ABRE)), abre_ = suave ? Number(e > .3) : e * e * (3 - 2 * e);
-  porta.style.setProperty('--a', (1 - abre_).toFixed(4)); $('#entre').style.setProperty('--a', Math.min(1, abre_ * 2.2).toFixed(3));
+  if (abre_ !== aAntes) { aAntes = abre_; porta.style.setProperty('--a', (1 - abre_).toFixed(4)); $('#entre').style.setProperty('--a', Math.min(1, abre_ * 2.2).toFixed(3)); porta.classList.toggle('aberta', abre_ === 1); }
   const t = Math.max(0, p - ABRE), k = Math.min(N - 1, Math.floor(t / PASSO)), dentro_ = t - k * PASSO;
   const c = k === N - 1 ? 0 : Math.max(0, Math.min(1, (dentro_ - PARA) / CAMINHA)); // quanto da caminhada já foi
   const i = c > .5 ? k + 1 : k, luz = p > ABRE * .92 && (c < .04 || c > .93);
-  passeio?.vai((k + c) * quadrosPorTrecho);
+  passeio?.vai((k + c) * QUADROS);
   porta.classList.toggle('andando', c >= .04 && c <= .93);
   if (i !== onde) { onde = i; [quartos, falas, teclas].forEach((l) => l.forEach((x, n) => x.classList.toggle('agora', n === i))); teclas.forEach((x, n) => (n === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); falas.forEach((f, n) => (f.inert = n !== i)); }
   if (luz !== aceso) { if (aceso !== null && p > .5 && r.bottom > alt * .5) estalo(luz); aceso = luz; porta.classList.toggle('acesa', luz); }
@@ -182,7 +183,7 @@ function mede() {
   sec.classList.toggle('caiu', caiu); $('#religar').hidden = !caiu;
   $('#barra').style.transform = `scaleX(${Math.min(1, amp / CIRCUITO.amperes)})`;
   const a = amp.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-  $('#leitura').textContent = caiu ? `Caiu: ${a} A num circuito de ${CIRCUITO.amperes} A` : `${a} A de ${CIRCUITO.amperes} A`;
+  $('#leitura').textContent = caiu ? `Caiu: ${a}\u00a0A num circuito de ${CIRCUITO.amperes}\u00a0A` : `${a} A de ${CIRCUITO.amperes} A`;
   $('#recado').textContent = caiu ? 'O disjuntor desligou para o fio não esquentar. Trocar por um disjuntor maior tira essa proteção e pode causar incêndio. O certo é dividir os aparelhos em mais circuitos.'
     : amp > CIRCUITO.amperes * .75 ? 'Está perto do limite. Mais um aparelho forte e a cozinha fica sem energia.' : 'Conta feita para um circuito de tomadas de 20 A em 220 V. O consumo de cada aparelho varia com o modelo.';
 }

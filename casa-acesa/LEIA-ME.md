@@ -21,6 +21,6 @@ Site estático em `site/`. Nome, cidade, WhatsApp, cômodos, problemas e aparelh
 
 ## Passeio por dentro da casa (seção Serviços)
 - 4 vídeos de 4 s do ElevenLabs (veo-3.1-lite, foto do cômodo atual como primeiro quadro e a do próximo como último; 606 créditos cada). Originais em /mnt/project-files/casa-acesa/videos/.
-- `fonte/passeio.py` vira os vídeos em quadros: `site/assets/passeio/pc` (48 por trecho) e `cel` (40, já recortados em pé). O início do vídeo 1 era uma fusão e foi trocado por uma panorâmica.
+- `fonte/passeio.py` vira os vídeos em quadros: `site/assets/passeio2/pc` e `cel` (72 por trecho, `cel` já recortado em pé), com velocidade nivelada e quadros intermediários calculados (OpenCV). O início do vídeo 1 era uma fusão e foi trocado por uma panorâmica.
 - `site/passeio.js` desenha os quadros conforme a rolagem; a linha do tempo (porta, paradas, caminhadas) fica em `site/app.js`. Sem quadros, com economia de dados ou movimento reduzido, ficam as fotos. Os números de FOCO existem nos dois arquivos: mudar juntos.
 - Ao refazer quadros, usar outra pasta (cache de 1 dia).

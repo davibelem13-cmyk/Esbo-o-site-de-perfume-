@@ -1,8 +1,7 @@
 import * as T from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import pc from 'polygon-clipping';
 import { CORES, centro } from './modelos.js';
+import { chapaBoleada } from './chapa.js';
 
 const curva = (x) => -x * x * 0.0011;
 function engrossa(f, esp) {
@@ -28,28 +27,18 @@ function alisa(r, voltas) {
 let texTartaruga;
 function tartaruga() {
   if (texTartaruga) return texTartaruga;
-  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
-  x.fillStyle = '#a5581c'; x.fillRect(0, 0, 512, 512);
-  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 260; i++) {
-    const px = r() * 512, py = r() * 512, R = 14 + r() * 46;
-    for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) {
-      const g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, R), k = r;
-      const cor = i % 5 === 0 ? '214,140,52' : i % 2 ? '38,16,6' : '92,40,12';
-      g.addColorStop(0, `rgba(${cor},.85)`); g.addColorStop(.55, `rgba(${cor},.5)`); g.addColorStop(1, `rgba(${cor},0)`);
-      x.fillStyle = g; x.beginPath(); x.ellipse(px + ox, py + oy, R, R * .7, i, 0, 7); x.fill();
-    }
-  }
-  texTartaruga = new T.CanvasTexture(c); texTartaruga.colorSpace = T.SRGBColorSpace; texTartaruga.wrapS = texTartaruga.wrapT = T.RepeatWrapping; texTartaruga.repeat.set(1 / 48, 1 / 48);
+  texTartaruga = new T.TextureLoader().load('assets/tartaruga.webp', () => tartaruga.pronta?.()); texTartaruga.colorSpace = T.SRGBColorSpace; texTartaruga.wrapS = texTartaruga.wrapT = T.RepeatWrapping; texTartaruga.anisotropy = 8; texTartaruga.repeat.set(1 / 48, 1 / 48);
   return texTartaruga;
 }
+export const quandoTartaruga = (f) => { tartaruga.pronta = f; };
+const ACETATO = { preto: '#0a0c0f', petroleo: '#07566f', vinho: '#7d1231', cristal: '#c3dbe4' };
 function acetato(cor) {
-  const m = new T.MeshPhysicalMaterial({ color: CORES[cor].hex, roughness: .22, clearcoat: 1, clearcoatRoughness: .08 }); m.color.multiplyScalar(.55);
-  if (cor === 'tartaruga') { m.color.set('#cdb9a6'); m.map = tartaruga(); }
-  if (cor === 'cristal') { m.transparent = true; m.opacity = .7; m.roughness = .05; m.color.set('#a9c3ca'); }
+  const m = new T.MeshPhysicalMaterial({ color: ACETATO[cor] || '#ffffff', roughness: .3, clearcoat: 1, clearcoatRoughness: .03, ior: 1.5 });
+  if (cor === 'tartaruga') m.map = tartaruga();
+  if (cor === 'cristal') { m.transparent = true; m.opacity = .62; m.roughness = .08; }
   return m;
 }
-const metal = (cor) => new T.MeshPhysicalMaterial({ color: cor === 'preto' ? '#22262a' : CORES[cor].hex, metalness: 1, roughness: cor === 'preto' ? .38 : .2 });
+const metal = (cor) => new T.MeshPhysicalMaterial({ color: cor === 'preto' ? '#22262a' : CORES[cor].hex, metalness: 1, roughness: cor === 'preto' ? .34 : .16 });
 
 function entorta(g) {
   const p = g.attributes.position, n = g.attributes.normal, v = new T.Vector3();
@@ -59,15 +48,9 @@ function entorta(g) {
   }
   return g;
 }
-function chapa(anel, buracos, prof, bis) {
-  const s = new T.Shape(anel.map((p) => new T.Vector2(...p)));
-  for (const b of buracos) s.holes.push(new T.Path(b.map((p) => new T.Vector2(...p))));
-  const g = new T.ExtrudeGeometry(s, { depth: prof, bevelEnabled: true, bevelSize: bis, bevelThickness: bis, bevelOffset: -bis, bevelSegments: 4, curveSegments: 1 });
-  g.translate(0, 0, -prof / 2); return toCreasedNormals(g, .7);
-}
 function arame(pts, r, fechado) {
   const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], (p[2] || 0) + curva(p[0]))), fechado);
-  return new T.TubeGeometry(c, fechado ? 160 : 40, r, 12, fechado);
+  return new T.TubeGeometry(c, fechado ? 320 : 64, r, 20, fechado);
 }
 function haste(X, Y, lado, larg, alt, de, ate) {
   const caminho = [], N = 60, M = 20, pos = [], uv = [], idx = [];
@@ -95,7 +78,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
   const dir = m.forma.map(([x, y]) => [x + cx, y]), esq = m.forma.map(([x, y]) => [-x - cx, y]).reverse();
   const topo = Math.max(...m.forma.map((p) => p[1])), fora = Math.max(...dir.map((p) => p[0]));
   const mat = m.tipo === 'metal' ? metal(cor) : acetato(cor), ouro = metal(m.tipo === 'misto' ? 'dourado' : cor === 'preto' ? 'prata' : 'dourado');
-  const poe = (g, mt) => { const o = new T.Mesh(g, mt); if (mt.transparent) mt.side = T.DoubleSide; G.add(o); return o; };
+  const poe = (g, mt, parte) => { const o = new T.Mesh(g, mt); o.userData.parte = parte || (mt === ouro ? 'ouro' : 'corpo'); if (mt.transparent) mt.side = T.DoubleSide; G.add(o); return o; };
   const yH = topo - (m.tipo === 'metal' ? 9 : 7); let X = fora + 5;
 
   if (m.tipo === 'acetato') {
@@ -106,9 +89,9 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
     const pont = (s) => [[s * (fora - 4), yH + 4.6], [s * (fora + 6.6), yH + 4.2], [s * (fora + 6.6), yH - 3.4], [s * (fora - 2), yH - 5.5]];
     const u = pc.union([oD], [oE], [ponte], [pont(1)], [pont(-1)])[0];
     const anel = alisa(reamostra(u[0], .7), 7);
-    poe(entorta(chapa(anel, [dir, esq], 2.6, .95)), mat);
+    poe(entorta(chapaBoleada(anel, [dir, esq])), mat);
     X = fora + 4.9;
-    for (const s of [-1, 1]) for (const dy of [1.3, -1.3]) { const r = poe(new T.CylinderGeometry(.62, .62, .5, 16), ouro); r.rotation.x = Math.PI / 2; r.position.set(s * (fora + 3.2), yH + dy, curva(fora) + 2.35); }
+    for (const s of [-1, 1]) for (const dy of [1.3, -1.3]) { const r = poe(new T.CylinderGeometry(.6, .62, 1.6, 28), ouro); r.rotation.x = Math.PI / 2; r.position.set(s * (fora + 2.1), yH + dy, curva(fora) + 2.05); }
   } else {
     const aro = m.tipo === 'misto' ? ouro : mat;
     for (const f of [dir, esq]) poe(arame(f, .85, true), aro);
@@ -117,7 +100,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
     if (m.dupla) { const y = topo - 1.2, x = cx - 9; poe(arame([[-x, y, .6], [-x * .4, y + 1, 1.3], [x * .4, y + 1, 1.3], [x, y, .6]], .95), aro); }
     for (const s of [-1, 1]) {
       poe(arame([[s * (xb - .4), -1, 0], [s * (xb - 2.4), -2.5, -3.5], [s * (xb - 1.6), -5, -5]], .45), aro);
-      const p = poe(new T.SphereGeometry(1, 20, 14), new T.MeshPhysicalMaterial({ color: '#eef3f3', transparent: true, opacity: .55, roughness: .1 })); p.scale.set(1.3, 4.2, 2.3); p.position.set(s * (xb - 1.6), -6, -5.4); p.rotation.z = s * .22;
+      const p = poe(new T.SphereGeometry(1, 20, 14), new T.MeshPhysicalMaterial({ color: '#eef3f3', transparent: true, opacity: .55, roughness: .1 }), 'plaqueta'); p.scale.set(1.3, 4.2, 2.3); p.position.set(s * (xb - 1.6), -6, -5.4); p.rotation.z = s * .22;
       if (m.tipo === 'metal') { const xo = Math.max(...dir.filter((q) => Math.abs(q[1] - yH) < 2.4).map((q) => q[0])); X = fora + 4.6; poe(arame([[s * (xo - .2), yH, 0], [s * (xo + 2.6), yH + .3, .8], [s * (X - .3), yH, 0], [s * X, yH, -3]], 1.05), aro); }
     }
     if (m.tipo === 'misto') {
@@ -127,24 +110,32 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
       const poli = [...ext, ...intr].map(([x, y]) => [x + cx, y]);
       const pont = [[fora - 4, yH + 5.5], [fora + 6.4, yH + 4.6], [fora + 6.4, yH - 2.6], [fora - 1, yH - 4]];
       const u = alisa(reamostra(pc.union([poli], [pont])[0][0], .6), 6);
-      for (const s of [1, -1]) poe(entorta(chapa(s > 0 ? u : u.map(([x, y]) => [-x, y]).reverse(), [], 3, .95)), mat);
+      for (const s of [1, -1]) poe(entorta(chapaBoleada(s > 0 ? u : u.map(([x, y]) => [-x, y]).reverse(), [])), mat);
       X = fora + 4.7;
     }
   }
+  const antes = G.children.length;
   if (hastes) for (const s of [-1, 1]) {
-    if (m.tipo === 'metal') { poe(haste(X, yH, s, () => .75, () => 1.05, .01, .72), mat); poe(haste(X, yH, s, () => 1.5, (k) => 1.9 + 1.4 * k, .66, 1), acetato(cor === 'preto' ? 'preto' : 'tartaruga')); }
+    if (m.tipo === 'metal') { poe(haste(X, yH, s, () => .75, () => 1.05, .01, .72), mat); poe(haste(X, yH, s, () => 1.5, (k) => 1.9 + 1.4 * k, .66, 1), acetato(cor === 'preto' ? 'preto' : 'tartaruga'), 'ponteira'); }
     else poe(haste(X, yH, s, () => 1.75, (k) => 4 - 1.7 * Math.sin(Math.min(1, k * 1.5) * Math.PI / 2) + (k > .7 ? (k - .7) * 4.5 : 0), .012, 1), mat);
   }
+  G.children.slice(antes).forEach((c) => { c.userData.haste = true; });
   if (lentes) for (const f of [dir, esq]) {
     const g = new T.ShapeGeometry(new T.Shape(f.map((p) => new T.Vector2(...p)))); entorta(g);
     const sol = lentes === 'sol';
-    const o = poe(g, new T.MeshPhysicalMaterial({ color: sol ? '#1c2b2a' : '#e6f5f0', transparent: true, opacity: sol ? .86 : .16, roughness: .03, clearcoat: 1, side: T.DoubleSide, depthWrite: false })); o.renderOrder = 2;
+    const o = poe(g, new T.MeshPhysicalMaterial({ color: sol ? '#1c2b2a' : '#e6f5f0', transparent: true, opacity: sol ? .86 : .16, roughness: .03, clearcoat: 1, side: T.DoubleSide, depthWrite: false }), 'lente'); o.renderOrder = 2;
   }
   return G;
 }
+// o mesmo estúdio de fonte/estudio.py: caixas de luz em volta, sem luz pontual
+function estudio() {
+  const s = new T.Scene(); s.background = new T.Color(.42, .49, .62);
+  const luz = (pos, w, h, f, cor = '#ffffff') => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(cor).multiplyScalar(f), side: T.DoubleSide })); o.position.set(...pos); o.lookAt(0, 0, 0); s.add(o); };
+  luz([0, 26, 16], 44, 9, 9, '#fff6e8'); luz([-6, 24, 40], 46, 13, 5, '#fffaf2'); luz([-30, 8, 20], 6, 34, 9); luz([32, 2, 12], 4, 30, 10, '#dcebff'); luz([0, -24, 14], 34, 4, 5); luz([0, 6, -26], 40, 20, 1.6, '#e6f0ff');
+  return s;
+}
 export function palco(canvas, extra = {}) {
-  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, ...extra }); r.setClearColor(0, 0); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
-  const c = new T.Scene(), p = new T.PMREMGenerator(r); c.environment = p.fromScene(new RoomEnvironment(), .03).texture; c.environmentIntensity = .85;
-  const l = new T.DirectionalLight('#fff3df', 2.2); l.position.set(-60, 120, 140); c.add(l);
+  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, ...extra }); r.setClearColor(0, 0); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1;
+  const c = new T.Scene(), p = new T.PMREMGenerator(r); c.environment = p.fromScene(estudio(), .012, .1, 200).texture; p.dispose();
   return { r, c, T };
 }

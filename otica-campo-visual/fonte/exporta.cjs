@@ -1,0 +1,2 @@
+// node exporta.cjs <exporta.js empacotado> <saida.json>
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.setContent('<body>');await p.addScriptTag({path:process.argv[2]});const d={};for(const[i,t,c]of await p.evaluate(()=>LISTA))d[i]={tipo:t,cores:c,pecas:await p.evaluate(i=>exporta(i),i)};fs.writeFileSync(process.argv[3],JSON.stringify(d));await b.close()})()

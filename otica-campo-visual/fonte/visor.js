@@ -1,5 +1,5 @@
 // Visor 3D: carregado só quando a pessoa chega perto da seção.
-import { montaOculos, palco } from './oculos3d.js';
+import { montaOculos, palco, quandoTartaruga } from './oculos3d.js';
 import { acha } from './modelos.js';
 export function criaVisor(canvas) {
   const { r, c, T } = palco(canvas), cam = new T.PerspectiveCamera(24, 1, 10, 2000), giro = new T.Group(); c.add(giro);
@@ -16,6 +16,7 @@ export function criaVisor(canvas) {
     if (visivel && Math.abs(alvo - ang) + Math.abs(alvoInc - inc) > .0008) anda();
   }
   const anda = () => { if (!pedido && visivel) pedido = requestAnimationFrame(quadro); };
+  quandoTartaruga(() => anda());
   canvas.addEventListener('pointerdown', (e) => { pega = [e.clientX, e.clientY, alvo, alvoInc]; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { if (!pega) return; alvo = pega[2] + (e.clientX - pega[0]) * .009; alvoInc = Math.max(-.5, Math.min(.7, pega[3] + (e.clientY - pega[1]) * .005)); anda(); });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { pega = null; });

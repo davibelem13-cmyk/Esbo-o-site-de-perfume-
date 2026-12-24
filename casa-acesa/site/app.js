@@ -12,16 +12,23 @@ const marcados = {}; // cômodo -> Set de problemas
 CIRCUITOS.forEach((c) => (marcados[c] = new Set()));
 marcados.casa = new Set(); // casos e sinais de risco, que valem para a casa toda
 const nomeDe = (c) => (c === 'casa' ? 'Na casa' : COMODOS[c].nome);
-let atual = null, geral = true, casa = null, abrindo = true;
+let atual = null, geral = true, casa = null, abrindo = true, acabou = 0;
 
 /* ---------- quadro de disjuntores ---------- */
 const chaves = {};
 const quadro = $('#quadro');
 for (const c of ['geral', 'sala', 'cozinha', 'quarto', 'banheiro', 'laje', 'fachada']) {
   const b = novo('button'); b.type = 'button'; b.append(novo('i'), novo('span', c === 'geral' ? 'Geral' : COMODOS[c].nome));
-  if (c === 'geral') { b.className = 'geral'; b.setAttribute('aria-label', 'Disjuntor geral: ligar ou desligar as luzes da casa'); b.onclick = () => { geral = !geral; abrindo = false; pinta(); }; }
+  if (c === 'geral') { b.className = 'geral'; b.setAttribute('aria-label', 'Disjuntor geral: ligar ou desligar as luzes da casa'); b.onclick = () => { if (abrindo) return fim(); if (Date.now() - acabou < 600) return; geral = !geral; pinta(); }; }
   else b.onclick = () => (atual === c ? abre(null) : abre(c));
   chaves[c] = b; quadro.append(b);
+}
+
+// com a geral desligada a página inteira fica de noite; ao ligar, a luz sai da casa e toma a tela
+function dia(sim) {
+  const s = $('#inicio').getBoundingClientRect(), r = $('#casa').getBoundingClientRect();
+  $('#inicio').style.setProperty('--cx', r.left - s.left + r.width * .55 + 'px'); $('#inicio').style.setProperty('--cy', r.top - s.top + r.height * .55 + 'px');
+  document.body.classList.toggle('noite', !sim);
 }
 
 function pinta() {
@@ -31,12 +38,13 @@ function pinta() {
     chaves[c].setAttribute('aria-pressed', String(atual === c));
     if (casa && !abrindo) casa.brilho(c, !geral ? 0 : ruim ? .07 : atual && atual !== c ? .3 : 1);
   }
-  chaves.geral.classList.toggle('caiu', !geral); chaves.geral.setAttribute('aria-pressed', String(geral));
+  if (!abrindo) dia(geral);
+  chaves.geral.classList.toggle('caiu', !geral || abrindo); chaves.geral.setAttribute('aria-pressed', String(geral));
   mensagem();
 }
 
 function abre(c) {
-  const antes = atual; atual = c; abrindo = false; if (c) geral = true;
+  const antes = atual; atual = c; abrindo = false; casa?.ritmo(7); if (c) geral = true;
   $('#inicio').classList.toggle('perto', !!c); $('#painel').hidden = !c; $('#etiqueta').classList.remove('vis');
   casa?.olha(c); pinta();
   if (!c) { if (antes) chaves[antes].focus({ preventScroll: true }); return; }
@@ -57,13 +65,17 @@ $('#voltar').onclick = () => abre(null);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && atual) abre(null); });
 
 /* ---------- casa ---------- */
+const guarda = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+function fim() { if (!abrindo) return; abrindo = false; acabou = Date.now(); casa?.ritmo(atual ? 7 : 3.2); if (!atual) casa?.olha(null); pinta(); setTimeout(() => casa?.ritmo(7), 1400); }
 const alvoCasa = $('#casa'), etiq = $('#etiqueta');
 (async () => {
   try {
     const areas = await (await fetch('assets/areas.json')).json();
     casa = await criaCasa($('#tela'), areas, suave);
   } catch { casa = null; }
-  if (!casa) return;
+  if (!casa) { fim(); return; }
+  const recente = Date.now() - Number(guarda('abertura') || 0) < 36e5, filme = !suave && !recente && scrollY < 80 && !location.hash;
+  if (filme && abrindo) { casa.corta(.47, .7, 2.7); casa.brilho('fachada', 1); }
   alvoCasa.classList.add('viva');
   const ponto = (e) => { const r = alvoCasa.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   alvoCasa.addEventListener('click', (e) => { const c = casa.qual(...ponto(e)); abre(c && c !== atual ? c : null); });
@@ -73,8 +85,14 @@ const alvoCasa = $('#casa'), etiq = $('#etiqueta');
     if (c && c !== atual) { const p = ponto(e), r = alvoCasa.clientWidth; etiq.textContent = COMODOS[c].nome; etiq.style.transform = `translate(${p[0] * r + 14}px,${p[1] * r - 44}px)`; etiq.classList.add('vis'); } else etiq.classList.remove('vis');
   });
   alvoCasa.addEventListener('pointerleave', () => etiq.classList.remove('vis'));
-  for (const c of ['fachada', 'sala', 'cozinha', 'quarto', 'banheiro', 'laje']) { if (!abrindo) break; casa.brilho(c, 1); if (!suave) await espera(230); }
-  abrindo = false; pinta();
+  if (!filme) { fim(); return; }
+  // filme de abertura, perto de 4 s: a sala pisca e acende, a câmera recua, os cômodos acendem e a geral liga o dia
+  guarda('abertura', Date.now());
+  const pula = () => fim(); ['pointerdown', 'keydown', 'wheel'].forEach((t) => addEventListener(t, pula, { once: true, passive: true }));
+  await espera(450); if (!abrindo) return; casa.falha('sala', 1); estalo(true);
+  await espera(1050); if (!abrindo) return; casa.ritmo(1.9); casa.olha(null);
+  for (const c of ['cozinha', 'quarto', 'banheiro', 'laje']) { await espera(330); if (!abrindo) return; casa.brilho(c, 1); }
+  await espera(620); fim();
 })();
 
 /* ---------- sons (só depois que a pessoa liga) ---------- */

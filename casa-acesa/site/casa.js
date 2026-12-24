@@ -38,6 +38,7 @@ export async function criaCasa(tela, areas, suave) {
   monta();
 
   const luz = new Float32Array(6), alvo = new Float32Array(6), cam = [.5, .5, 1], camAlvo = [.5, .5, 1];
+  let ritmo = 7; // velocidade da câmera
   const falha = new Float64Array(6); // até quando a luz oscila antes de apagar
   let rodando = false, ultimo = 0;
   const desenha = () => { gl.viewport(0, 0, tela.width, tela.height); gl.uniform1fv(U.b, luz); gl.uniform3fv(U.z, cam); gl.drawArrays(gl.TRIANGLES, 0, 3); };
@@ -49,7 +50,7 @@ export async function criaCasa(tela, areas, suave) {
       const k = suave ? 1 : 1 - Math.exp(-d * 11); luz[i] += (a - luz[i]) * k;
       if (Math.abs(a - luz[i]) > .003) mexe = true; else if (falha[i] <= t) luz[i] = a;
     }
-    for (let i = 0; i < 3; i++) { cam[i] += (camAlvo[i] - cam[i]) * (suave ? 1 : 1 - Math.exp(-d * 7)); if (Math.abs(camAlvo[i] - cam[i]) > .0004) mexe = true; else cam[i] = camAlvo[i]; }
+    for (let i = 0; i < 3; i++) { cam[i] += (camAlvo[i] - cam[i]) * (suave ? 1 : 1 - Math.exp(-d * ritmo)); if (Math.abs(camAlvo[i] - cam[i]) > .0004) mexe = true; else cam[i] = camAlvo[i]; }
     desenha();
     if (mexe) requestAnimationFrame(quadro); else rodando = false;
   };
@@ -61,6 +62,9 @@ export async function criaCasa(tela, areas, suave) {
 
   const dentro = (pt, pol) => { let r = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const [a, b] = pol[i], [c, d] = pol[j]; if ((b > pt[1]) !== (d > pt[1]) && pt[0] < ((c - a) * (pt[1] - b)) / (d - b) + a) r = !r; } return r; };
   return {
+    // coloca a câmera num ponto sem passar pelo caminho
+    corta(x, y, z) { cam[0] = camAlvo[0] = x; cam[1] = camAlvo[1] = y; cam[2] = camAlvo[2] = z; acorda(); },
+    ritmo(v) { ritmo = v; },
     brilho(c, v) { const i = CIRCUITOS.indexOf(c); alvo[i] = v; falha[i] = 0; acorda(); },
     falha(c, v) { const i = CIRCUITOS.indexOf(c); alvo[i] = v; if (!suave) falha[i] = performance.now() + 900; acorda(); },
     olha(c) {

@@ -12,6 +12,7 @@ const marcados = {}; // cômodo -> Set de problemas
 CIRCUITOS.forEach((c) => (marcados[c] = new Set()));
 marcados.casa = new Set(); // casos e sinais de risco, que valem para a casa toda
 const nomeDe = (c) => (c === 'casa' ? 'Na casa' : COMODOS[c].nome);
+const apagados = new Set(); // cômodos com o disjuntor desligado
 let atual = null, geral = true, casa = null, abrindo = true, acabou = 0;
 
 /* ---------- quadro de disjuntores ---------- */
@@ -19,10 +20,23 @@ const chaves = {};
 const quadro = $('#quadro');
 for (const c of ['geral', 'sala', 'cozinha', 'quarto', 'banheiro', 'laje', 'fachada']) {
   const b = novo('button'); b.type = 'button'; b.append(novo('i'), novo('span', c === 'geral' ? 'Geral' : COMODOS[c].nome));
-  if (c === 'geral') { b.className = 'geral'; b.setAttribute('aria-label', 'Disjuntor geral: ligar ou desligar as luzes da casa'); b.onclick = () => { if (abrindo) return fim(); if (Date.now() - acabou < 600) return; geral = !geral; pinta(); }; }
-  else b.onclick = () => (atual === c ? abre(null) : abre(c));
+  if (c === 'geral') { b.className = 'geral'; b.setAttribute('aria-label', 'Disjuntor geral: ligar ou desligar as luzes da casa'); }
+  else b.setAttribute('aria-label', `Luz ${COMODOS[c].em}`);
+  b.onclick = () => { if (abrindo) return fim(); if (Date.now() - acabou < 600) return; vira(c); };
   chaves[c] = b; quadro.append(b);
 }
+
+// cada disjuntor apaga e acende o seu cômodo; o geral vale para todos
+function vira(c) {
+  if (c === 'geral') { geral = !geral; if (geral) apagados.clear(); }
+  else if (!geral) { geral = true; CIRCUITOS.forEach((x) => x !== c && apagados.add(x)); apagados.delete(c); } // casa toda apagada: acende só este
+  else apagados.has(c) ? apagados.delete(c) : apagados.add(c);
+  if (apagados.size === CIRCUITOS.length) { geral = false; apagados.clear(); }
+  pinta();
+}
+// quem não usa mouse nem toque escolhe o cômodo por estes botões, que aparecem ao receber o foco
+const atalhos = {};
+for (const c of CIRCUITOS) { const b = novo('button', `Problema ${COMODOS[c].em}`, 'atalho'); b.type = 'button'; b.onclick = (e) => { e.stopPropagation(); abre(c); }; atalhos[c] = b; $('#casa').append(b); }
 
 // com a geral desligada a página inteira fica de noite; ao ligar, a luz sai da casa e toma a tela
 function dia(sim) {
@@ -33,10 +47,10 @@ function dia(sim) {
 
 function pinta() {
   for (const c of CIRCUITOS) {
-    const ruim = marcados[c].size > 0;
-    chaves[c].classList.toggle('caiu', ruim || !geral);
-    chaves[c].setAttribute('aria-pressed', String(atual === c));
-    if (casa && !abrindo) casa.brilho(c, !geral ? 0 : ruim ? .07 : atual && atual !== c ? .3 : 1);
+    const acesa = geral && !apagados.has(c);
+    chaves[c].classList.toggle('caiu', !acesa); chaves[c].classList.toggle('aqui', atual === c);
+    chaves[c].setAttribute('aria-pressed', String(acesa));
+    if (casa && !abrindo) casa.brilho(c, !geral ? 0 : !acesa ? .03 : atual && atual !== c ? .3 : 1);
   }
   if (!abrindo) dia(geral);
   chaves.geral.classList.toggle('caiu', !geral || abrindo); chaves.geral.setAttribute('aria-pressed', String(geral));
@@ -47,14 +61,14 @@ function abre(c) {
   const antes = atual; atual = c; abrindo = false; casa?.ritmo(7); if (c) geral = true;
   $('#inicio').classList.toggle('perto', !!c); $('#painel').hidden = !c; $('#etiqueta').classList.remove('vis');
   casa?.olha(c); pinta();
-  if (!c) { if (antes) chaves[antes].focus({ preventScroll: true }); return; }
+  if (!c) { if (antes && document.activeElement !== document.body) atalhos[antes].focus({ preventScroll: true }); return; }
   $('#painel-nome').textContent = COMODOS[c].nome;
   $('#problemas').replaceChildren(...COMODOS[c].problemas.map((p) => {
     const b = novo('button', p); b.type = 'button'; b.setAttribute('aria-pressed', String(marcados[c].has(p)));
     b.onclick = () => {
       const tinha = marcados[c].size; marcados[c].has(p) ? marcados[c].delete(p) : marcados[c].add(p);
       b.setAttribute('aria-pressed', String(marcados[c].has(p))); pinta();
-      if (!tinha && marcados[c].size) casa?.falha(c, .07);
+      if (!tinha) { apagados.add(c); pinta(); casa?.falha(c, .03); } else if (!marcados[c].size) { apagados.delete(c); pinta(); }
     };
     return b;
   }));
@@ -118,20 +132,6 @@ const PARA = .25, CAMINHA = 2.4, PASSO = PARA + CAMINHA, IDA = (N - 1) * PASSO +
 const comVideo = !suave && !navigator.connection?.saveData;
 let quer = 0, esta = 0, indo = 0, inicio = 0, saltou = false, pronto = false, vigia = 0, mostrado = -1, aberta = false;
 
-// luz de cada cômodo: apagada fica apagada até a pessoa acender de novo
-const escuras = [...porta.querySelectorAll('.apagada')], luz = $('#luz'), semLuz = new Set(), NOMES = ['da sala', 'da cozinha', 'do banheiro', 'do quarto', 'da laje'];
-function mostraLuz() {
-  const escuro = !indo && semLuz.has(esta);
-  porta.classList.toggle('escuro', escuro); escuras.forEach((x, n) => x.classList.toggle('agora', escuro && n === esta));
-  teclas.forEach((x, n) => x.classList.toggle('sem-luz', semLuz.has(n)));
-  luz.setAttribute('aria-pressed', String(!escuro)); luz.setAttribute('aria-label', 'Luz ' + NOMES[esta]); luz.lastChild.textContent = escuro ? 'Acender' : 'Apagar';
-}
-function apagaOuAcende() {
-  if (indo) return;
-  porta.classList.add('mexeu'); semLuz.has(esta) ? semLuz.delete(esta) : semLuz.add(esta); mostraLuz(); estalo(!semLuz.has(esta));
-}
-luz.onclick = apagaOuAcende;
-
 function carrega() {
   if (!comVideo || filme.children.length) return;
   const f = palco.clientWidth / palco.clientHeight < .95 ? 'cel' : 'pc'; // tela em pé usa o vídeo já recortado
@@ -145,12 +145,12 @@ function marcaComodo(i) {
   [quartos, falas, teclas].forEach((l) => l.forEach((x, n) => x.classList.toggle('agora', n === i)));
   teclas.forEach((x, n) => (n === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); falas.forEach((f, n) => (f.inert = n !== i));
 }
-function chega(i) { esta = i; indo = 0; clearTimeout(vigia); filme.pause(); marcaComodo(i); porta.classList.remove('andando'); mostraLuz(); if (quer !== esta) parte(); }
+function chega(i) { esta = i; indo = 0; clearTimeout(vigia); filme.pause(); marcaComodo(i); porta.classList.remove('andando'); if (quer !== esta) parte(); }
 function semVideo() { filme.classList.remove('pronta'); chega(quer); } // vídeo bloqueado ou lento: troca para a foto do cômodo
 function parte() {
   if (indo || !aberta || quer === esta) return;
   if (!comVideo) { chega(quer); return; }
-  indo = quer > esta ? 1 : -1; inicio = parada(esta, indo < 0); porta.classList.add('andando'); mostraLuz(); estalo(true);
+  indo = quer > esta ? 1 : -1; inicio = parada(esta, indo < 0); porta.classList.add('andando'); estalo(true);
   if (Math.abs(filme.currentTime - inicio) > .1) { saltou = true; filme.currentTime = inicio; } else saltou = false;
   filme.playbackRate = 1; vigia = setTimeout(() => { if (indo && filme.currentTime < inicio + .1) semVideo(); }, 2500);
   filme.play().catch((e) => { if (e.name !== 'AbortError' && indo) semVideo(); });
@@ -179,12 +179,11 @@ function anda() {
 }
 let pedidoQuadro = false;
 const marca = () => { if (!pedidoQuadro) { pedidoQuadro = true; requestAnimationFrame(anda); } };
-new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); quartos.forEach((x) => (x.loading = 'eager')); escuras.forEach((x) => (x.src = x.dataset.src)); carrega(); } }, { rootMargin: '1500px' }).observe(visita);
-// a tecla leva ao cômodo; no cômodo em que a pessoa já está, ela apaga e acende
-teclas.forEach((b, i) => (b.onclick = () => i === esta && !indo && quer === esta ? apagaOuAcende() : scrollTo({ top: visita.offsetTop + palco.clientHeight * (ABRE + (i + .4) * TRECHO), behavior: 'instant' })));
+new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); quartos.forEach((x) => (x.loading = 'eager')); carrega(); } }, { rootMargin: '1500px' }).observe(visita);
+teclas.forEach((b, i) => (b.onclick = () => scrollTo({ top: visita.offsetTop + palco.clientHeight * (ABRE + (i + .4) * TRECHO), behavior: 'instant' })));
 marcaComodo(0); addEventListener('scroll', marca, { passive: true }); addEventListener('resize', marca); anda();
 // lanterna: no escuro, o dedo ou o mouse ilumina
-for (const ev of ['pointermove', 'pointerdown']) porta.addEventListener(ev, (e) => { if (e.target.closest('button,.fala')) return; const r = porta.getBoundingClientRect(); breu.style.setProperty('--x', e.clientX - r.left + 'px'); breu.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
+porta.addEventListener('pointermove', (e) => { const r = porta.getBoundingClientRect(); breu.style.setProperty('--x', e.clientX - r.left + 'px'); breu.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
 
 /* ---------- antes e depois ---------- */
 document.querySelectorAll('.compara').forEach((c) => c.querySelector('input').addEventListener('input', (e) => c.style.setProperty('--p', e.target.value + '%')));
@@ -248,7 +247,7 @@ function mensagem() {
   casaToda();
   const fichas = lista().flatMap(([c, x]) => x.map((p) => {
     const b = novo('button', c === 'casa' ? p : `${COMODOS[c].nome}: ${p}`); b.type = 'button'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', `Tirar ${p} (${nomeDe(c)})`);
-    b.onclick = () => { marcados[c].delete(p); if (atual === c) abre(c); else pinta(); $('#detalhe').focus({ preventScroll: true }); }; return b;
+    b.onclick = () => { marcados[c].delete(p); if (!marcados[c].size) apagados.delete(c); if (atual === c) abre(c); else pinta(); $('#detalhe').focus({ preventScroll: true }); }; return b;
   }));
   if (!fichas.length) { const p = novo('p', 'Nada marcado ainda. '), a = novo('a', 'Escolha na casa'); a.href = '#inicio'; p.append(a, ' ou descreva abaixo.'); fichas.push(p); }
   $('#escolhidos').replaceChildren(...fichas);

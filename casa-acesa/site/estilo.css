@@ -38,7 +38,7 @@ h1 b{display:block;font-size:1.78em;font-weight:800;letter-spacing:-.035em;line-
 .convite{transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .abertura.perto .convite{opacity:0;transform:translateX(-24px);visibility:hidden}
 .casa::before{content:"";position:absolute;left:4%;right:0;bottom:3%;height:17%;background:radial-gradient(50% 50% at 50% 50%,#8a540080 0,#8a540000 100%);transform:rotate(-6deg);transition:opacity .6s .3s}.noite .casa::before{opacity:0}
-.casa{grid-area:1/2/3/3;position:relative;width:min(108%,calc(100svh - 64px));margin-right:calc(var(--lado)*-.8);aspect-ratio:1;justify-self:end;align-self:center;cursor:pointer;touch-action:manipulation}
+.casa{grid-area:1/2/4/3;position:relative;width:min(108%,calc(100svh - 64px));margin-right:calc(var(--lado)*-.8);aspect-ratio:1;justify-self:end;align-self:center;cursor:pointer;touch-action:manipulation}
 .casa img,.casa canvas{position:absolute;inset:0;width:100%;height:100%}
 .casa.viva img{visibility:hidden}
 .etiqueta{position:absolute;left:0;top:0;pointer-events:none;background:#fff;color:var(--tinta);font-weight:650;font-size:.95rem;line-height:1;padding:9px 12px;border-radius:8px;opacity:0;transition:opacity .15s}
@@ -60,8 +60,10 @@ h1 b{display:block;font-size:1.78em;font-weight:800;letter-spacing:-.035em;line-
 .quadro .caiu i::after{transform:translateY(17px);background:linear-gradient(#ef6a5b,#d13a2a);box-shadow:0 2px 0 #7f1b10}
 .quadro .geral i::after{background:linear-gradient(#ffd977,#f2ae15);box-shadow:0 2px 0 #9a6b00}
 .quadro .geral.caiu i::after{background:linear-gradient(#8b93a7,#687087);box-shadow:0 2px 0 #3d4459}
-.quadro button[aria-pressed=true]:not(.geral){background:var(--tinta);color:#fff}.quadro button[aria-pressed=true]:not(.geral) i{background:#000a}
+.quadro .aqui{background:var(--tinta);color:#fff}.quadro .aqui i{background:#000a}
 
+.dica{grid-area:3/1;margin-top:12px;font-size:1rem;font-weight:600}
+.atalho{position:absolute;left:50%;top:8px;z-index:3;transform:translateX(-50%);min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:var(--tinta);font-weight:650}.atalho:not(:focus-visible){opacity:0;pointer-events:none}
 .cabeca{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 40px;margin-bottom:clamp(28px,4vw,52px)}
 /* visita pela casa */
 .visita{position:relative;height:calc(var(--telas,5.25)*(100svh - 64px));background:var(--lamp)}
@@ -72,25 +74,18 @@ h1 b{display:block;font-size:1.78em;font-weight:800;letter-spacing:-.035em;line-
 .quarto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 .filme{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}.filme.pronta{visibility:visible}
 .quarto.agora{opacity:1}
-/* luz apagada: a foto escura entra por cima e o dedo vira lanterna */
-.apagada{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .16s}.apagada.agora{opacity:1}
-.breu{--x:62%;--y:34%;position:absolute;inset:0;background:radial-gradient(circle 30vmax at var(--x) var(--y),#060a1c00 0,#060a1c26 35%,#060a1ca6 75%,#060a1ccc 100%);transition:opacity .16s}
-.parede{position:absolute;right:var(--lado);top:clamp(16px,3.4vh,34px);width:76px;padding:8px 8px 9px;border:0;border-radius:12px;background:#f7f5ef;color:var(--tinta);font-weight:700;font-size:.88rem;box-shadow:0 2px 0 #c9c5b8,0 10px 24px #060a1c59;opacity:0;visibility:hidden;transition:opacity .25s}
-.acesa:not(.andando) .parede{opacity:1;visibility:visible}
-.parede i{position:relative;display:block;height:58px;margin-bottom:7px;border-radius:7px;background:linear-gradient(#fff 0 50%,#dcd8cb 50%);box-shadow:inset 0 0 0 1px #c9c5b8,inset 0 -4px 0 #bdb8a8}
-.parede i:after{content:"";position:absolute;left:50%;top:10px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#d5d0c1}
-.escuro .parede i{background:linear-gradient(#dcd8cb 0 50%,#fff 50%);box-shadow:inset 0 0 0 1px #c9c5b8,inset 0 4px 0 #bdb8a8}.escuro .parede i:after{background:#ff8a1f;box-shadow:0 0 8px 2px #ff8a1f99}
-.acesa .breu{opacity:0;transition:opacity .9s .9s}.acesa.escuro .breu{opacity:1}.acesa.mexeu .breu{transition:opacity .16s}
+.breu{--x:62%;--y:42%;position:absolute;inset:0;background:radial-gradient(circle 24vmax at var(--x) var(--y),#060a1c4d 0,#060a1cb8 45%,#060a1cf2 100%);transition:opacity .12s}
+.acesa .breu{opacity:0;transition:opacity .9s .9s}
 .falas{position:absolute;left:var(--lado);bottom:clamp(116px,17vh,160px);width:min(480px,calc(100% - 2*var(--lado)))}
 .fala{position:absolute;left:0;bottom:0;width:100%;padding:26px 28px 28px;border-radius:14px;background:#0d1838f0;color:#fff;visibility:hidden;transform:translateY(28px);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .acesa:not(.andando) .fala.agora{visibility:visible;transform:none;opacity:1}
 .fala h3{font-size:clamp(1.7rem,2.7vw,2.5rem)}.fala p{margin:12px 0 20px;color:#d5def5}
 .fala .botao{background:var(--lamp);color:var(--noite2)}.fala .botao[aria-pressed=true]{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px var(--lamp)}
-.fala :focus-visible,.interruptores :focus-visible,.parede:focus-visible{outline-color:#fff}
+.fala :focus-visible,.interruptores :focus-visible{outline-color:#fff}
 .interruptores{position:absolute;left:var(--lado);bottom:clamp(22px,4vh,40px);display:flex;gap:8px}
 .interruptores button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 10px;border:0;border-radius:10px;background:#0d1838f0;color:#fff;font-weight:600}
 .interruptores i{width:20px;height:34px;border-radius:5px;background:linear-gradient(#8b96b4 0 0) 50% 100%/100% 50% no-repeat #2b3761;border:3px solid #2b3761}
-.interruptores .agora{background:#fff;color:var(--tinta)}.interruptores button:not(.sem-luz) i{background:linear-gradient(var(--lamp) 0 0) 50% 0/100% 50% no-repeat #a86f00;border-color:#a86f00}
+.interruptores .agora{background:#fff;color:var(--tinta)}.acesa .interruptores .agora i,.interruptores .agora i{background:linear-gradient(var(--lamp) 0 0) 50% 0/100% 50% no-repeat #a86f00;border-color:#a86f00}
 .som{width:44px;height:44px;padding:9px;border:0;background:none;color:var(--tinta)}.som svg{display:block}.som .ondas,.som[aria-pressed=true] .mudo{display:none}.som[aria-pressed=true] .ondas{display:inline}
 
 /* antes e depois */
@@ -177,7 +172,7 @@ footer p{flex:1 1 320px}footer .marca{color:#fff}footer a{color:var(--lamp);padd
   .convite p{margin:12px 0 0;font-size:1.0625rem;max-width:none}.convite .botao{display:none}
   .abertura.perto .convite{opacity:1;transform:none;visibility:visible}
   .casa{width:calc(100% + 2*var(--lado) - 8px);max-width:640px;margin:0 calc(4px - var(--lado));align-self:center;flex:none;scroll-margin-top:64px}
-  .painel{order:3;margin-top:4px}.quadro{order:2;width:100%;margin-top:2px}.painel{margin-top:20px}
+  .painel{order:3;margin-top:4px}.quadro{order:2;width:100%;margin-top:2px}.dica{order:2;margin-top:10px;text-align:center;font-size:.95rem}.painel{margin-top:20px}
   .painel h2{font-size:2.2rem;margin:0 0 6px}.painel .voltar{float:right}
   .quadro{padding:4px;width:calc(100% + 24px);margin-inline:-12px}.quadro button{font-size:.75rem;letter-spacing:-.025em;font-weight:550}
   .falas{bottom:98px}.fala{padding:20px 20px 22px}.interruptores{right:var(--lado);gap:4px;bottom:20px}.interruptores button{flex:1 1 0;min-width:0;flex-direction:column;gap:5px;padding:7px 2px;font-size:.78rem}.interruptores i{width:18px;height:26px}

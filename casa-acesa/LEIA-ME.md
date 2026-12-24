@@ -26,4 +26,4 @@ Site estático em `site/`. Nome, WhatsApp, cômodos, problemas e aparelhos: `sit
 - Com vídeo bloqueado, internet lenta, economia de dados ou movimento reduzido, troca direto para a foto do cômodo.
 - Ao refazer o vídeo, usar outro nome de arquivo (cache de 1 dia).
 
-- Luz de cada cômodo: o interruptor do passeio (`#luz`) e a tecla do cômodo atual apagam e acendem. As fotos escuras `apagada-*.webp` saem de `fonte/apagada.py`; rode de novo se trocar uma foto.
+- Casinha da abertura: cada disjuntor apaga e acende o seu cômodo e o geral vale para todos (`vira` em `site/app.js`). Tocar no cômodo dentro da casa abre a lista de problemas.

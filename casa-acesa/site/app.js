@@ -77,17 +77,40 @@ const alvoCasa = $('#casa'), etiq = $('#etiqueta');
   abrindo = false; pinta();
 })();
 
-/* ---------- serviços ---------- */
-const itens = [...document.querySelectorAll('#lista article')];
-itens[0].classList.add('aberto');
-itens.forEach((a) => {
-  a.querySelector('button').onclick = () => {
-    const topo = a.getBoundingClientRect().top;
-    const estava = a.classList.contains('aberto'), largo = innerWidth > 860;
-    itens.forEach((o) => { const s = o === a && (largo || !estava); o.classList.toggle('aberto', s); o.querySelector('button').setAttribute('aria-expanded', String(s)); });
-    if (!largo) scrollBy({ top: a.getBoundingClientRect().top - topo, behavior: 'instant' });
-  };
-});
+/* ---------- sons (só depois que a pessoa liga) ---------- */
+let audio = null, som = false;
+$('#som').onclick = () => { som = !som; $('#som').setAttribute('aria-pressed', String(som)); if (som) { audio ??= new AudioContext(); audio.resume(); estalo(true); } };
+function estalo(liga) { // o clique seco de um interruptor
+  if (!som || !audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), b = audio.createBuffer(1, audio.sampleRate * .05, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 160) + (i > 900 ? .5 * (Math.random() * 2 - 1) * Math.exp(-(i - 900) / 90) : 0);
+  const f = audio.createBiquadFilter(), g = audio.createGain(); f.type = 'bandpass'; f.frequency.value = liga ? 2600 : 1500; f.Q.value = .8; g.gain.value = .5;
+  n.buffer = b; n.connect(f).connect(g).connect(audio.destination); n.start(t);
+}
+addEventListener('click', (e) => { if (e.target.closest('.quadro button,.fichas button,.aparelhos button,.avisos button,[data-caso]')) estalo(e.target.closest('button').getAttribute('aria-pressed') === 'true'); });
+
+/* ---------- visita: a rolagem anda pela casa e acende cada cômodo ---------- */
+const visita = $('#servicos'), palco = $('#palco'), porta = $('#porta'), breu = $('#breu');
+const quartos = [...porta.querySelectorAll('.quarto')], falas = [...porta.querySelectorAll('.fala')], teclas = [...$('#interruptores').children], N = quartos.length;
+let onde = -1, aceso = null, pedidoQuadro = false;
+quartos.forEach((q) => { new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { quartos.forEach((x) => (x.loading = 'eager')); o.disconnect(); } }, { rootMargin: '1200px' }).observe(visita); });
+function anda() {
+  pedidoQuadro = false;
+  const r = visita.getBoundingClientRect(), alt = palco.clientHeight, p = -r.top / alt; // em telas roladas
+  if (p < -1.2 || r.bottom < -alt) return;
+  const e = Math.min(1, Math.max(0, p / .8)), abre_ = suave ? Number(e > .3) : e * e * (3 - 2 * e);
+  porta.style.setProperty('--a', (1 - abre_).toFixed(4)); $('#entre').style.setProperty('--a', Math.min(1, abre_ * 2.2).toFixed(3));
+  const t = Math.max(0, p - .8), i = Math.min(N - 1, Math.floor(t)), dentro_ = t - i;
+  const luz = p > .72 && dentro_ > (i ? .16 : 0) && (i === N - 1 || dentro_ < .94);
+  if (!suave) quartos[i].style.setProperty('--z', (1.02 + Math.min(1, dentro_) * .13).toFixed(4));
+  if (i !== onde) { onde = i; [quartos, falas, teclas].forEach((l) => l.forEach((x, k) => x.classList.toggle('agora', k === i))); teclas.forEach((x, k) => (k === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); falas.forEach((f, k) => (f.inert = k !== i)); }
+  if (luz !== aceso) { if (aceso !== null && p > .5 && p < N + 1) estalo(luz); aceso = luz; porta.classList.toggle('acesa', luz); }
+}
+const marca = () => { if (!pedidoQuadro) { pedidoQuadro = true; requestAnimationFrame(anda); } };
+addEventListener('scroll', marca, { passive: true }); addEventListener('resize', marca); anda();
+teclas.forEach((b, i) => (b.onclick = () => scrollTo({ top: visita.offsetTop + palco.clientHeight * (.8 + i + .5), behavior: suave ? 'auto' : 'smooth' })));
+// lanterna: no escuro, o dedo ou o mouse ilumina
+porta.addEventListener('pointermove', (e) => { const r = porta.getBoundingClientRect(); breu.style.setProperty('--x', e.clientX - r.left + 'px'); breu.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
 
 /* ---------- antes e depois ---------- */
 document.querySelectorAll('.compara').forEach((c) => c.querySelector('input').addEventListener('input', (e) => c.style.setProperty('--p', e.target.value + '%')));
@@ -102,7 +125,7 @@ $('#avisos').append(...avisos);
 $('#revisao').onclick = () => { marcados.casa.add('Revisão geral da instalação'); pinta(); $('#pedido').scrollIntoView(); };
 function casaToda() {
   avisos.forEach((b) => b.setAttribute('aria-pressed', String(marcados.casa.has(b.dataset.sinal))));
-  document.querySelectorAll('[data-caso]').forEach((b) => { const s = marcados.casa.has(b.dataset.caso); b.setAttribute('aria-pressed', String(s)); b.textContent = s ? 'Está no seu pedido' : 'Quero resolver isso'; });
+  document.querySelectorAll('[data-caso]').forEach((b) => { const s = marcados.casa.has(b.dataset.caso); b.setAttribute('aria-pressed', String(s)); b.dataset.texto ??= b.textContent; b.textContent = s ? 'Está no seu pedido' : b.dataset.texto; });
   const n = avisos.filter((b) => marcados.casa.has(b.dataset.sinal)).length;
   $('#conta').textContent = n === 0 ? 'Nenhum sinal marcado.' : n === 1 ? '1 sinal marcado. Já vale olhar de perto.' : `${n} sinais marcados. Peça uma revisão antes que vire conserto.`;
 }

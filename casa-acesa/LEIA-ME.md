@@ -9,3 +9,9 @@ Site estático em `site/`. Nome, cidade, WhatsApp, cômodos, problemas e aparelh
   - `python casa.py saida 1400 48 todos` gera as luzes; `python monta.py saida ../site/assets/img` converte; copiar `saida/areas.json` para `site/assets/`.
   - `python casa.py fotos 900 40 perto` e `python disjuntor.py fotos 1000 40`, depois `python fotos.py fotos ../site/assets/img`.
 - Ao virar cliente real: tirar o `noindex` do `index.html`.
+
+## Fotos realistas e visita (23/12/2026)
+- `fonte/fotos_ia.py <folhas> site/assets/img`: corta as folhas geradas no ElevenLabs (seedream-5-lite e 5.5, 969 créditos), alinha a foto da casa com o 3D (`fonte/base/`), faz o recorte e conserta a tomada da cozinha. As folhas originais estão em `/mnt/project-files/casa-acesa/folhas-ia/`.
+- `site/casa.js` ilumina a foto: foto x (noite + circuitos ligados) / (noite + todos). As `luz-*.webp` ainda vêm do Blender.
+- `#servicos` é a visita: a porta abre com a rolagem, cada cômodo começa escuro (o dedo ou o mouse é a lanterna) e acende. Som desligado por padrão.
+- O disjuntor de "Por que o disjuntor cai?" continua em 3D.

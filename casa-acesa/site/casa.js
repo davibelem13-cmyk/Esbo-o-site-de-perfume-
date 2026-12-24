@@ -1,11 +1,14 @@
-// A casa: uma imagem por circuito de luz, somadas na placa de vídeo.
+// A casa: a foto com tudo aceso, escurecida ponto a ponto pela luz de cada circuito.
+// foto x (noite + circuitos ligados) / (noite + todos os circuitos)
 // Cada circuito tem um brilho de 0 a 1 que o site controla.
 export const CIRCUITOS = ['quarto', 'banheiro', 'sala', 'cozinha', 'laje', 'fachada'];
 const VS = 'attribute vec2 p;varying vec2 u;void main(){u=p*vec2(.5,-.5)+.5;gl_Position=vec4(p,0.,1.);}';
-const FS = `precision highp float;varying vec2 u;uniform sampler2D n,r,l0,l1,l2,l3,l4,l5;uniform float b[6];uniform vec3 z;
+const FS = `precision highp float;varying vec2 u;uniform sampler2D f,r,l0,l1,l2,l3,l4,l5,n;uniform float b[6];uniform vec3 z;
 vec3 q(sampler2D t,vec2 v){vec3 c=texture2D(t,v).rgb;return pow(c,vec3(2.4))*3.;}
 void main(){vec2 v=(u-.5)/z.z+z.xy;float a=texture2D(r,v).r;
-vec3 c=q(n,v)*.8+q(l0,v)*b[0]+q(l1,v)*b[1]+q(l2,v)*b[2]+q(l3,v)*b[3]+q(l4,v)*b[4]+q(l5,v)*b[5];
+vec3 N=q(n,v)*.42+.004,a0=q(l0,v),a1=q(l1,v),a2=q(l2,v),a3=q(l3,v),a4=q(l4,v),a5=q(l5,v);
+vec3 k=(N+a0*b[0]+a1*b[1]+a2*b[2]+a3*b[3]+a4*b[4]+a5*b[5])/(N+a0+a1+a2+a3+a4+a5);
+vec3 c=-log(1.-min(pow(texture2D(f,v).rgb,vec3(2.2)),vec3(.985)))/1.55*k;
 vec2 e=smoothstep(vec2(0.),vec2(.04),u)*smoothstep(vec2(0.),vec2(.04),1.-u);float m=mix(1.,e.x*e.y,clamp((z.z-1.)*3.,0.,1.));
 gl_FragColor=vec4(pow(clamp(1.-exp(-c*1.55),0.,1.),vec3(1./2.2)),a)*m;gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(gl_FragColor.a));}`;
 
@@ -14,7 +17,7 @@ const carrega = (src) => new Promise((ok, nao) => { const i = new Image(); i.onl
 export async function criaCasa(tela, areas, suave) {
   const gl = tela.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return null;
-  const imgs = await Promise.all(['luz-noite', 'recorte', ...CIRCUITOS.map((c) => 'luz-' + c)].map((n) => carrega(`assets/img/${n}.webp`)));
+  const imgs = await Promise.all(['casa-foto', 'recorte-foto', ...CIRCUITOS.map((c) => 'luz-' + c), 'luz-noite'].map((n) => carrega(`assets/img/${n}.webp`)));
   let U;
   const monta = () => {
     const pr = gl.createProgram();
@@ -23,7 +26,7 @@ export async function criaCasa(tela, areas, suave) {
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p');
     gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
-    ['n', 'r', 'l0', 'l1', 'l2', 'l3', 'l4', 'l5'].forEach((n, i) => {
+    ['f', 'r', 'l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'n'].forEach((n, i) => {
       gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, imgs[i]);

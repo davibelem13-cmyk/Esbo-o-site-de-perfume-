@@ -1,7 +1,6 @@
 // Tudo o que muda quando os dados reais chegarem fica aqui.
 export const LOJA = {
   nome: 'Casa Acesa',            // provisório
-  cidade: 'Belém do São Francisco',
   whatsapp: '5587991704414',     // provisório: número do David
 };
 

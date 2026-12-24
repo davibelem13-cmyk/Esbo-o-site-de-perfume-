@@ -1,6 +1,6 @@
 # Casa Acesa (eletricista)
 
-Site estático em `site/`. Nome, cidade, WhatsApp, cômodos, problemas e aparelhos: `site/config.js` (nome e cidade também em `site/index.html`).
+Site estático em `site/`. Nome, WhatsApp, cômodos, problemas e aparelhos: `site/config.js` (nome e área atendida também em `site/index.html`).
 
 - `site/casa.js`: soma na placa de vídeo uma imagem por circuito de luz (`assets/img/luz-*.webp`). Sem WebGL aparece a foto `casa-acesa.webp`.
 - `site/app.js`: quadro de disjuntores, problemas por cômodo, serviços, disjuntor, casa ou rua e mensagem do WhatsApp.

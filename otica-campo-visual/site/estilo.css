@@ -35,11 +35,10 @@ section,footer{scroll-margin-top:0}
 .jogo{height:100svh;min-height:600px;overflow:hidden;background:#04143f;color:#fff;user-select:none;-webkit-user-select:none}
 .jogo>canvas{position:absolute;inset:0;width:100%;height:100%}
 .jogo::after{content:"";position:absolute;inset:auto 0 0;height:210px;background:linear-gradient(transparent,rgba(3,10,38,.86) 72%);pointer-events:none}
-.intro{position:fixed;inset:0 0 auto;height:100svh;z-index:20;background:#04091f;color:#fff;overflow:hidden}
+.intro{position:fixed;inset:0 0 auto;height:100svh;z-index:20;background:radial-gradient(circle at 50% 42%,#0b46b8,#06237a 45%,#030b2c);color:#fff;overflow:hidden}
 .em-intro #vista{opacity:0}#vista{transition:opacity .5s}.em-intro .armacoes{z-index:21;clip-path:circle(0);pointer-events:none}.em-intro .armacoes>:not(.visor){opacity:0}.armacoes>:not(.visor){transition:opacity .6s .15s}
-.intro video,.intro .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.intro .foto,.intro video{opacity:0}.intro .foto{transition:opacity .4s}.intro.foto-pronta .foto,.intro.toca video{opacity:1}
+.selo{position:absolute;left:50%;top:50%;width:min(80vw,68svh,620px);aspect-ratio:1;margin:calc(min(80vw,68svh,620px)/-2) 0 0 calc(min(80vw,68svh,620px)/-2)}.selo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.selo .disco,.selo .nome,.selo .anel{opacity:0}.selo .disco{transform-origin:544px 544px}.selo .anel{stroke-dasharray:1.002;stroke-dashoffset:1}.selo .raios{transform-origin:540px 338px}
 
-.intro::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(1,6,26,.82) 78%);transition:opacity .45s;pointer-events:none}.intro.vai::after{opacity:0}
 #pular{position:absolute;right:var(--lado);top:max(22px,env(safe-area-inset-top));min-height:46px;padding:8px 20px;border:2px solid rgba(255,255,255,.75);border-radius:23px;background:rgba(3,10,38,.35);color:#fff;font-weight:650;cursor:pointer}
 .topo{transition:opacity .6s .15s}.em-intro .topo{opacity:0;pointer-events:none}
 .jogo::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:52%;background:linear-gradient(rgba(2,40,140,.62) 45%,transparent);pointer-events:none}
@@ -167,3 +166,10 @@ tbody td{padding:.08em 0 .12em;font-weight:800;font-size:clamp(1.5rem,7.6vw,8rem
  .cartao .acoes{gap:12px 24px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.js .foca{filter:none;opacity:1}}
+
+/* checape de 25/12 */
+.credito{right:var(--lado)}
+@media (max-width:860px){.camera{margin-top:-8px}}
+@media (min-width:600px) and (max-width:860px) and (min-height:700px){.armacoes{min-height:100svh}}
+@media (max-width:359px){.papel button{font-size:.7rem;padding:4px 2px;margin-left:-2px;letter-spacing:-.02em}.papel .on{margin-left:-2px}}
+@media (max-height:500px) and (min-width:560px){.selo{--l:min(80vw,86svh)}#vista{left:auto;right:var(--lado);translate:none;bottom:8px}.camera{width:min(56vw,calc(88svh*.8));min-width:0;margin:8px auto 0}.espelho,.espelho.sua{border-radius:24px}.compara{max-height:none}}

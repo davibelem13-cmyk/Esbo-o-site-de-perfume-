@@ -72,45 +72,46 @@ if (!calmo) {
 }
 document.addEventListener('click', (e) => { if (e.target.closest('a[href="#armacoes"]')) { e.preventDefault(); scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); } });
 
-/* A entrada pelo olho: a câmera avança até a pupila e o site já está lá dentro. Toca toda vez que o site é aberto; só não toca em link direto para outra parte (#provador etc.). */
+/* A abertura: o olho da logo abre, a logo se completa e entra em foco, e a câmera entra pela pupila, onde o site já está. Toca toda vez que o site é aberto; só não toca em link direto para outra parte (#provador etc.). */
 const intro = $('#intro'), html = document.documentElement, palco = $('#armacoes'), vis = $('.visor');
 let avisaAberta; const aberta = new Promise((ok) => { avisaAberta = ok; }); // o que não aparece na abertura espera ela terminar
-// Pupila no vídeo, a cada quadro a partir do 48: centro (fração da altura, a partir do meio) e raio (fração da altura). Medida com fonte/pupila.py.
-const PUPILA = [[0.0021,0.0083,0.1419],[0.0003,0.0079,0.1435],[-0.0024,0.0071,0.1458],[-0.0059,0.0059,0.1488],[-0.0094,0.0043,0.1523],[-0.0116,0.0026,0.1562],[-0.0116,0.0011,0.1603],[-0.0098,0.0002,0.1646],[-0.008,-0.0001,0.1688],[-0.0073,-0.0001,0.1728],[-0.0073,-0.0001,0.1764],[-0.0075,-0.0002,0.1798],[-0.0073,-0.0011,0.1833],[-0.0069,-0.0029,0.187],[-0.0063,-0.006,0.1911],[-0.0058,-0.0102,0.1957],[-0.0059,-0.0148,0.2009],[-0.0068,-0.0192,0.2066],[-0.0082,-0.023,0.2125],[-0.0095,-0.0257,0.2188],[-0.0097,-0.0277,0.2257],[-0.0091,-0.0294,0.2334],[-0.0086,-0.0313,0.2423],[-0.0096,-0.0332,0.2526],[-0.0128,-0.0352,0.2644],[-0.0175,-0.0375,0.2777],[-0.0231,-0.0403,0.2921],[-0.0283,-0.0436,0.3077],[-0.0324,-0.047,0.324],[-0.0351,-0.0505,0.3414],[-0.0367,-0.0543,0.36],[-0.0385,-0.059,0.3804],[-0.0416,-0.065,0.4031],[-0.0464,-0.0731,0.4286],[-0.0525,-0.0833,0.457],[-0.0587,-0.0952,0.488],[-0.0642,-0.1073,0.5208],[-0.0695,-0.119,0.5554],[-0.0769,-0.133,0.5958],[-0.0861,-0.1507,0.6446],[-0.0972,-0.1761,0.7072],[-0.1056,-0.2025,0.7709],[-0.1123,-0.2266,0.8256]];
-function pupila(q) { const k = lim(q - 48, 0, PUPILA.length - 1), i = Math.min(Math.floor(k), PUPILA.length - 2), f = k - i, a = PUPILA[i], b = PUPILA[i + 1], alem = Math.max(0, q - 48 - PUPILA.length + 1); return [0, 1, 2].map((n) => a[n] + (b[n] - a[n]) * f + (n === 2 ? alem * .13 : 0)); }
-function abrePalco(q, t) { // q: quadro do vídeo; t: segundos desde que o site apareceu na pupila
-  const w = innerWidth, h = intro.clientHeight, alt = Math.max(h, w / (w / h < .6 ? .6 : 16 / 9)), [px, py, r] = pupila(q), x = w / 2 + px * alt, y = h / 2 + py * alt, e = 1 - (1 - lim(t / 1.5, 0, 1)) ** 4;
-  palco.style.clipPath = `circle(${r * alt * .965}px at ${x}px ${y}px)`; palco.style.opacity = lim((q - 49) / 9, 0, 1);
-  const b = abrePalco.b, z = .2 + .8 * e; vis.style.transform = `translate(${(x - b[0]) * (1 - e)}px,${(y - b[1]) * (1 - e)}px) scale(${z})`; return r;
-}
+const ABRE = [.25, .95], MERGULHA = 2.35, DURA = 1.15; // segundos: olho abrindo, início e duração do mergulho
+const faixa = (t, a, b) => lim((t - a) / (b - a), 0, 1), sai = (k) => 1 - (1 - k) ** 3;
 function fimIntro(corta) {
-  if (fimIntro.ok) return; fimIntro.ok = 1;
-  palco.style.clipPath = palco.style.opacity = ''; html.classList.remove('em-intro'); intro.remove(); if (corta) { vis.style.transform = ''; palco.animate([{ opacity: 0 }, { opacity: 1 }], 350); } setTimeout(avisaAberta, corta ? 400 : 900);
+  if (fimIntro.ok) return; fimIntro.ok = 1; palco.style.clipPath = ''; html.classList.remove('em-intro'); intro.remove(); vis.style.transform = '';
+  if (corta) palco.animate([{ opacity: 0 }, { opacity: 1 }], 350); setTimeout(avisaAberta, corta ? 400 : 700);
 }
 function comecaIntro() {
   let sem = 0; try { sem = sessionStorage.semAbertura; } catch {} // chave usada só nos testes
   const direto = location.hash && location.hash !== '#armacoes';
   if (!direto) { try { history.scrollRestoration = 'manual'; } catch {} scrollTo(0, 0); } // recarregar no meio da página também começa pela abertura
   if (sem || direto) { intro.remove(); fimIntro.ok = 1; html.classList.remove('em-intro'); return avisaAberta(); }
-  const v = intro.querySelector('video'), olho = intro.querySelector('.foto'); let rodando = 0;
-  if (calmo) { $('#pular').addEventListener('click', () => fimIntro(true)); Promise.race([olho.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]).then(() => { intro.classList.add('foto-pronta'); setTimeout(() => fimIntro(true), 1700); }); return; } // celular com animações reduzidas: o olho aparece e o site entra, sem o mergulho
-  v.src = innerWidth / innerHeight < .6 ? 'assets/pupila-cel.mp4' : 'assets/pupila-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
-  const vai = (semVideo) => { // o relógio é o do vídeo; se ele não toca, a própria foto aproxima no mesmo ritmo
-    if (rodando || fimIntro.ok) return; rodando = 1; intro.classList.add('vai'); const b = vis.getBoundingClientRect(); abrePalco.b = [b.left + b.width / 2, b.top + b.height / 2]; let t0 = 0, r0 = 0, ult = 0, qa = 0;
-    requestAnimationFrame(function anda(t) {
-      if (fimIntro.ok && !r0) return; t0 ||= t; if (!semVideo && !v.ended && v.currentTime !== ult) { ult = v.currentTime; t0 = t - ult * 1000; } // entre dois quadros do vídeo, segue pelo relógio
-      const q = qa = Math.max(qa, Math.min((t - t0) * .06 + (semVideo ? 44 : 0), semVideo || v.ended ? 1e4 : ult * 60 + 3)); if (q >= 49) r0 ||= t;
-      if (fimIntro.ok) { const e = 1 - (1 - lim((t - r0) / 1500, 0, 1)) ** 4, [x, y] = fim0; vis.style.transform = e < 1 ? `translate(${x * (1 - e)}px,${y * (1 - e)}px) scale(${.2 + .8 * e})` : ''; if (e < 1) requestAnimationFrame(anda); return; }
-      const r = abrePalco(q, r0 ? (t - r0) / 1000 : 0); if (semVideo) { const [px, py] = pupila(q), k = r / .1202; olho.style.transform = `translate(${px * 100}vh,${py * 100}vh) scale(${k})`; }
-      if (q >= 97) { const p = pupila(q), alt = Math.max(intro.clientHeight, innerWidth / (innerWidth / intro.clientHeight < .6 ? .6 : 16 / 9)); fim0 = [innerWidth / 2 + p[0] * alt - abrePalco.b[0], intro.clientHeight / 2 + p[1] * alt - abrePalco.b[1]]; fimIntro(); }
-      requestAnimationFrame(anda);
-    });
-  }; let fim0 = [0, 0];
-  v.addEventListener('playing', () => { const mostra = () => { intro.classList.add('toca'); vai(); }; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(mostra) : setTimeout(mostra, 60); }, { once: true });
-  const semVideo = () => { if (!rodando) { v.pause(); vai(true); } }, pula = () => fimIntro(true); $('#pular').addEventListener('click', pula); addEventListener('scroll', () => { if (scrollY > 80) pula(); }, { passive: true });
-  const espera = (p, ms) => Promise.race([p.catch(() => {}), new Promise((ok) => setTimeout(ok, ms))]);
-  // o olho só aparece inteiro, e o tempo da logo conta a partir daí; a foto dos óculos precisa estar pronta antes do mergulho
-  espera(olho.decode(), 4000).then(() => { intro.classList.add('foto-pronta'); setTimeout(() => { if (fimIntro.ok) return; Promise.all([espera($('#visorFoto').decode(), 4000), v.readyState >= 3 ? 0 : espera(new Promise((ok) => v.addEventListener('canplay', ok, { once: true })), 3500)]).then(() => { v.play().catch(semVideo); setTimeout(semVideo, 1500); setTimeout(() => { if (!fimIntro.ok) pula(); }, 6000); }); }, 350); });
+  const q = (c) => intro.querySelector(c), selo = q('.selo'), aro = q('.aro'), disco = q('.disco'), anel = q('.anel'), nome = q('.nome'), pup = q('.pupila'), raios = q('.raios'), brilho = q('.brilho');
+  const olho = (k) => { // k: 0 fechado, 1 aberto como na logo
+    const c = 338 - 176 * k + 22 * (1 - k), b = 338 + 158 * k + 26 * (1 - k), f = `M284 338Q540 ${2 * (338 - 114 * k) - 338 + 24 * (1 - k)} 796 338Q540 ${2 * (338 + 114 * k) - 338 + 26 * (1 - k)} 284 338Z`;
+    q('.fenda').setAttribute('d', f); q('.branco').setAttribute('d', f); q('.sombra').setAttribute('d', `M284 338Q540 ${130 + 232 * (1 - k)} 796 338Q540 ${200 + 172 * (1 - k)} 284 338Z`);
+    q('.cima').setAttribute('d', `M266 326Q540 ${2 * c - 356} 816 326Q540 ${2 * c - 288} 266 326Z`); q('.baixo').setAttribute('d', `M264 352Q540 ${2 * b - 346} 818 352Q540 ${2 * b - 374} 264 352Z`);
+  };
+  const parada = () => { olho(1); disco.style.opacity = nome.style.opacity = anel.style.opacity = 1; anel.style.strokeDashoffset = 0; };
+  $('#pular').addEventListener('click', () => fimIntro(true)); addEventListener('scroll', () => { if (scrollY > 80) fimIntro(true); }, { passive: true });
+  if (calmo) { parada(); setTimeout(() => fimIntro(true), 1800); return; } // celular com animações reduzidas: a logo aparece parada e o site entra
+  const pronta = Promise.race([$('#visorFoto').decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 3500))]); let pode = 0, t0 = 0, ant = 0, t = 0, de; pronta.then(() => { pode = 1; });
+  olho(0); requestAnimationFrame(function anda(agora) {
+    if (fimIntro.ok) return; t0 ||= ant = agora; t += Math.min(50, agora - ant) / 1000; ant = agora; if (!pode) t = Math.min(t, MERGULHA); // o mergulho espera a foto dos óculos; um engasgo não pula pedaço
+    const ab = faixa(t, ...ABRE), k = ab < 1 ? sai(ab) : 1, dc = sai(faixa(t, .7, 1.35)), tx = sai(faixa(t, 1.05, 1.75));
+    if (t < MERGULHA + .1) {
+      olho(k); disco.style.opacity = dc; disco.style.transform = `scale(${.55 + .45 * dc})`; { const g = sai(faixa(t, .75, 1.6)); anel.style.strokeDashoffset = 1 - g; anel.style.opacity = g ? 1 : 0; }
+      nome.style.opacity = tx; nome.style.filter = tx < 1 ? `blur(${(1 - tx) * 14}px)` : ''; pup.setAttribute('r', 74 - 28 * sai(faixa(t, .6, 1.3))); raios.style.transform = `rotate(${-50 * (1 - sai(faixa(t, .4, 1.7)))}deg)`;
+      selo.style.transform = `scale(${1.14 - .14 * sai(faixa(t, 0, 2))})`;
+    }
+    if (t >= MERGULHA) { // a pupila cresce até virar a tela inteira
+      if (!de) { const b = selo.getBoundingClientRect(), v = vis.getBoundingClientRect(); de = { x: b.left + b.width * 540 / 1088, y: b.top + b.height * 338 / 1088, r: b.width * 46 / 1088, vw: v.width, vx: v.left + v.width / 2, vy: v.top + v.height / 2, max: Math.hypot(innerWidth, intro.clientHeight) }; selo.style.transformOrigin = `${540 / 10.88}% ${338 / 10.88}%`; brilho.style.opacity = 0; }
+      const p = faixa(t, MERGULHA, MERGULHA + DURA), z = Math.pow(de.max / de.r, p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2), m = p * p * (3 - 2 * p), x = de.x + (de.vx - de.x) * m, y = de.y + (de.vy - de.y) * m, r = de.r * z, e = sai(faixa(p, .12, 1));
+      selo.style.transform = `translate(${x - de.x}px,${y - de.y}px) scale(${z})`; nome.style.opacity = 1 - faixa(p, .1, .4); palco.style.clipPath = `circle(${r * .985}px at ${x}px ${y}px)`; palco.style.opacity = faixa(p, .1, .42); vis.style.transform = `translate(${(x - de.vx) * (1 - e)}px,${(y - de.vy) * (1 - e)}px) scale(${Math.min(.16 + .84 * e, r * 1.75 / de.vw)})`;
+      if (p === 1) { palco.style.opacity = ''; return fimIntro(); }
+    }
+    requestAnimationFrame(anda);
+  });
 }
 
 /* ---------- Armações ---------- */
@@ -129,7 +130,7 @@ function olha(l, de = 1) { est.lado = l; giro.classList.toggle('de-lado', l); $(
 const mostra3d = (entra) => { const cor = est.cor; return tres.mostra({ id: cor, sol: est.sol, entra }).catch(() => { if (est.cor === cor) vis.classList.remove('tres'); }); }; // sem o 3D desta peça, a foto volta
 aberta.then(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(async () => { // só depois da abertura, para ela não travar
   try {
-    const { criaVisor } = await import(String('./visor3d.js')), tela = $('#tres'), v = criaVisor(tela, giro, { parado: calmo, virou: (l) => { if (l !== est.lado) olha(l); } }); tela.addEventListener('caiu', () => { tres = null; vis.classList.remove('tres'); });
+    const { criaVisor } = await import('./visor3d.js'), tela = $('#tres'), v = criaVisor(tela, giro, { parado: calmo, virou: (l) => { if (l !== est.lado) olha(l); } }); tela.addEventListener('caiu', () => { tres = null; vis.classList.remove('tres'); });
     let certo; do { tres = v; certo = est.cor; const ok = await mostra3d(false); if (ok) vis.classList.add('tres'); } while (certo !== est.cor); if (est.lado) v.vai(true);
   } catch { tres = null; }
 }, { timeout: 1500 }), calmo ? 0 : 1600));

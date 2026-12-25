@@ -1,4 +1,4 @@
-import { MODELOS, CORES, CORES_DO_TIPO, VISTA, acha, centro } from './modelos.js';
+import { MODELOS, CORES, CORES_DO_TIPO, VISTA, acha, centro, camera } from './modelos.js';
 const $ = (s) => document.querySelector(s), L = window.LOJA, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
 const est = { modelo: 'redondo', cor: 'tartaruga', sol: false, lente: 0 };
@@ -10,11 +10,11 @@ let armacao = null; // { m, img, path }
 
 const abre = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => pronto(i).then(ok); i.onerror = no; i.src = `assets/fotos/${n}.webp`; });
 
-/* ---------- Abertura: a rua fora de foco ---------- */
+/* ---------- A rua fora de foco ---------- */
 const LARG = 1600, ALT = 900, NIVEIS = [.5, 1, 1.5, 2, 3, 4, 5, 6];
 const ACHADOS = [{ id: 'gato', x: 788, y: 385, nome: 'o gato no fio' }, { id: 'pipa', x: 947, y: 378, nome: 'a pipa' }, { id: 'onibus', x: 1182, y: 645, nome: 'para onde vai o ônibus' }];
 const rua = $('#rua'), rx = rua.getContext('2d'), pega = $('#oculos'), borradas = {};
-let nitida, W = 0, H = 0, esc = 1, dpr = 1, pos = { x: 1.35, y: .6 }, vista = .5, pedido = 0, ruaVisivel = true, chegou = false, aproxima = 1, giro = 0;
+let nitida, W = 0, H = 0, esc = 1, dpr = 1, pos = { x: 1.35, y: .6 }, vista = .5, pedido = 0, ruaVisivel = false, chegou = false;
 const borra = (g) => (borradas[g] ??= (() => { const b = {}; abre('rua-' + String(g).replace('.', '')).then((i) => { b.img = i; pinta(); }).catch(() => {}); return b; })());
 function mede() {
   const b = rua.getBoundingClientRect(); if (b.width === W && Math.abs(b.height - H) < 90) return; // a barra do navegador no celular não redesenha
@@ -25,33 +25,25 @@ function pinta() { if (!pedido) pedido = requestAnimationFrame(quadro); }
 function quadro() {
   pedido = 0; if (!ruaVisivel) return;
   const alvo = chegou ? lim(pos.x, 0, 1) : .5; vista = calmo ? alvo : vista + (alvo - vista) * .14; if (Math.abs(alvo - vista) > .0006) pinta();
-  const px = pos.x * W, py = pos.y * H, dx = -(LARG * esc - W) * vista, dy = (H - ALT * esc) / 2, lw = larguraOculos(), mm = lw / VISTA.w * aproxima, cena = (im) => rx.drawImage(im, dx, dy, LARG * esc, ALT * esc);
+  const px = pos.x * W, py = pos.y * H, dx = -(LARG * esc - W) * vista, dy = (H - ALT * esc) / 2, lw = larguraOculos(), mm = lw / VISTA.w, cena = (im) => rx.drawImage(im, dx, dy, LARG * esc, ALT * esc);
   rx.setTransform(dpr, 0, 0, dpr, 0, 0); rx.imageSmoothingQuality = 'high';
   const g = +$('#grau').value, k = NIVEIS.findIndex((n) => n >= g), b = borra(NIVEIS[k]), a = k ? borra(NIVEIS[k - 1]) : b, base = a.img || b.img || borradas[3]?.img; if (!base) return;
   cena(base); if (a.img && b.img && a !== b) { rx.globalAlpha = (g - NIVEIS[k - 1]) / (NIVEIS[k] - NIVEIS[k - 1]); cena(b.img); rx.globalAlpha = 1; }
   if (armacao && nitida) {
-    rx.save(); rx.translate(px, py); rx.rotate(giro); rx.scale(mm, mm); rx.save(); rx.clip(armacao.path); rx.scale(1 / mm, 1 / mm); rx.rotate(-giro); rx.translate(-px, -py); cena(nitida);
+    rx.save(); rx.translate(px, py); rx.scale(mm, mm); rx.save(); rx.clip(armacao.path); rx.scale(1 / mm, 1 / mm); rx.translate(-px, -py); cena(nitida);
     if (est.sol) { rx.fillStyle = 'rgba(10,30,36,.5)'; rx.fillRect(0, 0, W, H); } rx.restore();
     const v = rx.createLinearGradient(-60, -30, 40, 30); v.addColorStop(0, 'rgba(190,225,255,.17)'); v.addColorStop(.3, 'rgba(190,225,255,.03)'); v.addColorStop(1, 'rgba(120,255,210,.06)'); rx.fillStyle = v; rx.fill(armacao.path);
-    if (aproxima < 1.05) rx.shadowColor = 'rgba(2,8,40,.6)'; rx.shadowBlur = 20 * dpr; rx.shadowOffsetY = 11 * dpr; rx.drawImage(armacao.img, -VISTA.w / 2, -VISTA.h / 2, VISTA.w, VISTA.h); rx.restore();
+    rx.shadowColor = 'rgba(2,8,40,.6)'; rx.shadowBlur = 20 * dpr; rx.shadowOffsetY = 11 * dpr; rx.drawImage(armacao.img, -VISTA.w / 2, -VISTA.h / 2, VISTA.w, VISTA.h); rx.restore();
     const cx = centro(armacao.m) * mm;
     if (chegou) for (const c of ACHADOS) if (!c.ok && [-1, 1].some((s) => Math.hypot(c.x * esc + dx - px - s * cx, c.y * esc + dy - py) < 16 * mm)) { c.ok = 1; $('#a-' + c.id).classList.add('sim'); }
   }
   const h = lw * VISTA.h / VISTA.w; pega.style.width = lw + 'px'; pega.style.height = h + 'px'; pega.style.transform = `translate(${px - lw / 2}px,${py - h / 2}px)`;
 }
 function poe(x, y) { pos.x = lim(x, .03, .97); pos.y = lim(y, .24, .86); pinta(); }
-let entrou = false;
-const lugar = () => ({ x: W < 700 ? .48 : .5, y: W < 700 ? .6 : .64 });
-function poseDaLente(fim) { // k = 0: a lente cobre a tela inteira; k = 1: óculos no lugar
-  const mm = larguraOculos() / VISTA.w, raio = Math.min(...armacao.m.forma.map((p) => Math.hypot(...p))), Z = Math.hypot(W, H) / 2 / (raio * mm) * 1.12, c = centro(armacao.m) * mm;
-  return (k) => { const e = 1 - (1 - k) ** 3.4, d = 1 - e; aproxima = Z ** d; giro = -.16 * Math.sin(Math.PI * Math.min(1, e * 1.02)) * d ** .5; const lx = .5 * W * d + (fim.x * W - c) * e, ly = .5 * H * d + fim.y * H * e; pos.x = (lx + c * aproxima * Math.cos(giro)) / W; pos.y = (ly + c * aproxima * Math.sin(giro)) / H; pinta(); };
-}
-let avisaAberta; const aberta = new Promise((ok) => { avisaAberta = ok; }); // tudo que pesa (3D, outros graus de desfoque) espera a abertura terminar
-function entra(daLente) { // a câmera já está dentro da lente esquerda; os óculos recuam até o lugar e a rua em volta perde o foco
-  if (entrou) return; entrou = true; const fim = lugar(); if (calmo || !armacao || !nitida) { chegou = true; avisaAberta(); return poe(fim.x, fim.y); }
-  if (!daLente) { aproxima = 1; giro = 0; pos.x = 1.35; let t0 = 0; return requestAnimationFrame(function anda(t) { t0 ||= t; const k = lim((t - t0) / 1100, 0, 1), e = 1 - (1 - k) ** 3; if (chegou) return avisaAberta(); pos.x = 1.35 + (fim.x - 1.35) * e; pos.y = fim.y; pinta(); if (k < 1) requestAnimationFrame(anda); else { chegou = true; avisaAberta(); } }); } // sem a abertura, os óculos só deslizam da direita
-  let t0 = 0; const poeEm = poseDaLente(fim);
-  poeEm(0); (function anda(t) { if (chegou) { aproxima = 1; giro = 0; avisaAberta(); return pinta(); } t0 ||= t; const k = lim((t - t0 - 90) / 1500, 0, 1); poeEm(k); if (k < 1) requestAnimationFrame(anda); else { aproxima = 1; giro = 0; chegou = true; avisaAberta(); poe(fim.x, fim.y); } })(performance.now());
+let entrou = false; const lugar = () => ({ x: W < 700 ? .48 : .5, y: W < 700 ? .6 : .64 });
+function entra() { // os óculos deslizam da direita quando a rua aparece na tela
+  if (entrou) return; entrou = true; const fim = lugar(); if (calmo) { chegou = true; return poe(fim.x, fim.y); } let t0 = 0; pos.y = fim.y;
+  requestAnimationFrame(function anda(t) { if (chegou) return; t0 ||= t; const k = lim((t - t0) / 1200, 0, 1); pos.x = 1.35 + (fim.x - 1.35) * (1 - (1 - k) ** 3); pinta(); if (k < 1) requestAnimationFrame(anda); else chegou = true; });
 }
 let g0 = null; pega.addEventListener('pointerdown', (e) => { chegou = true; g0 = [e.clientX - pos.x * W, e.clientY - pos.y * H]; pega.setPointerCapture(e.pointerId); });
 pega.addEventListener('pointermove', (e) => { if (g0) poe((e.clientX - g0[0]) / W, (e.clientY - g0[1]) / H); });
@@ -59,26 +51,52 @@ for (const n of ['pointerup', 'pointercancel']) pega.addEventListener(n, () => {
 pega.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, -.03], ArrowDown: [0, .03] }[e.key]; if (d) { e.preventDefault(); chegou = true; poe(pos.x + d[0], pos.y + d[1]); } });
 $('#grau').addEventListener('input', (e) => { $('#grauV').textContent = (+e.target.value).toFixed(2).replace('.', ','); pinta(); });
 $('#achados').innerHTML = '<li><strong>Ache na rua:</strong></li>' + ACHADOS.map((a) => `<li id="a-${a.id}">${a.nome}</li>`).join('');
-new IntersectionObserver(([e]) => { ruaVisivel = e.isIntersecting; $('.flutua').classList.toggle('ve', !e.isIntersecting); if (ruaVisivel) pinta(); }).observe($('.marco')); // a abertura fica presa atrás da folha das armações, então quem avisa é o marco
+new IntersectionObserver(([e]) => { ruaVisivel = e.isIntersecting; if (ruaVisivel) pinta(); }).observe($('#jogo'));
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); borra(3); abre('rua').then((i) => { nitida = i; pinta(); }).catch(() => {}); NIVEIS.forEach((n, i) => setTimeout(() => borra(n), 300 + i * 90)); } }, { rootMargin: '900px' }).observe($('#jogo')); // as fotos da rua só são baixadas quando a pessoa chega perto
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); (function espera() { armacao && nitida ? entra() : setTimeout(espera, 80); })(); } }, { threshold: .35 }).observe($('#jogo'));
+new IntersectionObserver(([e]) => $('.flutua').classList.toggle('ve', !e.isIntersecting)).observe($('.marco'));
 
-/* A entrada pelo olho: toca uma vez por visita. ?abertura no endereço mostra de novo. */
-const intro = $('#intro'), html = document.documentElement;
-let pulou = false; const pronta = (ms) => new Promise((ok) => { const t0 = performance.now(); (function ve() { (armacao && nitida) || performance.now() - t0 > ms ? ok() : setTimeout(ve, 40); })(); });
-function fimIntro(e) { if (fimIntro.ok) return; fimIntro.ok = 1; try { sessionStorage.viu = 1; } catch {} pronta(1500).then(() => { entra(!pulou); intro.classList.add('sai'); html.classList.remove('em-intro'); setTimeout(() => intro.remove(), 400); }); }
+/* A entrada pelo olho: a câmera avança até a pupila e o site já está lá dentro. Toca uma vez por visita; ?abertura no endereço mostra de novo. */
+const intro = $('#intro'), html = document.documentElement, palco = $('#armacoes'), vis = $('.visor');
+let avisaAberta; const aberta = new Promise((ok) => { avisaAberta = ok; }); // o 3D, que é pesado, espera a abertura terminar
+// Pupila no vídeo, a cada quadro a partir do 48: centro (fração da altura, a partir do meio) e raio (fração da altura). Medida com fonte/pupila.py.
+const PUPILA = [[0.0021,0.0083,0.1419],[0.0003,0.0079,0.1435],[-0.0024,0.0071,0.1458],[-0.0059,0.0059,0.1488],[-0.0094,0.0043,0.1523],[-0.0116,0.0026,0.1562],[-0.0116,0.0011,0.1603],[-0.0098,0.0002,0.1646],[-0.008,-0.0001,0.1688],[-0.0073,-0.0001,0.1728],[-0.0073,-0.0001,0.1764],[-0.0075,-0.0002,0.1798],[-0.0073,-0.0011,0.1833],[-0.0069,-0.0029,0.187],[-0.0063,-0.006,0.1911],[-0.0058,-0.0102,0.1957],[-0.0059,-0.0148,0.2009],[-0.0068,-0.0192,0.2066],[-0.0082,-0.023,0.2125],[-0.0095,-0.0257,0.2188],[-0.0097,-0.0277,0.2257],[-0.0091,-0.0294,0.2334],[-0.0086,-0.0313,0.2423],[-0.0096,-0.0332,0.2526],[-0.0128,-0.0352,0.2644],[-0.0175,-0.0375,0.2777],[-0.0231,-0.0403,0.2921],[-0.0283,-0.0436,0.3077],[-0.0324,-0.047,0.324],[-0.0351,-0.0505,0.3414],[-0.0367,-0.0543,0.36],[-0.0385,-0.059,0.3804],[-0.0416,-0.065,0.4031],[-0.0464,-0.0731,0.4286],[-0.0525,-0.0833,0.457],[-0.0587,-0.0952,0.488],[-0.0642,-0.1073,0.5208],[-0.0695,-0.119,0.5554],[-0.0769,-0.133,0.5958],[-0.0861,-0.1507,0.6446],[-0.0972,-0.1761,0.7072],[-0.1056,-0.2025,0.7709],[-0.1123,-0.2266,0.8256]];
+function pupila(q) { const k = lim(q - 48, 0, PUPILA.length - 1), i = Math.min(Math.floor(k), PUPILA.length - 2), f = k - i, a = PUPILA[i], b = PUPILA[i + 1], alem = Math.max(0, q - 48 - PUPILA.length + 1); return [0, 1, 2].map((n) => a[n] + (b[n] - a[n]) * f + (n === 2 ? alem * .13 : 0)); }
+function abrePalco(q, t) { // q: quadro do vídeo; t: segundos desde que o site apareceu na pupila
+  const w = innerWidth, h = intro.clientHeight, alt = Math.max(h, w / (w / h < .6 ? .6 : 16 / 9)), [px, py, r] = pupila(q), x = w / 2 + px * alt, y = h / 2 + py * alt, e = 1 - (1 - lim(t / 1.5, 0, 1)) ** 4;
+  palco.style.clipPath = `circle(${r * alt * .965}px at ${x}px ${y}px)`; palco.style.opacity = lim((q - 49) / 9, 0, 1);
+  const b = abrePalco.b, z = .2 + .8 * e; vis.style.transform = `translate(${(x - b[0]) * (1 - e)}px,${(y - b[1]) * (1 - e)}px) scale(${z})`; return r;
+}
+function fimIntro(corta) {
+  if (fimIntro.ok) return; fimIntro.ok = 1; try { sessionStorage.viu = 1; } catch {}
+  palco.style.clipPath = palco.style.opacity = ''; html.classList.remove('em-intro'); intro.remove(); if (corta) { vis.style.transform = ''; palco.animate([{ opacity: 0 }, { opacity: 1 }], 350); } setTimeout(avisaAberta, corta ? 400 : 900);
+}
 function comecaIntro() {
   let viu = 0; try { viu = sessionStorage.viu; } catch {} if (location.search.includes('abertura')) viu = 0;
-  if (calmo || viu || location.hash || scrollY > 50) { intro.remove(); fimIntro.ok = 1; html.classList.remove('em-intro'); return pronta(2500).then(() => entra(false)); }
-  const v = intro.querySelector('video'), mergulha = () => { if (fimIntro.ok || !v.paused) return; intro.classList.add('mergulha'); setTimeout(pula, 1300); };
-  v.src = innerWidth / innerHeight < .6 ? 'assets/entrada-cel.mp4' : 'assets/entrada-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
-  v.addEventListener('playing', () => { const mostra = () => intro.classList.add('toca'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(mostra) : setTimeout(mostra, 60); }, { once: true }); v.addEventListener('ended', () => fimIntro()); v.addEventListener('timeupdate', () => { if (v.currentTime > 2.3) fimIntro(); }); v.addEventListener('error', mergulha);
-  const pula = () => { if (!fimIntro.ok) pulou = true; fimIntro(); }; $('#pular').addEventListener('click', pula); addEventListener('scroll', () => { if (scrollY > 80) pula(); }, { passive: true });
-  pronta(9000).then(() => { if (!entrou && armacao && nitida) poseDaLente(lugar())(0); }); // primeiro desenho pesado feito por trás do vídeo
-  // o olho só aparece inteiro, e o tempo da logo conta a partir daí
-  const olho = intro.querySelector('.foto'); Promise.race([olho.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]).then(() => { intro.classList.add('foto-pronta'); setTimeout(() => { if (fimIntro.ok) return; intro.classList.add('vai'); const pronto = v.readyState >= 3 ? Promise.resolve() : new Promise((r) => { v.addEventListener('canplay', r, { once: true }); setTimeout(r, 3500); }); pronto.then(() => v.play()).catch(mergulha); setTimeout(() => { if (v.currentTime < .1) { v.pause(); mergulha(); } }, 5500); setTimeout(pula, 9000); }, 1300); });
+  if (calmo || viu || location.hash || scrollY > 50) { intro.remove(); fimIntro.ok = 1; html.classList.remove('em-intro'); return avisaAberta(); }
+  const v = intro.querySelector('video'), olho = intro.querySelector('.foto'); let rodando = 0;
+  v.src = innerWidth / innerHeight < .6 ? 'assets/pupila-cel.mp4' : 'assets/pupila-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
+  const vai = (semVideo) => { // o relógio é o do vídeo; se ele não toca, a própria foto aproxima no mesmo ritmo
+    if (rodando || fimIntro.ok) return; rodando = 1; intro.classList.add('vai'); const b = vis.getBoundingClientRect(); abrePalco.b = [b.left + b.width / 2, b.top + b.height / 2]; let t0 = 0, r0 = 0, ult = 0, qa = 0;
+    requestAnimationFrame(function anda(t) {
+      if (fimIntro.ok && !r0) return; t0 ||= t; if (!semVideo && !v.ended && v.currentTime !== ult) { ult = v.currentTime; t0 = t - ult * 1000; } // entre dois quadros do vídeo, segue pelo relógio
+      const q = qa = Math.max(qa, Math.min((t - t0) * .06 + (semVideo ? 44 : 0), semVideo || v.ended ? 1e4 : ult * 60 + 3)); if (q >= 49) r0 ||= t;
+      if (fimIntro.ok) { const e = 1 - (1 - lim((t - r0) / 1500, 0, 1)) ** 4, [x, y] = fim0; vis.style.transform = e < 1 ? `translate(${x * (1 - e)}px,${y * (1 - e)}px) scale(${.2 + .8 * e})` : ''; if (e < 1) requestAnimationFrame(anda); return; }
+      const r = abrePalco(q, r0 ? (t - r0) / 1000 : 0); if (semVideo) { const [px, py] = pupila(q), k = r / .1202; olho.style.transform = `translate(${px * 100}vh,${py * 100}vh) scale(${k})`; }
+      if (q >= 97) { const p = pupila(q), alt = Math.max(intro.clientHeight, innerWidth / (innerWidth / intro.clientHeight < .6 ? .6 : 16 / 9)); fim0 = [innerWidth / 2 + p[0] * alt - abrePalco.b[0], intro.clientHeight / 2 + p[1] * alt - abrePalco.b[1]]; fimIntro(); }
+      requestAnimationFrame(anda);
+    });
+  }; let fim0 = [0, 0];
+  v.addEventListener('playing', () => { const mostra = () => { intro.classList.add('toca'); vai(); }; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(mostra) : setTimeout(mostra, 60); }, { once: true });
+  const semVideo = () => { if (!rodando) { v.pause(); vai(true); } }, pula = () => fimIntro(true); $('#pular').addEventListener('click', pula); addEventListener('scroll', () => { if (scrollY > 80) pula(); }, { passive: true });
+  const espera = (p, ms) => Promise.race([p.catch(() => {}), new Promise((ok) => setTimeout(ok, ms))]);
+  // o olho só aparece inteiro, e o tempo da logo conta a partir daí; a foto dos óculos precisa estar pronta antes do mergulho
+  espera(olho.decode(), 4000).then(() => { intro.classList.add('foto-pronta'); setTimeout(() => { if (fimIntro.ok) return; Promise.all([espera($('#visorFoto').decode(), 4000), v.readyState >= 3 ? 0 : espera(new Promise((ok) => v.addEventListener('canplay', ok, { once: true })), 3500)]).then(() => { v.play().catch(semVideo); setTimeout(semVideo, 1500); setTimeout(() => { if (!fimIntro.ok) pula(); }, 6000); }); }, 1300); });
 }
 
 /* ---------- Armações ---------- */
-let visor, carregandoVisor;
+let visor;
+function encaixa() { const f = $('#visorFoto'), t = $('#visor3d'), w = t.offsetWidth, h = t.offsetHeight; if (!w) return; const k = camera(w, h); f.style.width = VISTA.w * k.mm + 'px'; f.style.left = (w - VISTA.w * k.mm) / 2 + 'px'; f.style.top = t.offsetTop + k.y - VISTA.h * k.mm / 2 + 'px'; }
 $('#modelos').innerHTML = MODELOS.map((m) => `<button role="radio" data-m="${m.id}"><img src="${mini(m.id, m.tipo === 'metal' || m.id === 'quadrado' || m.id === 'sobrancelha' ? CORES_DO_TIPO[m.tipo][0] : 'tartaruga')}" width="1092" height="462" alt="" loading="lazy">${m.nome}</button>`).join('');
 $('#troca').innerHTML = MODELOS.map((m) => `<button data-m="${m.id}" aria-label="${m.nome}"><img src="" width="1092" height="462" alt=""></button>`).join('');
 async function escolhe(troca = {}, girar = true) {
@@ -94,10 +112,9 @@ async function escolhe(troca = {}, girar = true) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b?.dataset.m) escolhe({ modelo: b.dataset.m }); if (b?.dataset.c) escolhe({ cor: b.dataset.c }, false); });
 $('#sol').addEventListener('change', (e) => escolhe({ sol: e.target.checked }, false));
-aberta.then(() => { const vai = () => { // o 3D é pesado de montar: vem depois da abertura, no primeiro movimento da página ou quando o aparelho estiver livre
-  if (carregandoVisor) return; carregandoVisor = 1; removeEventListener('scroll', vai);
-  const s = document.createElement('script'); s.src = 'visor.js'; s.onload = () => { try { visor = window.VISOR.criaVisor($('#visor3d')); visor.mostra(est.modelo, est.cor, est.sol, true, () => $('.visor').classList.add('pronto')); } catch { visor = null; } }; document.head.append(s);
-}; addEventListener('scroll', vai, { passive: true }); if (scrollY > 40) vai(); else setTimeout(() => (window.requestIdleCallback || setTimeout)(vai), 1800); });
+aberta.then(() => (window.requestIdleCallback || setTimeout)(() => { // o 3D é pesado de montar: vem depois da abertura
+  const s = document.createElement('script'); s.src = 'visor.js'; s.onload = () => { try { visor = window.VISOR.criaVisor($('#visor3d')); visor.mostra(est.modelo, est.cor, est.sol, true, () => vis.classList.add('pronto')); } catch { visor = null; } }; document.head.append(s);
+}));
 
 /* ---------- Provador ---------- */
 const rosto = $('#rosto'), qx = rosto.getContext('2d'), esp = $('#espelho'); rosto.width = 880; rosto.height = 1100;
@@ -209,10 +226,9 @@ document.querySelectorAll('[data-cidade]').forEach((e) => { e.textContent = L.ci
 { let y0 = scrollY; addEventListener('scroll', () => { if (Math.abs(scrollY - y0) < 12) return; $('.flutua').classList.toggle('sobe', scrollY < y0); y0 = scrollY; }, { passive: true }); } // no celular o botão flutuante só aparece quando a pessoa volta para cima
 
 /* ---------- Partida ---------- */
-html.classList.add('js'); mede(); borra(3); escolhe({}, false).catch(() => {}); comecaIntro();
-abre('rua').then((i) => { nitida = i; pinta(); }); aberta.then(() => NIVEIS.forEach((n, i) => setTimeout(() => borra(n), i * 90)));
-addEventListener('resize', () => { mede(); pintaLente(); });
+html.classList.add('js'); mede(); encaixa(); escolhe({}, false).catch(() => {}); comecaIntro();
+addEventListener('resize', () => { mede(); encaixa(); pintaLente(); });
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); lentesPerto = true; abreLente(est.lente); } }, { rootMargin: '600px' }).observe($('#lentes'));
 { const o = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('nitido'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' }); document.querySelectorAll('.foca').forEach((e) => o.observe(e)); }
 abreLente(0);
-{ const l = [...document.querySelectorAll('.topo nav a')], o = new IntersectionObserver((v) => v.forEach((e) => { const a = l.find((x) => x.hash === '#' + e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-50% 0px -49% 0px' }); document.querySelectorAll('.folha').forEach((s) => o.observe(s)); }
+{ const l = [...document.querySelectorAll('.topo nav a')], o = new IntersectionObserver((v) => v.forEach((e) => { const a = l.find((x) => x.hash === '#' + e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-50% 0px -49% 0px' }); document.querySelectorAll('.folha,#armacoes').forEach((s) => o.observe(s)); }

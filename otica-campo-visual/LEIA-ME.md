@@ -6,3 +6,9 @@
 - Montar: `npm i three polygon-clipping esbuild` nesta pasta e `sh fonte/monta.sh`.
 - Mudou forma ou cor de armação: `chapa.js` faz a frente abaulada. Para refazer as fotos: empacotar `exporta.js` com esbuild, rodar `exporta.cjs` (gera o JSON da geometria) e `estudio.py` (Blender, `pip install bpy`), que fotografa com luz de estúdio; depois `python3 fonte/guarda.py pasta_png site/assets/armacao`. `tartaruga.py` desenha o acetato tartaruga.
 - 3D (`oculos3d.js`, `visor.js`): lentes curvas com reflexo próprio (`vidro`), estúdio que leva a cor do fundo da seção (`estudio`), dobradiças com hastes que abrem ao trocar de modelo e sombra de contato real no chão (`chao`).
+
+## Mudanças de 24/12 à noite
+- O site abre direto nas armações. A rua com o caça ao gato vem depois delas (`#jogo`).
+- Abertura: o vídeo entra pela pupila e o próprio site aparece dentro dela. O recorte segue a tabela `PUPILA` de `fonte/app.js`, medida com `python3 fonte/pupila.py`.
+- `assets/pupila-cel.mp4` e `pupila-pc.mp4` são os 97 primeiros quadros do que `fonte/abertura.py` gera (`entrada-*.mp4`).
+- Formas das 8 armações: `fonte/modelos.js`. Perfil do acetato: `fonte/chapa.js`. Mudou a forma, refaça as fotos (`exporta.js`, `estudio.py`, `guarda.py`).

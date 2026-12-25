@@ -1,7 +1,7 @@
 import * as T from 'three';
 import pc from 'polygon-clipping';
 import { CORES, centro } from './modelos.js';
-import { chapaBoleada } from './chapa.js';
+import { chapaBoleada, FACE } from './chapa.js';
 
 const curva = (x) => -x * x * 0.0011;
 function engrossa(f, esp) {
@@ -24,6 +24,10 @@ function alisa(r, voltas) {
   for (let k = 0; k < voltas; k++) r = r.map((p, i) => { const a = r[(i + r.length - 1) % r.length], b = r[(i + 1) % r.length]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
   return r;
 }
+function filete(r, voltas) { // arredonda bem os encontros para dentro (ponte, canto da haste) e só amacia as pontas
+  for (let k = 0; k < voltas; k++) r = r.map((p, i) => { const a = r[(i + r.length - 1) % r.length], b = r[(i + 1) % r.length], w = (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]) < 0 ? .5 : .05; return [p[0] + ((a[0] + b[0]) / 2 - p[0]) * w, p[1] + ((a[1] + b[1]) / 2 - p[1]) * w]; });
+  return r;
+}
 let texTartaruga;
 function tartaruga() {
   if (texTartaruga) return texTartaruga;
@@ -31,10 +35,10 @@ function tartaruga() {
   return texTartaruga;
 }
 export const quandoTartaruga = (f) => { tartaruga.pronta = f; };
-const ACETATO = { preto: '#0a0c0f', petroleo: '#07566f', vinho: '#7d1231', cristal: '#c3dbe4' };
+const ACETATO = { preto: '#0a0c0f', petroleo: '#07566f', vinho: '#5c0a22', cristal: '#c3dbe4' };
 function acetato(cor) {
-  const m = new T.MeshPhysicalMaterial({ color: ACETATO[cor] || '#ffffff', roughness: .3, clearcoat: 1, clearcoatRoughness: .03, ior: 1.5 });
-  if (cor === 'tartaruga') { m.map = m.emissiveMap = tartaruga(); m.emissive.set('#ffffff'); m.emissiveIntensity = .07; } // um pouco de luz atravessa o acetato
+  const m = new T.MeshPhysicalMaterial({ color: ACETATO[cor] || '#ffffff', roughness: .3, clearcoat: 1, clearcoatRoughness: .07, ior: 1.5 });
+  if (cor === 'tartaruga') { m.map = m.emissiveMap = tartaruga(); m.emissive.set('#ffffff'); m.emissiveIntensity = .03; m.color.set('#cfae92'); } // um pouco de luz atravessa o acetato
   if (cor === 'cristal') { m.roughness = .06; vidro(m, { base: .3, borda: .62 }); }
   return m;
 }
@@ -50,7 +54,7 @@ function vidro(m, { base, borda, reflexo = [1, 1, 1], degrade = 0 }) {
   };
   m.customProgramCacheKey = () => [base, borda, reflexo, degrade].join(); return m;
 }
-const metal = (cor) => new T.MeshPhysicalMaterial({ color: cor === 'preto' ? '#22262a' : CORES[cor].hex, metalness: 1, roughness: cor === 'preto' ? .3 : .13 });
+const metal = (cor) => new T.MeshPhysicalMaterial({ color: { preto: '#22262a', dourado: '#ffdca0', prata: '#e4e9ed' }[cor], metalness: 1, roughness: cor === 'preto' ? .3 : .2 });
 
 function entorta(g) {
   const p = g.attributes.position, n = g.attributes.normal, v = new T.Vector3();
@@ -60,9 +64,12 @@ function entorta(g) {
   }
   return g;
 }
-function arame(pts, r, fechado) {
+function arame(pts, r, fechado, fundo = 1) {
   const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], (p[2] || 0) + curva(p[0]))), fechado);
-  return new T.TubeGeometry(c, fechado ? 320 : 64, r, 20, fechado);
+  const N = fechado ? 320 : 64, g = new T.TubeGeometry(c, N, r, 20, fechado); if (fundo === 1) return g;
+  const p = g.attributes.position, n = g.attributes.normal, v = new T.Vector3(); // perfil mais fundo que largo, como aro de verdade
+  for (let i = 0; i < p.count; i++) { const z = c.getPointAt(Math.floor(i / 21) / N).z; p.setZ(i, z + (p.getZ(i) - z) * fundo); v.set(n.getX(i), n.getY(i), n.getZ(i) / fundo).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
+  return g;
 }
 function haste(X, Y, lado, larg, alt, de, ate) {
   const caminho = [], N = 110, M = 28, pos = [], uv = [], idx = [];
@@ -75,7 +82,7 @@ function haste(X, Y, lado, larg, alt, de, ate) {
     const fim = Math.min(1, (ate - c[3]) * 142 / 3.2), arr = ate === 1 ? Math.sqrt(Math.max(.02, 1 - (1 - fim) ** 2)) : 1, h = alt(c[3]) * arr, w = larg(c[3]) * arr;
     const a = caminho[Math.max(0, i - 1)], b = caminho[Math.min(N, i + 1)], ty = b[1] - a[1], tz = b[2] - a[2], l = Math.hypot(ty, tz), ny = -tz / l, nz = ty / l;
     for (let j = 0; j <= M; j++) {
-      const t = j / M * Math.PI * 2, u = Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** .55 * w, v = Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** .55 * h;
+      const t = j / M * Math.PI * 2, u = Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** .3 * w, v = Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** .3 * h;
       pos.push(c[0] + u, c[1] + v * ny, c[2] + v * nz); uv.push(c[2], c[1] + v);
     }
   });
@@ -100,37 +107,37 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
   const topo = Math.max(...m.forma.map((p) => p[1])), fora = Math.max(...dir.map((p) => p[0]));
   const mat = m.tipo === 'metal' ? metal(cor) : acetato(cor), ouro = metal(m.tipo === 'misto' ? 'dourado' : cor === 'preto' ? 'prata' : 'dourado');
   const poe = (g, mt, parte) => { const o = new T.Mesh(g, mt); o.userData.parte = parte || (mt === ouro ? 'ouro' : 'corpo'); if (mt.transparent) mt.side = T.DoubleSide; o.castShadow = o.receiveShadow = parte !== 'lente' && parte !== 'plaqueta'; G.add(o); return o; };
-  const yH = topo - (m.tipo === 'metal' ? 9 : 7); let X = fora + 5;
+  const yH = topo - m.dob, xDentro = (f, y) => Math.min(...f.filter((p) => Math.abs(p[1] - y) < 2.4).map((p) => p[0])); let X = fora + 5;
 
   if (m.tipo === 'acetato') {
-    const esp = (nx, ny) => 3.3 + 1.3 * Math.max(0, ny) + .9 * Math.max(0, nx);
-    const oD = engrossa(m.forma, esp).map(([x, y]) => [x + cx, y]), oE = oD.map(([x, y]) => [-x, y]).reverse();
-    const b = m.ponte / 2 + 6, ponte = []; for (let i = 0; i <= 20; i++) { const x = -b + 2 * b * i / 20; ponte.push([x, m.py + 5.2 - .012 * x * x]); }
-    for (let i = 20; i >= 0; i--) { const x = -b + 2 * b * i / 20; ponte.push([x, m.py + .2 - .05 * x * x]); }
-    const pont = (s) => [[s * (fora - 4), yH + 4.6], [s * (fora + 6.6), yH + 4.2], [s * (fora + 6.6), yH - 3.4], [s * (fora - 2), yH - 5.5]];
-    const u = pc.union([oD], [oE], [ponte], [pont(1)], [pont(-1)])[0];
-    const anel = alisa(reamostra(u[0], .7), 7);
+    const [eC, eB, eF, eD] = m.esp, esp = (nx, ny) => (ny > 0 ? eC : eB) * ny * ny + (nx > 0 ? eF : eD) * nx * nx + (nx > 0 && ny > 0 ? (m.canto || 0) * (nx * ny * 2) ** 3 : 0) + (nx < 0 && ny < 0 ? 2.2 * nx * ny : 0);
+    const lado = engrossa(m.forma, esp), oD = lado.map(([x, y]) => [x + cx, y]), oE = oD.map(([x, y]) => [-x, y]).reverse(), h = m.haste;
+    const b = m.ponte / 2 + 5, ponte = []; for (let i = 0; i <= 20; i++) { const x = -b + 2 * b * i / 20; ponte.push([x, m.py + 4.6 - .008 * x * x]); }
+    for (let i = 20; i >= 0; i--) { const x = -b + 2 * b * i / 20; ponte.push([x, m.py + (m.chave ? -.4 - .02 * x * x : -.6 - .055 * x * x)]); }
+    const alto = lado.reduce((t, p) => (p[0] * .5 + p[1] > t[0] * .5 + t[1] ? p : t)), pont = (s) => [[alto[0] + cx - 5, alto[1] - 3], [alto[0] + cx, alto[1]], [fora + 6.6, yH + h], [fora + 6.6, yH - h], [fora + 1, yH - h - 2.500]].map(([x, y]) => [s * x, y]); // o topo do aro desce direto para a haste
+    const u = pc.union([oD], [oE], [ponte], [pont(1)], [pont(-1)])[0], pol = reamostra(u[0], .7), sent = pol.reduce((t, p, i) => { const q = pol[(i + 1) % pol.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0);
+    const anel = alisa(reamostra(filete(sent > 0 ? pol : pol.reverse(), 34), .6), 5);
     poe(guarda(m.id, () => entorta(chapaBoleada(anel, [dir, esq]))), mat);
-    X = fora + 4.9;
-    for (const s of [-1, 1]) for (const dy of [1.3, -1.3]) { const r = poe(new T.CylinderGeometry(.6, .62, 1.6, 28), ouro); r.rotation.x = Math.PI / 2; r.position.set(s * (fora + 2.1), yH + dy, curva(fora) + 2.05); }
+    for (const s of [-1, 1]) { const y = -7, x = xDentro(dir, y) - eD * .8, esf = new T.SphereGeometry(1, 28, 20), p = poe(esf, mat, 'apoio'), w = esf.attributes.position; for (let i = 0; i < w.count; i++) esf.attributes.uv.setXY(i, s * x + w.getX(i) * 1.7, y + w.getY(i) * 5.4); p.scale.set(1.7, 5.4, 3.4); p.position.set(s * x, y, curva(x) - 2.2); p.rotation.set(-.12, s * .35, s * .24); } // apoio do nariz moldado na própria peça
+    X = fora + 4.8;
+    for (const s of [-1, 1]) for (const dy of [1.3, -1.3]) { const r = poe(new T.CylinderGeometry(.62, .62, .5, 28), ouro); r.rotation.set(Math.PI / 2, 0, -s * .15, 'YXZ'); r.position.set(s * (fora + 1.7), yH + dy, curva(fora + 1.7) + FACE + .06); }
   } else {
     const aro = m.tipo === 'misto' ? ouro : mat;
-    for (const f of [dir, esq]) poe(arame(f, .85, true), aro);
-    const xi = (f, y) => Math.min(...f.filter((p) => Math.abs(p[1] - y) < 2.4).map((p) => p[0]));
-    const xb = xi(dir, m.py - 1); poe(arame([[-xb, m.py - 1.4, .4], [-xb * .55, m.py + 1.6, 1.6], [0, m.py + 2.4, 2], [xb * .55, m.py + 1.6, 1.6], [xb, m.py - 1.4, .4]], 1.05), aro);
-    if (m.dupla) { const y = topo - 1.2, x = cx - 9; poe(arame([[-x, y, .6], [-x * .4, y + 1, 1.3], [x * .4, y + 1, 1.3], [x, y, .6]], .95), aro); }
+    for (const f of [dir, esq]) poe(arame(f, .72, true, 1.6), aro);
+    const xb = xDentro(dir, m.py - 1); poe(arame([[-xb, m.py - 1.4, .4], [-xb * .55, m.py + 1.6, 1.6], [0, m.py + 2.4, 2], [xb * .55, m.py + 1.6, 1.6], [xb, m.py - 1.4, .4]], 1.05), aro);
+    if (m.dupla) { const x = cx - 10, y = Math.max(...dir.filter((p) => Math.abs(p[0] - x) < 1.5).map((p) => p[1])); poe(arame([[-x, y, .2], [-x * .72, y + 1.1, 1.1], [0, y + 1.5, 1.6], [x * .72, y + 1.1, 1.1], [x, y, .2]], .8), aro); }
     for (const s of [-1, 1]) {
-      poe(arame([[s * (xb - .4), -1, 0], [s * (xb - 2.4), -2.5, -3.5], [s * (xb - 1.6), -5, -5]], .45), aro);
-      const p = poe(new T.SphereGeometry(1, 20, 14), vidro(new T.MeshPhysicalMaterial({ color: '#f3f6f4', roughness: .12 }), { base: .34, borda: .5 }), 'plaqueta'); p.scale.set(1.3, 4.2, 2.3); p.position.set(s * (xb - 1.6), -6, -5.4); p.rotation.z = s * .22;
+      const xp = xDentro(dir, -1); poe(arame([[s * (xp + .1), -1, -.6], [s * (xp - 1.7), -2.2, -3.6], [s * (xp - 1.6), -5, -5]], .45), aro);
+      const p = poe(new T.SphereGeometry(1, 20, 14), vidro(new T.MeshPhysicalMaterial({ color: '#f3f6f4', roughness: .12 }), { base: .34, borda: .5 }), 'plaqueta'); p.scale.set(1.3, 4.2, 2.3); p.position.set(s * (xp - 1.7), -6, -5.4); p.rotation.z = s * .22;
       if (m.tipo === 'metal') { const xo = Math.max(...dir.filter((q) => Math.abs(q[1] - yH) < 2.4).map((q) => q[0])); X = fora + 4.6; poe(arame([[s * (xo - .2), yH, 0], [s * (xo + 2.6), yH + .3, .8], [s * (X - .3), yH, 0], [s * X, yH, -3]], 1.05), aro); }
     }
     if (m.tipo === 'misto') {
       const y0 = topo * .1, cima = m.forma.filter((p) => p[1] > y0).reverse();
-      const ext = engrossa(m.forma, (nx, ny) => 2 + 3.6 * Math.max(0, ny) + 1.6 * Math.max(0, nx)).filter((p, i) => m.forma[i][1] > y0);
+      const ext = engrossa(m.forma, (nx, ny) => 1.8 + 3.4 * Math.max(0, ny) + 1.700 * Math.max(0, nx)).filter((p, i) => m.forma[i][1] > y0);
       const intr = cima.map(([x, y]) => [x * .985, y - 1]);
       const poli = [...ext, ...intr].map(([x, y]) => [x + cx, y]);
-      const pont = [[fora - 4, yH + 5.5], [fora + 6.4, yH + 4.6], [fora + 6.4, yH - 2.6], [fora - 1, yH - 4]];
-      const u = alisa(reamostra(pc.union([poli], [pont])[0][0], .6), 6);
+      const alto = ext.reduce((t, p) => (p[0] * .5 + p[1] > t[0] * .5 + t[1] ? p : t)), h = m.haste, pont = [[alto[0] + cx - 5, alto[1] - 3], [alto[0] + cx, alto[1]], [fora + 6.4, yH + h], [fora + 6.4, yH - h], [fora + .5, yH - h - 2]];
+      let u = reamostra(pc.union([poli], [pont])[0][0], .7); if (u.reduce((t, p, i) => { const q = u[(i + 1) % u.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0) < 0) u.reverse(); u = alisa(reamostra(filete(u, 24), .6), 5);
       for (const s of [1, -1]) poe(guarda(m.id + s, () => entorta(chapaBoleada(s > 0 ? u : u.map(([x, y]) => [-x, y]).reverse(), []))), mat);
       X = fora + 4.7;
     }
@@ -138,7 +145,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
   const antes = G.children.length;
   if (hastes) for (const s of [-1, 1]) {
     if (m.tipo === 'metal') { poe(haste(X, yH, s, () => .75, () => 1.05, .01, .72), mat); poe(haste(X, yH, s, () => 1.5, (k) => 1.9 + 1.4 * k, .66, 1), acetato(cor === 'preto' ? 'preto' : 'tartaruga'), 'ponteira'); }
-    else poe(haste(X, yH, s, () => 1.75, (k) => 4 - 1.7 * Math.sin(Math.min(1, k * 1.5) * Math.PI / 2) + (k > .7 ? (k - .7) * 4.5 : 0), .012, 1), mat);
+    else poe(haste(X, yH, s, () => 1.7, (k) => m.haste - (m.haste - 2.2) * Math.sin(Math.min(1, k * 1.5) * Math.PI / 2) + (k > .62 ? (k - .62) * 3.4 : 0), .012, 1), mat);
   }
   if (hastes) { // dobradiça: cada haste gira no próprio pino, então pode abrir e fechar
     const zP = curva(X) - (m.tipo === 'metal' ? 3 : 2.6), pecas = G.children.slice(antes), porLado = pecas.length / 2; G.userData.hastes = [];
@@ -157,7 +164,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
   }
   if (lentes) for (const f of [dir, esq]) {
     const sol = lentes === 'sol', mt = new T.MeshPhysicalMaterial({ color: sol ? '#10201f' : '#dff3ea', roughness: .015, ior: sol ? 1.6 : 1.5, side: T.DoubleSide, depthWrite: false });
-    poe(lente(f), vidro(mt, sol ? { base: .84, borda: .16, degrade: .24 } : { base: .035, borda: .3, reflexo: [.27, .42, .37] }), 'lente').renderOrder = 2; // reflexo esverdeado do antirreflexo
+    poe(lente(f), vidro(mt, sol ? { base: .84, borda: .16, degrade: .24 } : { base: .035, borda: .3, reflexo: [.2, .29, .28] }), 'lente').renderOrder = 2; // reflexo esverdeado do antirreflexo
   }
   return G;
 }

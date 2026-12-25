@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a2a9c">
 <meta property="og:title" content="Óticas Campo Visual, Belém-PE">
-<meta property="og:description" content="Arraste os óculos e veja a rua ficar nítida.">
+<meta property="og:description" content="Escolha a armação, gire em 3D e veja no seu rosto.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://otica-campo-visual.vercel.app/assets/og.jpg">
 <link rel="icon" href="assets/icone.png">
@@ -19,25 +19,14 @@
 <body>
 <a class="pula" href="#armacoes">Pular para as armações</a>
 <header class="topo">
-  <a class="marca" href="#abertura"><img src="assets/logo.webp" width="76" height="76" alt="Óticas Campo Visual"></a>
+  <a class="marca" href="#armacoes"><img src="assets/logo.webp" width="76" height="76" alt="Óticas Campo Visual"></a>
   <nav aria-label="Seções"><a href="#armacoes">Armações</a><a href="#provador">Provador</a><a href="#lentes">Lentes</a><a href="#receita">Receita</a><a href="#loja">A loja</a></nav>
   <a class="botao" data-zap="oi">Fale conosco</a>
 </header>
 <main>
-<div class="palco"><i class="marco" aria-hidden="true"></i>
-<section class="abertura" id="abertura">
-  <canvas id="rua" role="img" aria-label="Rua de casarões coloridos ao anoitecer, com igreja e ônibus, fora de foco. Dentro das lentes dos óculos ela aparece nítida."></canvas>
-  <div class="intro" id="intro"><img src="assets/fotos/olho.webp" alt="" class="foto"><video muted playsinline preload="auto" aria-hidden="true"></video><p class="nome"><img src="assets/logo.webp" width="136" height="136" alt="Óticas Campo Visual"><span>Ótica em Belém-PE</span></p><button id="pular">Pular</button></div>
-  <div class="frase"><h1>Arraste os óculos. A&nbsp;rua aparece.</h1><p>É assim que a gente trabalha na Campo Visual: escolhe a armação com você e acerta a lente.</p></div>
-  <div id="oculos" tabindex="0" role="application" aria-label="Óculos. Use as setas do teclado para mover pela rua."></div>
-  <div class="painel">
-    <label class="grau" for="grau"><span>Miopia de <output id="grauV">3,00</output></span><input id="grau" type="range" min="0.5" max="6" step="0.25" value="3"></label>
-    <ul class="achados" aria-label="Ache na rua" id="achados"></ul>
-  </div>
-</section>
-
-<section class="armacoes folha" id="armacoes">
-  <div class="cab"><h2 class="foca">Escolha a armação e gire com o dedo</h2><p>A que você escolher aqui também vai para a rua lá em cima e para a sua foto, logo abaixo.</p></div>
+<div class="intro" id="intro"><img src="assets/fotos/olho.webp" alt="" class="foto"><video muted playsinline preload="auto" aria-hidden="true"></video><p class="nome"><img src="assets/logo.webp" width="136" height="136" alt="Óticas Campo Visual"><span>Ótica em Belém-PE</span></p><button id="pular">Pular</button></div>
+<section class="armacoes" id="armacoes"><i class="marco" aria-hidden="true"></i>
+  <div class="cab"><h1>Escolha a armação e gire com o dedo</h1><p>Ótica Campo Visual, em Belém-PE. A que você escolher aqui também vai para a sua foto, mais abaixo.</p></div>
   <div class="ficha">
     <h3 id="nomeArm" aria-live="polite"></h3>
     <div class="cores" id="cores" role="radiogroup" aria-label="Cor"></div>
@@ -48,7 +37,16 @@
   <div class="modelos trilho" id="modelos" role="radiogroup" aria-label="Modelo"></div>
   <p class="nota">Modelos ilustrativos. Na loja tem mais.</p>
 </section>
-</div>
+
+<section class="jogo folha" id="jogo">
+  <canvas id="rua" role="img" aria-label="Rua de casarões coloridos ao anoitecer, com igreja e ônibus, fora de foco. Dentro das lentes dos óculos ela aparece nítida."></canvas>
+  <div class="frase"><h2>Arraste os óculos. A&nbsp;rua aparece.</h2><p>É assim que a gente trabalha na Campo Visual: escolhe a armação com você e acerta a lente.</p></div>
+  <div id="oculos" tabindex="0" role="application" aria-label="Óculos. Use as setas do teclado para mover pela rua."></div>
+  <div class="painel">
+    <label class="grau" for="grau"><span>Miopia de <output id="grauV">3,00</output></span><input id="grau" type="range" min="0.5" max="6" step="0.25" value="3"></label>
+    <ul class="achados" aria-label="Ache na rua" id="achados"></ul>
+  </div>
+</section>
 
 <section class="provador folha" id="provador">
   <div class="texto"><h2 class="foca">Veja no seu rosto antes de sair de casa</h2>

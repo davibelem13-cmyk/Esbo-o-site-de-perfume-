@@ -1,6 +1,6 @@
 // Visor 3D: carregado só quando a pessoa chega perto da seção.
 import { montaOculos, palco, chao, quandoTartaruga } from './oculos3d.js';
-import { acha, CORES } from './modelos.js';
+import { acha, CORES, camera } from './modelos.js';
 export function criaVisor(canvas) {
   const { r, c, T, ambiente } = palco(canvas), sombra = chao(r, c), cam = new T.PerspectiveCamera(24, 1, 10, 2000), giro = new T.Group(); c.add(giro);
   let alvo = -.55, ang = -1.2, inc = .1, alvoInc = .1, atual, pedido = 0, visivel = true, pega = null, antes = 0, abre = 1, vel = 0, ultimo = null;
@@ -8,7 +8,7 @@ export function criaVisor(canvas) {
   function mede() {
     const b = canvas.getBoundingClientRect(); if (!b.width) return;
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(b.width, b.height, false);
-    cam.aspect = b.width / b.height; const larg = 182; cam.position.set(0, 16, Math.max(larg / cam.aspect, 105) / 2 / Math.tan(12 * Math.PI / 180) + 40); cam.lookAt(0, -7, -30); cam.updateProjectionMatrix(); anda();
+    cam.aspect = b.width / b.height; const k = camera(b.width, b.height); cam.position.set(...k.olho); cam.lookAt(...k.alvo); cam.updateProjectionMatrix(); anda();
   }
   function quadro(t) {
     const dt = antes ? Math.min(50, t - antes) : 16, f = parado ? 1 : 1 - Math.exp(-dt / 140); pedido = 0; ang += (alvo - ang) * f; inc += (alvoInc - inc) * f; abre = Math.min(1, abre + dt / 1100);
@@ -28,7 +28,7 @@ export function criaVisor(canvas) {
     mostra(id, cor, sol, girando, pronto) {
       if (atual) { giro.remove(atual); atual.traverse((o) => { if (!o.geometry?.userData.guarda) o.geometry?.dispose(); o.material?.dispose(); }); }
       ambiente(CORES[cor].palco); atual = montaOculos(acha(id), cor, { lentes: sol ? 'sol' : 'clara' }); atual.position.z = 30; giro.add(atual);
-      if (girando && !parado) { ang = alvo - 1.1; abre = 0; } if (!pronto) { mede(); return anda(); }
+      if (pronto) /* a primeira começa de frente, igual à foto, e então vira */ { ang = 0; inc = 0; } else if (girando && !parado) { ang = alvo - 1.1; abre = 0; } if (!pronto) { mede(); return anda(); }
       const vis = visivel; visivel = false; mede(); r.compileAsync(c, cam).catch(() => {}).then(() => { visivel = vis; antes = 0; anda(); pronto(); }); // na primeira vez os efeitos são preparados sem travar a página
     },
   };

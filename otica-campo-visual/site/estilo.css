@@ -112,10 +112,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .compara::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,14,54,.72),transparent 26%),linear-gradient(transparent 36%,rgba(5,14,54,.74) 62%,rgba(5,14,54,.94));pointer-events:none}
 .compara canvas{width:100%;height:100%}
 .compara input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
-#fio{position:absolute;z-index:1;top:0;bottom:0;left:var(--v,55%);width:3px;margin-left:-1.5px;background:var(--amarelo);pointer-events:none}#fio::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--amarelo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%2307174f' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 15l-7 7 7 7M27 15l7 7-7 7'/%3E%3C/svg%3E")}
+#fio{position:absolute;z-index:1;top:0;bottom:0;left:var(--v,50%);width:3px;margin-left:-1.5px;background:var(--amarelo);pointer-events:none}#fio::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--amarelo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%2307174f' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 15l-7 7 7 7M27 15l7 7-7 7'/%3E%3C/svg%3E")}
 .compara input:focus-visible~#fio{outline:3px solid #fff}
-.lado{position:absolute;z-index:1;top:50%;translate:0 -50%;padding:7px 15px;border-radius:18px;font-weight:650;font-size:.95rem;white-space:nowrap;pointer-events:none}.sem{right:calc(100% - var(--v,55%) + 36px);background:#fff;color:var(--tinta)}.com{left:calc(var(--v,55%) + 36px);background:var(--amarelo);color:var(--tinta)}
-.explica{margin-bottom:20px;font-size:1.12rem}
+.lado{position:absolute;z-index:1;top:50%;translate:0 -50%;padding:7px 15px;border-radius:18px;font-weight:650;font-size:.95rem;white-space:nowrap;pointer-events:none}.sem{right:calc(100% - var(--v,50%) + 36px);background:#fff;color:var(--tinta)}.com{left:calc(var(--v,50%) + 36px);background:var(--amarelo);color:var(--tinta)}
+.explica{margin-bottom:20px;font-size:1.12rem}.detalhe h3{margin:0 0 6px;font-size:1.45rem;line-height:1.15;letter-spacing:-.02em}
 
 .receita{display:grid;grid-template:"titulo acoes" auto "papel papel" auto "termo termo" auto/minmax(0,1fr) auto;gap:clamp(24px,4svh,44px) 40px;align-items:end;padding:108px var(--lado) calc(var(--dobra) + 56px);background:var(--amarelo)}
 .receita h2{grid-area:titulo}.receita .acoes{grid-area:acoes}.papel{grid-area:papel}.exemplo{margin-bottom:10px}
@@ -145,7 +145,7 @@ tbody td{padding:.08em 0 .12em;font-weight:800;font-size:clamp(1.5rem,7.6vw,8rem
  #palavra{font-size:calc(24vw*8/var(--letras,8))}.modelos button{flex:0 0 34%;font-size:.9rem;padding:12px 10px 10px}.modelos{margin-top:10px}
  .ficha{justify-items:start;display:flex;flex-wrap:wrap;gap:12px 10px;padding:22px var(--lado) 0;justify-content:space-between;align-items:center}.ficha h3,.ficha .botao{flex:1 0 100%}.cores{gap:0;margin-left:-6px}.chave{gap:8px;font-size:.92rem}.chave i{transform:scale(.88)}.cores button{width:44px;height:44px}.flutua.ve:not(.sobe){transform:translateY(120px)}
  .provador{grid-template-columns:minmax(0,1fr);padding-top:56px}.camera{width:100%;min-width:0;max-width:520px;margin:auto}
- .lentes{grid-template:"titulo" auto "compara" auto "abas" auto "detalhe" auto/minmax(0,1fr);height:auto;padding-top:52px}.lentes .compara{grid-area:compara;position:relative;inset:auto;margin:22px calc(-1*var(--lado)) 20px;aspect-ratio:1}.compara::after{display:none}.lado{top:22px;translate:none}.sem{right:calc(100% - var(--v,55%) + 14px)}.com{left:calc(var(--v,55%) + 14px)}
+ .lentes{grid-template:"titulo" auto "compara" auto "abas" auto "detalhe" auto/minmax(0,1fr);height:auto;padding-top:52px}.lentes .compara{grid-area:compara;position:relative;inset:auto;margin:22px calc(-1*var(--lado)) 20px;aspect-ratio:1}.compara::after{display:none}.lado{top:22px;translate:none}.sem{right:calc(100% - var(--v,50%) + 14px)}.com{left:calc(var(--v,50%) + 14px)}
  .abas button{font-size:1.9rem}.explica{margin:16px 0 20px;min-height:7.5em}
  .receita{grid-template:"titulo" auto "papel" auto "termo" auto "acoes" auto/minmax(0,1fr);padding-top:52px}tr>:first-child{width:12%}tbody td{font-size:clamp(1.25rem,6.4vw,3rem);letter-spacing:-.045em}.papel button{padding:4px 5px;margin-left:-5px;font-size:.82rem;border-radius:12px}.papel .on{margin-left:-5px}.termo{grid-template-columns:minmax(0,1fr);min-height:11em;align-content:start}
  .loja{padding-top:60px}.cena{top:auto;height:62%;transform:scaleX(-1)}.loja::before{background:linear-gradient(#030b2c 40%,transparent 66%)}
@@ -173,3 +173,13 @@ tbody td{padding:.08em 0 .12em;font-weight:800;font-size:clamp(1.5rem,7.6vw,8rem
 @media (min-width:600px) and (max-width:860px) and (min-height:700px){.armacoes{min-height:100svh}}
 @media (max-width:359px){.papel button{font-size:.7rem;padding:4px 2px;margin-left:-2px;letter-spacing:-.02em}.papel .on{margin-left:-2px}}
 @media (max-height:500px) and (min-width:560px){.selo{--l:min(80vw,86svh)}#vista{left:auto;right:var(--lado);translate:none;bottom:8px}.camera{width:min(56vw,calc(88svh*.8));min-width:0;margin:8px auto 0}.espelho,.espelho.sua{border-radius:24px}.compara{max-height:none}}
+
+/* Lentes no celular: escolher, comparar, entender. Tudo na mesma largura e as 4 opções à vista. */
+@media (max-width:860px){
+ .lentes{grid-template:"titulo" auto "abas" auto "compara" auto "detalhe" auto/minmax(0,1fr);padding:48px max(var(--lado),calc(50vw - 300px)) calc(var(--dobra) + 28px)}
+ .lentes .abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 14px;padding:0;overflow:visible;justify-items:stretch}
+ .lentes .abas button{min-height:48px;padding:6px 8px;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font-size:clamp(.95rem,4.2vw,1.1rem);font-weight:650;transition:background .2s,color .2s}.lentes .abas [aria-selected=true]{background:#fff;color:var(--tinta)}
+ .lentes .compara{margin:0;aspect-ratio:1/1;border-radius:24px}
+ .lado{top:auto;bottom:14px;padding:6px 13px;font-size:.88rem;transition:opacity .2s}.sem{right:auto;left:14px}.com{left:auto;right:14px;background:var(--tinta);color:#fff}.lado.some{opacity:0}
+ .detalhe{padding-top:22px;text-align:center}.detalhe .botao{padding-inline:18px}.detalhe h3{font-size:1.4rem}.lentes .explica{margin:0 auto 20px;min-height:4.7em;max-width:34em}
+}

@@ -218,10 +218,10 @@ $('#salvar').addEventListener('click', () => rosto.toBlob(async (b) => {
 
 /* ---------- Lentes ---------- */
 const LENTES = [
-  { nome: 'Antirreflexo', foco: .74, alto: .75, t: 'À noite, a luz de poste e de farol bate na lente comum e vira reflexo. Com o antirreflexo a luz atravessa: você enxerga melhor e as pessoas enxergam seus olhos.' },
-  { nome: 'Multifocal', foco: .49, alto: 1, t: 'Longe, computador e celular no mesmo óculos, sem ficar tirando e botando. É a lente de quem tem adição na receita.' },
-  { nome: 'Polarizada', foco: .54, alto: .7, t: 'Corta o brilho que sobe do chão molhado, do rio e do vidro dos carros. Boa para quem dirige, pesca ou trabalha no sol.' },
-  { nome: 'Fotossensível', foco: .5, alto: .5, sem: 'Dentro de casa', com: 'No sol', t: 'Clara dentro de casa, escurece no sol. Serve para quem usa grau o dia inteiro e não quer andar com dois óculos.' },
+  { nome: 'Antirreflexo', foco: .74, alto: .75, r: 'Menos reflexo à noite', t: 'A luz de poste e de farol atravessa a lente em vez de virar reflexo. Você enxerga melhor e as pessoas enxergam seus olhos.' },
+  { nome: 'Multifocal', foco: .49, alto: 1, r: 'Longe e perto no mesmo óculos', t: 'Rua, computador e celular sem ficar tirando e botando. É a lente de quem tem adição na receita.' },
+  { nome: 'Polarizada', foco: .54, alto: .7, r: 'Sem brilho no chão e na água', t: 'Corta o brilho que sobe do asfalto molhado, do rio e do vidro dos carros. Boa para quem dirige, pesca ou trabalha no sol.' },
+  { nome: 'Fotossensível', foco: .5, alto: .5, sem: 'Dentro de casa', com: 'No sol', r: 'Clara em casa, escura no sol', t: 'A lente escurece sozinha. Serve para quem usa grau o dia inteiro e não quer andar com dois óculos.' },
 ];
 const lc = $('#lente'), lx = lc.getContext('2d'); let par = null;
 const LUZ = [[34, 406, 1], [141, 373, 1.2], [228, 388, 1.2], [361, 409, 1], [505, 409, 1], [835, 530, 1.2], [1095, 530, 1], [1205, 540, .8], [1252, 522, .8], [1132, 733, 2.2], [1230, 735, 2.2], [1410, 566, .9], [1580, 580, 2.6]];
@@ -250,11 +250,11 @@ function pintaLente() {
   const v = +$('#divisa').value / 100, fx = LENTES[est.lente].foco; lx.imageSmoothingQuality = 'high';
   const cena = (im) => { const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k; lx.drawImage(im, lim(w / 2 - iw * fx, w - iw, 0), (h - ih) * (alto ? .5 : LENTES[est.lente].alto), iw, ih); };
   cena(par[0]); if (v < 1) { lx.save(); lx.beginPath(); lx.rect(w * v, 0, w, h); lx.clip(); cena(par[1]); lx.restore(); }
-  $('#compara').style.setProperty('--v', v * 100 + '%');
+  $('#compara').style.setProperty('--v', v * 100 + '%'); $('#ladoSem').classList.toggle('some', v < .36); $('#ladoCom').classList.toggle('some', v > .64); // no celular as etiquetas ficam paradas nos cantos e somem quando o lado delas fica estreito
 }
 $('#abas').innerHTML = LENTES.map((l, i) => `<button role="tab" data-l="${i}">${l.nome}</button>`).join('');
 let lentesPerto = false;
-function abreLente(i) { est.lente = i; [...$('#abas').children].forEach((b, k) => b.setAttribute('aria-selected', k === i)); $('#ladoCom').textContent = LENTES[i].com || LENTES[i].nome; $('#ladoSem').textContent = LENTES[i].sem || 'Lente comum'; $('#explica').textContent = LENTES[i].t; if (lentesPerto) montaLente(i).then((p) => { if (p && est.lente === i) { par = p; pintaLente(); } }).catch(() => {}); }
+function abreLente(i) { est.lente = i; [...$('#abas').children].forEach((b, k) => b.setAttribute('aria-selected', k === i)); $('#ladoCom').textContent = LENTES[i].com || LENTES[i].nome; $('#ladoSem').textContent = LENTES[i].sem || 'Lente comum'; $('#resumo').textContent = LENTES[i].r; $('#explica').textContent = LENTES[i].t; $('#divisa').value = 50; if (lentesPerto) montaLente(i).then((p) => { if (p && est.lente === i) { par = p; pintaLente(); } }).catch(() => {}); }
 $('#abas').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) abreLente(+b.dataset.l); });
 $('#divisa').addEventListener('input', pintaLente);
 

@@ -1,13 +1,14 @@
-import { MODELOS, CORES, CORES_DO_TIPO, VISTA, acha, centro, camera } from './modelos.js';
+import { MODELOS, MARCAS, VISTA, acha, daMarca, marcaDe } from './marcas-dados.js';
 const $ = (s) => document.querySelector(s), L = window.LOJA, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
-const est = { modelo: 'redondo', cor: 'preto', sol: false, lente: 0 };
-const mini = (m, c) => `assets/armacao-v4/mini/${m}-${c}.webp`, src = (m, c) => `assets/armacao-v4/${m}-${c}.webp`, fotos = {};
+const est = { marca: MODELOS[0].marca, modelo: MODELOS[0].id, cor: MODELOS[0].cores[0].id, sol: false, lado: false, lente: 0 };
+const pasta = 'assets/marcas-v1/', mini = (c) => `${pasta}mini/${c}.webp`, src = (c) => `${pasta}${c}.webp`, lado = (c) => `${pasta}lado/${c}.webp`, fotos = {}; // c: modelo e cor, como no código da marca
 const pronto = (i) => (window.createImageBitmap ? createImageBitmap(i) : i.decode().then(() => i)).catch(() => i); // já aberta na memória: o primeiro desenho não trava
-const foto = (m, c) => (fotos[m + c] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => pronto(i).then(ok); i.onerror = no; i.src = src(m, c); }));
-const leves = {}, leve = (m, c) => (leves[m + c] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = mini(m, c); }));
-const contorno = (m) => { const cx = centro(m), p = new Path2D(); for (const s of [1, -1]) { m.forma.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](s * (x + cx), -y)); p.closePath(); } return p; };
-let antes = null, desde = 0, armacao = null; // { m, img, path }
+const foto = (c) => (fotos[c] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => pronto(i).then(ok); i.onerror = no; i.src = src(c); }));
+const leves = {}, leve = (c) => (leves[c] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = mini(c); }));
+const traco = (v) => v.lentes.map((l) => 'M' + l.map((p) => p.join(' ')).join('L') + 'Z').join(''), meio = (l) => { const x = l.map((p) => p[0]); return (Math.min(...x) + Math.max(...x)) / 2; };
+const corDe = () => acha(est.modelo).cores.find((c) => c.id === est.cor);
+let antes = null, desde = 0, armacao = null; // { img, path, cx: centro de cada lente }
 
 const abre = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => pronto(i).then(ok); i.onerror = no; i.src = `assets/fotos/${n}.webp`; });
 
@@ -36,8 +37,7 @@ function quadro() {
     if (est.sol) { rx.fillStyle = 'rgba(10,30,36,.5)'; rx.fillRect(0, 0, W, H); } rx.restore();
     const v = rx.createLinearGradient(-60, -30, 40, 30); v.addColorStop(0, 'rgba(190,225,255,.17)'); v.addColorStop(.3, 'rgba(190,225,255,.03)'); v.addColorStop(1, 'rgba(120,255,210,.06)'); rx.fillStyle = v; rx.fill(armacao.path);
     rx.shadowColor = 'rgba(2,8,40,.6)'; rx.shadowBlur = 20 * dpr; rx.shadowOffsetY = 11 * dpr; rx.drawImage(armacao.img, -VISTA.w / 2, -VISTA.h / 2, VISTA.w, VISTA.h); rx.restore();
-    const cx = centro(armacao.m) * mm;
-    if (chegou) for (const c of ACHADOS) if (!c.ok && [-1, 1].some((s) => Math.hypot(c.x * esc + dx - px - s * cx, c.y * esc + dy - py) < 16 * mm)) { c.ok = 1; $('#a-' + c.id).classList.add('sim'); }
+    if (chegou) for (const c of ACHADOS) if (!c.ok && armacao.cx.some((x) => Math.hypot(c.x * esc + dx - px - x * mm, c.y * esc + dy - py) < 16 * mm)) { c.ok = 1; $('#a-' + c.id).classList.add('sim'); }
   }
   const h = lw * VISTA.h / VISTA.w; pega.style.width = lw + 'px'; pega.style.height = h + 'px'; pega.style.transform = `translate(${px - lw / 2}px,${py - h / 2}px)`;
 }
@@ -74,7 +74,7 @@ document.addEventListener('click', (e) => { if (e.target.closest('a[href="#armac
 
 /* A entrada pelo olho: a câmera avança até a pupila e o site já está lá dentro. Toca uma vez por visita; ?abertura no endereço mostra de novo. */
 const intro = $('#intro'), html = document.documentElement, palco = $('#armacoes'), vis = $('.visor');
-let avisaAberta; const aberta = new Promise((ok) => { avisaAberta = ok; }); // o 3D, que é pesado, espera a abertura terminar
+let avisaAberta; const aberta = new Promise((ok) => { avisaAberta = ok; }); // o que não aparece na abertura espera ela terminar
 // Pupila no vídeo, a cada quadro a partir do 48: centro (fração da altura, a partir do meio) e raio (fração da altura). Medida com fonte/pupila.py.
 const PUPILA = [[0.0021,0.0083,0.1419],[0.0003,0.0079,0.1435],[-0.0024,0.0071,0.1458],[-0.0059,0.0059,0.1488],[-0.0094,0.0043,0.1523],[-0.0116,0.0026,0.1562],[-0.0116,0.0011,0.1603],[-0.0098,0.0002,0.1646],[-0.008,-0.0001,0.1688],[-0.0073,-0.0001,0.1728],[-0.0073,-0.0001,0.1764],[-0.0075,-0.0002,0.1798],[-0.0073,-0.0011,0.1833],[-0.0069,-0.0029,0.187],[-0.0063,-0.006,0.1911],[-0.0058,-0.0102,0.1957],[-0.0059,-0.0148,0.2009],[-0.0068,-0.0192,0.2066],[-0.0082,-0.023,0.2125],[-0.0095,-0.0257,0.2188],[-0.0097,-0.0277,0.2257],[-0.0091,-0.0294,0.2334],[-0.0086,-0.0313,0.2423],[-0.0096,-0.0332,0.2526],[-0.0128,-0.0352,0.2644],[-0.0175,-0.0375,0.2777],[-0.0231,-0.0403,0.2921],[-0.0283,-0.0436,0.3077],[-0.0324,-0.047,0.324],[-0.0351,-0.0505,0.3414],[-0.0367,-0.0543,0.36],[-0.0385,-0.059,0.3804],[-0.0416,-0.065,0.4031],[-0.0464,-0.0731,0.4286],[-0.0525,-0.0833,0.457],[-0.0587,-0.0952,0.488],[-0.0642,-0.1073,0.5208],[-0.0695,-0.119,0.5554],[-0.0769,-0.133,0.5958],[-0.0861,-0.1507,0.6446],[-0.0972,-0.1761,0.7072],[-0.1056,-0.2025,0.7709],[-0.1123,-0.2266,0.8256]];
 function pupila(q) { const k = lim(q - 48, 0, PUPILA.length - 1), i = Math.min(Math.floor(k), PUPILA.length - 2), f = k - i, a = PUPILA[i], b = PUPILA[i + 1], alem = Math.max(0, q - 48 - PUPILA.length + 1); return [0, 1, 2].map((n) => a[n] + (b[n] - a[n]) * f + (n === 2 ? alem * .13 : 0)); }
@@ -93,7 +93,7 @@ function comecaIntro() {
   const v = intro.querySelector('video'), olho = intro.querySelector('.foto'); let rodando = 0;
   v.src = innerWidth / innerHeight < .6 ? 'assets/pupila-cel.mp4' : 'assets/pupila-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
   const vai = (semVideo) => { // o relógio é o do vídeo; se ele não toca, a própria foto aproxima no mesmo ritmo
-    if (rodando || fimIntro.ok) return; rodando = 1; intro.classList.add('vai'); fetch('visor.js', { priority: 'low' }).catch(() => {}); const b = vis.getBoundingClientRect(); abrePalco.b = [b.left + b.width / 2, b.top + b.height / 2]; let t0 = 0, r0 = 0, ult = 0, qa = 0;
+    if (rodando || fimIntro.ok) return; rodando = 1; intro.classList.add('vai'); const b = vis.getBoundingClientRect(); abrePalco.b = [b.left + b.width / 2, b.top + b.height / 2]; let t0 = 0, r0 = 0, ult = 0, qa = 0;
     requestAnimationFrame(function anda(t) {
       if (fimIntro.ok && !r0) return; t0 ||= t; if (!semVideo && !v.ended && v.currentTime !== ult) { ult = v.currentTime; t0 = t - ult * 1000; } // entre dois quadros do vídeo, segue pelo relógio
       const q = qa = Math.max(qa, Math.min((t - t0) * .06 + (semVideo ? 44 : 0), semVideo || v.ended ? 1e4 : ult * 60 + 3)); if (q >= 49) r0 ||= t;
@@ -111,30 +111,46 @@ function comecaIntro() {
 }
 
 /* ---------- Armações ---------- */
-let visor;
-function encaixa() { const f = $('#visorFoto'), t = $('#visor3d'), w = t.offsetWidth, h = t.offsetHeight; if (!w) return; const k = camera(w, h); f.style.width = VISTA.w * k.mm + 'px'; f.style.left = (w - VISTA.w * k.mm) / 2 + 'px'; f.style.top = t.offsetTop + k.y - VISTA.h * k.mm / 2 + 'px'; }
-new ResizeObserver(encaixa).observe($('#visor3d')); // a letra do título chega depois e muda a altura: a foto acompanha o 3D
-$('#modelos').innerHTML = MODELOS.map((m) => `<button role="radio" data-m="${m.id}"><img src="${mini(m.id, CORES_DO_TIPO[m.tipo][0])}" width="1092" height="462" alt="" loading="lazy"><span>${m.nome}</span></button>`).join('');
-$('#troca').innerHTML = MODELOS.map((m) => `<button data-m="${m.id}" aria-label="${m.nome}"><img src="" width="1092" height="462" alt=""></button>`).join('');
+const giro = $('#giro');
+function encaixa() { const w = vis.clientWidth, h = vis.clientHeight; if (!w) return; const l = Math.min(w * (w < 700 ? .94 : .62), h * .96 * VISTA.w / VISTA.h, 1040); giro.style.width = l + 'px'; giro.style.height = l * VISTA.h / VISTA.w + 'px'; }
+new ResizeObserver(encaixa).observe(vis);
+for (const lista of [$('#marcas'), $('#marcas2')]) lista.innerHTML = MARCAS.map((b) => `<button role="radio" data-marca="${b.id}">${b.nome}</button>`).join('');
+function listaModelos() {
+  const l = daMarca(est.marca);
+  $('#modelos').innerHTML = l.map((m) => `<button role="radio" data-m="${m.id}"><img src="${mini(m.cores[0].id)}" width="1092" height="462" alt=""><span>${m.nome}</span></button>`).join('');
+  $('#troca').innerHTML = l.map((m) => `<button data-m="${m.id}" aria-label="${m.nome}"><img src="${mini(m.cores[0].id)}" width="1092" height="462" alt=""></button>`).join('');
+}
+function vira(de = 1) { if (calmo || !fimIntro.ok) return; giro.animate([{ transform: `perspective(1100px) rotateY(${de * 48}deg) scale(.94)`, opacity: .15 }, { opacity: 1, offset: .4 }, { transform: 'perspective(1100px) rotateY(0) scale(1)', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,.84,.3,1)' }); }
+function olha(l, de = 1) { est.lado = l; giro.classList.toggle('lado', l); $('#vista').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', !!+b.dataset.v === l)); vira(de); }
 async function escolhe(troca = {}, girar = true) {
-  Object.assign(est, troca); const m = acha(est.modelo), op = CORES_DO_TIPO[m.tipo]; if (!op.includes(est.cor)) est.cor = op[0];
-  $('#palavra').textContent = m.nome; $('#palavra').style.setProperty('--letras', Math.max(8, m.nome.length)); $('#armacoes').style.setProperty('--palco', CORES[est.cor].palco); $('#nomeArm').textContent = $('#usando').textContent = `${m.nome}, ${CORES[est.cor].nome.toLowerCase()}`;
-  for (const lista of [$('#cores'), $('#cores2')]) { if (!troca.cor || troca.modelo || !lista.children.length) lista.innerHTML = op.map((c) => `<button role="radio" data-c="${c}" aria-label="${CORES[c].nome}" title="${CORES[c].nome}"></button>`).join('');
-  lista.querySelectorAll('button').forEach((b) => { b.style.setProperty('--c', CORES[b.dataset.c].hex); b.setAttribute('aria-checked', b.dataset.c === est.cor); }); }
-  $('#modelos').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.m === est.modelo));
-  $('#troca').querySelectorAll('button').forEach((b) => { const o = CORES_DO_TIPO[acha(b.dataset.m).tipo]; b.firstChild.src = mini(b.dataset.m, o.includes(est.cor) ? est.cor : o[0]); b.setAttribute('aria-pressed', b.dataset.m === est.modelo); });
-  for (const t of ['#modelos', '#troca']) { const c = $(t), b = c.querySelector(`[data-m=${est.modelo}]`); c.scrollTo({ left: b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: calmo ? 'auto' : 'smooth' }); }
-  $('#visorFoto').src = src(est.modelo, est.cor); visor?.mostra(est.modelo, est.cor, est.sol, girar);
-  const cor = est.cor, vale = () => m.id === est.modelo && cor === est.cor, veste = (img, nova) => { if (nova && armacao) { antes = armacao; desde = 0; } armacao = { m, img, path: contorno(m) }; pinta(); pintaRosto(); };
-  let grande = 0, ja = 0; const p = foto(est.modelo, cor); // a miniatura, que já está na página, veste o rosto na hora; a foto grande entra por cima quando chega
-  leve(m.id, cor).then((img) => { if (vale() && !grande) { ja = 1; veste(img, true); } }).catch(() => {});
+  if (troca.marca && troca.marca !== est.marca) troca.modelo = daMarca(troca.marca)[0].id;
+  Object.assign(est, troca); let m = acha(est.modelo); est.marca = m.marca; if (!m.cores.some((c) => c.id === est.cor)) est.cor = m.cores[0].id;
+  const v = corDe(), marca = marcaDe(m).nome, novaMarca = $('#modelos').dataset.marca !== m.marca; if (novaMarca) { listaModelos(); $('#modelos').dataset.marca = m.marca; }
+  $('#palavra').textContent = m.nome; $('#palavra').style.setProperty('--letras', Math.max(8, m.nome.length)); $('#armacoes').style.setProperty('--palco', v.palco); $('#nomeArm').textContent = $('#usando').textContent = `${marca} ${m.nome}, ${v.nome.toLowerCase()}`;
+  document.querySelectorAll('[data-marca]').forEach((b) => b.setAttribute('aria-checked', b.dataset.marca === m.marca));
+  for (const lista of [$('#cores'), $('#cores2')]) { lista.classList.toggle('uma', m.cores.length < 2); if (lista.dataset.m !== m.id) { lista.dataset.m = m.id; lista.innerHTML = m.cores.map((c) => `<button role="radio" data-c="${c.id}" aria-label="${c.nome}" title="${c.nome}" style="--c:${c.hex}"></button>`).join(''); }
+  lista.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.c === est.cor)); }
+  $('#modelos').querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-checked', b.dataset.m === m.id));
+  $('#troca').querySelectorAll('button').forEach((b) => { const eu = b.dataset.m === m.id; if (eu) b.firstChild.src = mini(est.cor); b.setAttribute('aria-pressed', eu); });
+  { const c = $('#troca'), b = c.querySelector(`[data-m=${m.id}]`); c.scrollTo({ left: b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: calmo || novaMarca ? 'auto' : 'smooth' }); }
+  $('#modelos').querySelector(`[data-m=${m.id}] img`).src = mini(est.cor);
+  const f = $('#visorFoto'), l = $('#visorLado'), cor = est.cor, d = traco(v); if (f.dataset.c !== cor) { // a miniatura já baixada aparece na hora; a foto grande entra quando chega
+    f.dataset.c = cor; const parada = !fimIntro.ok; f.src = parada ? src(cor) : mini(cor); if (!parada) foto(cor).then(() => { if (est.cor === cor) f.src = src(cor); }).catch(() => {}); l.removeAttribute('src'); aberta.then(() => { if (est.cor === cor) { l.width = v.lado[0]; l.height = v.lado[1]; l.src = lado(cor); } });
+    $('#vidro').setAttribute('d', d); f.alt = `${marca} ${m.nome} de frente`; l.alt = `${marca} ${m.nome} de lado`; if (girar) vira(); }
+  giro.classList.toggle('sol', est.sol);
+  const vale = () => cor === est.cor, veste = (img, nova) => { if (nova && armacao) { antes = armacao; desde = 0; } armacao = { img, path: new Path2D(d), cx: v.lentes.map(meio) }; pinta(); pintaRosto(); };
+  let grande = 0, ja = 0; const p = foto(cor); // a miniatura, que já está na página, veste o rosto na hora; a foto grande entra por cima quando chega
+  leve(cor).then((img) => { if (vale() && !grande) { ja = 1; veste(img, true); } }).catch(() => {});
   const img = await p; if (vale()) { grande = 1; veste(img, !ja); if (lentesPerto && est.lente === 3) abreLente(3); }
 }
-document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b?.dataset.m) escolhe({ modelo: b.dataset.m }); if (b?.dataset.c) escolhe({ cor: b.dataset.c }, false); });
-$('#sol').addEventListener('change', (e) => escolhe({ sol: e.target.checked }, false));
-aberta.then(() => (window.requestIdleCallback || setTimeout)(() => { // o 3D é pesado de montar: vem depois da abertura
-  const s = document.createElement('script'); s.src = 'visor.js'; s.onload = () => { try { visor = window.VISOR.criaVisor($('#visor3d')); visor.mostra(est.modelo, est.cor, est.sol, true, () => vis.classList.add('pronto')); } catch { visor = null; } }; document.head.append(s);
-}));
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.marca) escolhe({ marca: b.dataset.marca }); if (b.dataset.m) escolhe({ modelo: b.dataset.m }); if (b.dataset.c) escolhe({ cor: b.dataset.c }, false); if (b.dataset.v) olha(!!+b.dataset.v); });
+$('#sol').addEventListener('change', (e) => { if (e.target.checked && est.lado) olha(false); escolhe({ sol: e.target.checked }, false); });
+{ // arrastar inclina a armação; passando do ponto, troca entre a foto de frente e a de lado
+  let x0 = null, dx = 0; const solta = () => { if (x0 === null) return; x0 = null; const v = dx; dx = 0; const t = giro.style.transform; giro.style.transform = ''; if (Math.abs(v) > 60) olha(!est.lado, -Math.sign(v)); else if (t && !calmo) giro.animate([{ transform: t }, { transform: 'perspective(1100px) rotateY(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); };
+  vis.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; x0 = e.clientX; vis.setPointerCapture(e.pointerId); });
+  vis.addEventListener('pointermove', (e) => { if (x0 === null) return; dx = e.clientX - x0; giro.style.transform = `perspective(1100px) rotateY(${lim(dx * .28, -42, 42)}deg)`; });
+  for (const n of ['pointerup', 'pointercancel']) vis.addEventListener(n, solta);
+}
 
 /* ---------- Provador ---------- */
 const rosto = $('#rosto'), qx = rosto.getContext('2d'), esp = $('#espelho'); rosto.width = 880; rosto.height = 1100;
@@ -160,9 +176,9 @@ function pintaRosto(semPontos) {
 }
 new IntersectionObserver(([e]) => { rostoVisivel = e.isIntersecting; }).observe(esp);
 // chegando perto, as fotos dos outros modelos já vão sendo baixadas, uma de cada vez
-new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); aberta.then(async () => { for (const m of MODELOS) { const op = CORES_DO_TIPO[m.tipo]; await foto(m.id, op.includes(est.cor) ? est.cor : op[0]).catch(() => {}); } }); }, { rootMargin: '1200px' }).observe(esp);
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); aberta.then(async () => { for (const m of daMarca(est.marca)) await foto(m.cores[0].id).catch(() => {}); }); }, { rootMargin: '1200px' }).observe(esp);
 // a fila de armações funciona como filtro de câmera: a que para no meio vai para o rosto
-{ const f = $('#troca'); let espera = 0, dedo = false; const fim = () => { if (dedo) return; const c = f.scrollLeft + f.clientWidth / 2, b = [...f.children].reduce((x, y) => (Math.abs(y.offsetLeft + y.offsetWidth / 2 - c) < Math.abs(x.offsetLeft + x.offsetWidth / 2 - c) ? y : x)); if (rostoVisivel && b.dataset.m !== est.modelo) escolhe({ modelo: b.dataset.m }); };
+{ const f = $('#troca'); let espera = 0, dedo = false; const fim = () => { if (dedo) return; const c = f.scrollLeft + f.clientWidth / 2, b = [...f.children].reduce((x, y) => (Math.abs(y.offsetLeft + y.offsetWidth / 2 - c) < Math.abs(x.offsetLeft + x.offsetWidth / 2 - c) ? y : x)); if (rostoVisivel && b && b.dataset.m !== est.modelo) escolhe({ modelo: b.dataset.m }); };
   f.addEventListener('scroll', () => { clearTimeout(espera); espera = setTimeout(fim, 110); }, { passive: true }); f.addEventListener('touchstart', () => { dedo = true; }, { passive: true }); for (const n of ['touchend', 'touchcancel']) f.addEventListener(n, () => { dedo = false; clearTimeout(espera); espera = setTimeout(fim, 160); }, { passive: true }); }
 $('#tam').addEventListener('input', () => pintaRosto());
 $('#foto').addEventListener('change', async (e) => {
@@ -245,7 +261,7 @@ $('.papel').addEventListener('click', (e) => { const b = e.target.closest('[data
 /* ---------- Loja e WhatsApp ---------- */
 const MSG = {
   oi: () => 'Olá! Vim pelo site da Campo Visual.',
-  armacao: () => `Olá! Vi no site a armação ${acha(est.modelo).nome}, cor ${CORES[est.cor].nome.toLowerCase()}${est.sol ? ', com lente de sol' : ''}. Vocês têm parecida na loja?`,
+  armacao: () => `Olá! Vi no site a armação ${marcaDe(acha(est.modelo)).nome} ${acha(est.modelo).nome}, cor ${corDe().nome.toLowerCase()} (${est.cor.toUpperCase()})${est.sol ? ', com lente de sol' : ''}. Vocês têm na loja?`,
   lente: () => `Olá! Quero um orçamento de lente ${LENTES[est.lente].nome.toLowerCase()}.`,
   receita: () => 'Olá! Tenho a receita e quero um orçamento. Vou mandar a foto dela aqui.',
   agendar: () => 'Olá! Quero agendar um horário na ótica. Quais dias vocês têm?',

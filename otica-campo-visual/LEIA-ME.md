@@ -12,3 +12,9 @@
 - Abertura: o vídeo entra pela pupila e o próprio site aparece dentro dela. O recorte segue a tabela `PUPILA` de `fonte/app.js`, medida com `python3 fonte/pupila.py`.
 - `assets/pupila-cel.mp4` e `pupila-pc.mp4` são os 97 primeiros quadros do que `fonte/abertura.py` gera (`entrada-*.mp4`).
 - Formas das 8 armações: `fonte/modelos.js`. Perfil do acetato: `fonte/chapa.js`. Mudou a forma, refaça as fotos (`exporta.js`, `estudio.py`, `guarda.py`).
+
+## 25/12: armações reais, por marca
+- O site mostra modelos reais de Ana Hickmann, Linea Roma e Jean Marcell. Dados em `fonte/marcas-dados.js` (gerado), fotos em `site/assets/marcas-v1` (frente, `mini/` e `lado/`). O código da foto é o modelo e a cor da marca.
+- Fontes das fotos: anahickmanneyewear.com.br e oticasdiniz.com.br (Ana Hickmann), oculosshop.com.br (Jean Marcell), oticaannasantana.com.br (Linea Roma). As fotos são das marcas e lojas: antes de lançar, a ótica deve confirmar os modelos que vende e usar fotos do fornecedor ou próprias.
+- Recorte: `fonte/marcas/` (`seg.py` acha lentes com SAM em ONNX, `corte.py` guarda as bordas marcadas à mão, `corta.py` recorta na escala de 156 mm, `lado.py` prepara a foto de lado, `exporta.py` grava tudo). Originais em `/mnt/project-files/otica-campo-visual/fotos-marcas`. A largura das Ana Hickmann é aproximada.
+- O giro em 3D das armações genéricas saiu do ar; `visor.js`, `oculos3d.js`, `chapa.js`, `modelos.js`, `estudio.py` ficaram só como referência (última versão no ar: commit ac7014a).

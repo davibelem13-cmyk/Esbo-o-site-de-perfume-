@@ -25,7 +25,8 @@
 </header>
 <main>
 <div class="intro" id="intro"><img src="assets/fotos/olho.webp" alt="" class="foto"><video muted playsinline preload="auto" aria-hidden="true"></video><p class="nome"><img src="assets/logo.webp" width="136" height="136" alt="Óticas Campo Visual"><span>Ótica em Belém-PE</span></p><button id="pular">Pular</button></div>
-<section class="armacoes" id="armacoes"><i class="marco" aria-hidden="true"></i>
+<div class="sobe"><i class="marco" aria-hidden="true"></i>
+<section class="armacoes" id="armacoes">
   <div class="cab"><h1>Escolha a armação e gire com o dedo</h1><p class="pc">Ótica Campo Visual, em Belém-PE. A que você escolher aqui também vai para a sua foto, mais abaixo.</p></div>
   <div class="ficha">
     <h3 id="nomeArm" aria-live="polite"></h3>
@@ -40,13 +41,15 @@
 
 <section class="jogo folha" id="jogo">
   <canvas id="rua" role="img" aria-label="Rua de casarões coloridos ao anoitecer, com igreja e ônibus, fora de foco. Dentro das lentes dos óculos ela aparece nítida."></canvas>
-  <div class="frase"><h2>Arraste os óculos. A&nbsp;rua aparece.</h2><p class="pc">É assim que a gente trabalha na Campo Visual: escolhe a armação com você e acerta a lente.</p></div>
+  <div class="frase"><h2 class="foca">Arraste os óculos. A&nbsp;rua aparece.</h2><p class="pc">É assim que a gente trabalha na Campo Visual: escolhe a armação com você e acerta a lente.</p></div>
   <div id="oculos" tabindex="0" role="application" aria-label="Óculos. Use as setas do teclado para mover pela rua."></div>
   <div class="painel">
     <label class="grau pc" for="grau"><span>Miopia de <output id="grauV">3,00</output></span><input id="grau" type="range" min="0.5" max="6" step="0.25" value="3"></label>
+    <div class="foco" id="foco" role="group" aria-label="Rua"><button data-f="0" aria-pressed="true">Desfocado</button><button data-f="1" aria-pressed="false">Em foco</button></div>
     <ul class="achados" aria-label="Ache na rua" id="achados"></ul>
   </div>
 </section>
+</div>
 
 <section class="provador folha" id="provador">
   <div class="texto"><h2 class="foca">Veja no seu rosto antes de sair de casa</h2>

@@ -14,10 +14,10 @@ const abre = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = 
 const LARG = 1600, ALT = 900, NIVEIS = [.5, 1, 1.5, 2, 3, 4, 5, 6];
 const ACHADOS = [{ id: 'gato', x: 788, y: 385, nome: 'o gato' }, { id: 'pipa', x: 947, y: 378, nome: 'a pipa' }, { id: 'onibus', x: 1182, y: 645, nome: 'o ônibus' }];
 const rua = $('#rua'), rx = rua.getContext('2d'), pega = $('#oculos'), borradas = {};
-let nitida, W = 0, H = 0, esc = 1, dpr = 1, pos = { x: 1.35, y: .6 }, vista = .5, pedido = 0, ruaVisivel = false, chegou = false;
+let foco = 0, emFoco = 0, nitida, W = 0, H = 0, esc = 1, dpr = 1, pos = { x: 1.35, y: .6 }, vista = .5, pedido = 0, ruaVisivel = false, chegou = false;
 const borra = (g) => (borradas[g] ??= (() => { const b = {}; abre('rua-' + String(g).replace('.', '')).then((i) => { b.img = i; pinta(); }).catch(() => {}); return b; })());
 function mede() {
-  const b = rua.getBoundingClientRect(); if (b.width === W && Math.abs(b.height - H) < 90) return; // a barra do navegador no celular não redesenha
+  const b = { width: rua.clientWidth, height: rua.clientHeight }; if (b.width === W && Math.abs(b.height - H) < 90) return; // a barra do navegador no celular não redesenha
   W = b.width; H = b.height; dpr = Math.min(devicePixelRatio || 1, 2); rua.width = W * dpr; rua.height = H * dpr; esc = Math.max(H / ALT, W / LARG); pinta();
 }
 const larguraOculos = () => Math.min(W * .94, 720);
@@ -27,8 +27,9 @@ function quadro() {
   const alvo = chegou ? lim(pos.x, 0, 1) : .5; vista = calmo ? alvo : vista + (alvo - vista) * .14; if (Math.abs(alvo - vista) > .0006) pinta();
   const px = pos.x * W, py = pos.y * H, dx = -(LARG * esc - W) * vista, dy = (H - ALT * esc) / 2, lw = larguraOculos(), mm = lw / VISTA.w, cena = (im) => rx.drawImage(im, dx, dy, LARG * esc, ALT * esc);
   rx.setTransform(dpr, 0, 0, dpr, 0, 0); rx.imageSmoothingQuality = 'high';
-  const g = +$('#grau').value, k = NIVEIS.findIndex((n) => n >= g), b = borra(NIVEIS[k]), a = k ? borra(NIVEIS[k - 1]) : b, base = a.img || b.img || borradas[3]?.img; if (!base) return;
+  const df = emFoco - foco; if (Math.abs(df) > .001) { foco = calmo ? emFoco : foco + Math.sign(df) * Math.min(Math.abs(df), .028); pinta(); } const sua = foco * foco * (3 - 2 * foco), g = +$('#grau').value * (1 - sua), k = NIVEIS.findIndex((n) => n >= g), b = borra(NIVEIS[k]), a = k ? borra(NIVEIS[k - 1]) : b, base = a.img || b.img || borradas[3]?.img; if (!base) return;
   cena(base); if (a.img && b.img && a !== b) { rx.globalAlpha = (g - NIVEIS[k - 1]) / (NIVEIS[k] - NIVEIS[k - 1]); cena(b.img); rx.globalAlpha = 1; }
+  if (g < .5 && nitida) { rx.globalAlpha = 1 - g / .5; cena(nitida); rx.globalAlpha = 1; } // "Em foco": o grau vai caindo até a rua ficar nítida
   if (armacao && nitida) {
     rx.save(); rx.translate(px, py); rx.scale(mm, mm); rx.save(); rx.clip(armacao.path); rx.scale(1 / mm, 1 / mm); rx.translate(-px, -py); cena(nitida);
     if (est.sol) { rx.fillStyle = 'rgba(10,30,36,.5)'; rx.fillRect(0, 0, W, H); } rx.restore();
@@ -49,12 +50,26 @@ let g0 = null; pega.addEventListener('pointerdown', (e) => { chegou = true; g0 =
 pega.addEventListener('pointermove', (e) => { if (g0) poe((e.clientX - g0[0]) / W, (e.clientY - g0[1]) / H); });
 for (const n of ['pointerup', 'pointercancel']) pega.addEventListener(n, () => { g0 = null; });
 pega.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, -.03], ArrowDown: [0, .03] }[e.key]; if (d) { e.preventDefault(); chegou = true; poe(pos.x + d[0], pos.y + d[1]); } });
-$('#grau').addEventListener('input', (e) => { $('#grauV').textContent = (+e.target.value).toFixed(2).replace('.', ','); pinta(); });
+const focar = (v) => { emFoco = v; $('#foco').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.f === v)); pinta(); };
+$('#foco').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) focar(+b.dataset.f); });
+$('#grau').addEventListener('input', (e) => { if (emFoco) focar(0); $('#grauV').textContent = (+e.target.value).toFixed(2).replace('.', ','); pinta(); });
 $('#achados').innerHTML = '<li><strong>Ache</strong></li>' + ACHADOS.map((a) => `<li id="a-${a.id}">${a.nome}</li>`).join('');
 new IntersectionObserver(([e]) => { ruaVisivel = e.isIntersecting; if (ruaVisivel) pinta(); }).observe($('#jogo'));
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); borra(3); abre('rua').then((i) => { nitida = i; pinta(); }).catch(() => {}); NIVEIS.forEach((n, i) => setTimeout(() => borra(n), 300 + i * 90)); } }, { rootMargin: '900px' }).observe($('#jogo')); // as fotos da rua só são baixadas quando a pessoa chega perto
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); (function espera() { armacao && nitida ? entra() : setTimeout(espera, 80); })(); } }, { threshold: .35 }).observe($('#jogo'));
 new IntersectionObserver(([e]) => $('.flutua').classList.toggle('ve', !e.isIntersecting)).observe($('.marco'));
+
+/* A rua sobe por cima dos óculos: chega como um cartão menor e abre até ocupar a tela, enquanto a parte dos óculos fica parada e recua. */
+if (!calmo) {
+  const cx = $('.sobe'), de = $('#armacoes'), para = $('#jogo'); let ped = 0, ult = -1; cx.classList.add('efeito');
+  const anda = () => {
+    ped = 0; const alt = de.offsetHeight, fica = Math.min(0, innerHeight - alt); de.style.top = fica + 'px';
+    const p = lim((scrollY + fica) / (alt + fica) || 0, 0, 1) * (scrollY + fica > 0 ? 1 : 0); if (p === ult || !fimIntro.ok) return; ult = p; const s = 1 - (1 - p) ** 2;
+    para.style.transform = p < 1 ? `scale(${.8 + .2 * s})` : ''; de.style.transform = p ? `scale(${1 - .1 * p})` : ''; de.style.opacity = p ? 1 - .55 * p : ''; de.style.visibility = p === 1 ? 'hidden' : '';
+  }, pede = () => { ped ||= requestAnimationFrame(anda); };
+  addEventListener('scroll', pede, { passive: true }); addEventListener('resize', () => { ult = -1; pede(); }); setTimeout(() => aberta.then(() => { ult = -1; pede(); })); pede();
+}
+document.addEventListener('click', (e) => { if (e.target.closest('a[href="#armacoes"]')) { e.preventDefault(); scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); } });
 
 /* A entrada pelo olho: a câmera avança até a pupila e o site já está lá dentro. Toca uma vez por visita; ?abertura no endereço mostra de novo. */
 const intro = $('#intro'), html = document.documentElement, palco = $('#armacoes'), vis = $('.visor');
@@ -231,4 +246,4 @@ addEventListener('resize', () => { mede(); encaixa(); pintaLente(); });
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); lentesPerto = true; abreLente(est.lente); } }, { rootMargin: '600px' }).observe($('#lentes'));
 { const o = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('nitido'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' }); document.querySelectorAll('.foca').forEach((e) => o.observe(e)); }
 abreLente(0);
-{ const l = [...document.querySelectorAll('.topo nav a')], o = new IntersectionObserver((v) => v.forEach((e) => { const a = l.find((x) => x.hash === '#' + e.target.id); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-50% 0px -49% 0px' }); document.querySelectorAll('.folha,#armacoes').forEach((s) => o.observe(s)); }
+{ const l = [...document.querySelectorAll('.topo nav a')], o = new IntersectionObserver((v) => v.forEach((e) => { const a = l.find((x) => x.hash === '#' + (e.target.id || 'armacoes')); if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-50% 0px -49% 0px' }); document.querySelectorAll('.folha,.marco').forEach((s) => o.observe(s)); }

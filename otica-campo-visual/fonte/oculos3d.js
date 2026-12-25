@@ -85,6 +85,7 @@ function haste(X, Y, lado, larg, alt, de, ate) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
+const prontas = {}, guarda = (k, f) => { if (!prontas[k]) { prontas[k] = f(); prontas[k].userData.guarda = 1; } return prontas[k]; }; // a frente é a parte demorada: trocar de cor reaproveita
 // lente com curva de verdade: anéis do contorno até o centro, mais alta no meio
 function lente(f) {
   const n = f.length, K = 16, mx = f.reduce((t, p) => t + p[0], 0) / n, my = f.reduce((t, p) => t + p[1], 0) / n, y0 = Math.min(...f.map((p) => p[1])), y1 = Math.max(...f.map((p) => p[1])), pos = [mx, my, curva(mx) + 2.5], uv = [.5, (my - y0) / (y1 - y0)], idx = [];
@@ -109,7 +110,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
     const pont = (s) => [[s * (fora - 4), yH + 4.6], [s * (fora + 6.6), yH + 4.2], [s * (fora + 6.6), yH - 3.4], [s * (fora - 2), yH - 5.5]];
     const u = pc.union([oD], [oE], [ponte], [pont(1)], [pont(-1)])[0];
     const anel = alisa(reamostra(u[0], .7), 7);
-    poe(entorta(chapaBoleada(anel, [dir, esq])), mat);
+    poe(guarda(m.id, () => entorta(chapaBoleada(anel, [dir, esq]))), mat);
     X = fora + 4.9;
     for (const s of [-1, 1]) for (const dy of [1.3, -1.3]) { const r = poe(new T.CylinderGeometry(.6, .62, 1.6, 28), ouro); r.rotation.x = Math.PI / 2; r.position.set(s * (fora + 2.1), yH + dy, curva(fora) + 2.05); }
   } else {
@@ -130,7 +131,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
       const poli = [...ext, ...intr].map(([x, y]) => [x + cx, y]);
       const pont = [[fora - 4, yH + 5.5], [fora + 6.4, yH + 4.6], [fora + 6.4, yH - 2.6], [fora - 1, yH - 4]];
       const u = alisa(reamostra(pc.union([poli], [pont])[0][0], .6), 6);
-      for (const s of [1, -1]) poe(entorta(chapaBoleada(s > 0 ? u : u.map(([x, y]) => [-x, y]).reverse(), [])), mat);
+      for (const s of [1, -1]) poe(guarda(m.id + s, () => entorta(chapaBoleada(s > 0 ? u : u.map(([x, y]) => [-x, y]).reverse(), []))), mat);
       X = fora + 4.7;
     }
   }

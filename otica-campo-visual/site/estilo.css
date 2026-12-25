@@ -34,8 +34,8 @@ section,footer{scroll-margin-top:0}
 .abertura{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;background:#04143f;color:#fff;user-select:none;-webkit-user-select:none}
 .abertura>canvas{position:absolute;inset:0;width:100%;height:100%}
 .abertura::after{content:"";position:absolute;inset:auto 0 0;height:210px;background:linear-gradient(transparent,rgba(3,10,38,.86) 72%);pointer-events:none}
-.intro{position:absolute;inset:0;z-index:20;background:#000;overflow:hidden;transition:opacity .16s linear}.intro.sai{opacity:0;pointer-events:none}
-.intro video,.intro .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.intro .foto{opacity:0}
+.intro{position:absolute;inset:0;z-index:20;background:#04091f;overflow:hidden;transition:opacity .16s linear}.intro.sai{opacity:0;pointer-events:none}
+.intro video,.intro .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.intro .foto,.intro video{opacity:0}.intro .foto{transition:opacity .4s}.intro.foto-pronta .foto,.intro.toca video{opacity:1}
 .intro.mergulha .foto{opacity:1;transform:scale(16);transition:transform 1.3s cubic-bezier(.7,0,.9,.4)}
 .intro::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(1,6,26,.82) 78%);transition:opacity .45s;pointer-events:none}.intro.vai::after,.intro.mergulha::after{opacity:0}
 .nome{z-index:1;position:absolute;left:0;right:0;bottom:max(9svh,48px);display:grid;justify-items:center;gap:14px;font-weight:650;font-size:1.2rem;animation:chega .7s .15s both;transition:opacity .45s}.nome img{border-radius:50%}

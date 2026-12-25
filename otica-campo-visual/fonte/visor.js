@@ -23,12 +23,13 @@ export function criaVisor(canvas) {
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { if (pega && !parado && e.timeStamp - ultimo[1] < 80) { alvo += Math.max(-2.6, Math.min(2.6, vel * 1.7)); anda(); } pega = null; }); // solta com embalo
   canvas.addEventListener('keydown', (e) => { const d = { ArrowLeft: -.25, ArrowRight: .25 }[e.key]; if (d) { e.preventDefault(); alvo += d; anda(); } });
   new ResizeObserver(mede).observe(canvas);
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; anda(); }).observe(canvas);
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; antes = 0; anda(); }).observe(canvas);
   return {
-    mostra(id, cor, sol, girando) {
-      if (atual) { giro.remove(atual); atual.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
+    mostra(id, cor, sol, girando, pronto) {
+      if (atual) { giro.remove(atual); atual.traverse((o) => { if (!o.geometry?.userData.guarda) o.geometry?.dispose(); o.material?.dispose(); }); }
       ambiente(CORES[cor].palco); atual = montaOculos(acha(id), cor, { lentes: sol ? 'sol' : 'clara' }); atual.position.z = 30; giro.add(atual);
-      if (girando && !parado) { ang = alvo - 1.1; abre = 0; } mede(); anda();
+      if (girando && !parado) { ang = alvo - 1.1; abre = 0; } if (!pronto) { mede(); return anda(); }
+      const vis = visivel; visivel = false; mede(); r.compileAsync(c, cam).catch(() => {}).then(() => { visivel = vis; antes = 0; anda(); pronto(); }); // na primeira vez os efeitos são preparados sem travar a página
     },
   };
 }

@@ -1,8 +1,8 @@
 # Estúdio no Blender (pip install bpy): fotografa as armações de frente com luz de verdade (Cycles).
-# python3 estudio.py geometria.json pasta_saida textura_tartaruga.png [modelo-cor,...] [amostras] [angulo] [px_por_mm]
+# python3 estudio.py geometria.json pasta_saida [modelo-cor,...] [amostras] [angulo] [px_por_mm]
 import sys, json, math, bpy, numpy as np
-geo, out, tart = sys.argv[1:4]; quais = sys.argv[4].split(',') if len(sys.argv) > 4 and sys.argv[4] else None
-AM = int(sys.argv[5]) if len(sys.argv) > 5 else 96; ANG = float(sys.argv[6]) if len(sys.argv) > 6 else 0; PX = int(sys.argv[7]) if len(sys.argv) > 7 else 14
+geo, out = sys.argv[1:3]; quais = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] else None
+AM = int(sys.argv[4]) if len(sys.argv) > 4 else 96; ANG = float(sys.argv[5]) if len(sys.argv) > 5 else 0; PX = int(sys.argv[6]) if len(sys.argv) > 6 else 14
 dados = json.load(open(geo)); bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = AM; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = .03
 S.cycles.use_denoising = True; S.cycles.denoiser = 'OPENIMAGEDENOISE'; S.cycles.max_bounces = 14; S.cycles.transmission_bounces = 12; S.cycles.caustics_refractive = False
@@ -14,11 +14,9 @@ def material(nome, **k):
     for n, v in k.items(): b.inputs[n.replace('_', ' ')].default_value = v
     return m, b
 def acetato(cor):
-    c = {'preto': '#08090b', 'petroleo': '#04506b', 'vinho': '#7a0f2c', 'cristal': '#d3e5ec', 'tartaruga': '#ffffff'}[cor]
-    trans = {'preto': 0, 'cristal': 1, 'tartaruga': .35}.get(cor, .45)
+    c = {'preto': '#08090b', 'petroleo': '#04506b', 'vinho': '#7a0f2c', 'cristal': '#d3e5ec'}[cor]
+    trans = {'preto': 0, 'cristal': 1}.get(cor, .45)
     m, b = material(cor, Base_Color=lin(c), Roughness=.16 if cor != 'cristal' else .04, IOR=1.5, Transmission_Weight=trans, Coat_Weight=1, Coat_Roughness=.02)
-    if cor == 'tartaruga':
-        nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(tart); uv = nt.nodes.new('ShaderNodeUVMap'); uv.uv_map = 'uv'; nt.links.new(uv.outputs[0], t.inputs[0]); nt.links.new(t.outputs[0], b.inputs['Base Color'])
     return m
 def metal(cor): return material('m' + cor, Base_Color=lin({'dourado': '#f8c97c', 'prata': '#d3d8dc', 'preto': '#1b1d20'}[cor]), Metallic=1, Roughness=.17 if cor != 'preto' else .3)[0]
 def luz(nome, pos, alvo, tam, forca, cor=(1, 1, 1)):
@@ -46,7 +44,7 @@ for id, info in dados.items():
     for cor in info['cores']:
         if quais and f'{id}-{cor}' not in quais: continue
         corpo = metal(cor) if info['tipo'] == 'metal' else acetato(cor); ouro = metal('dourado' if info['tipo'] == 'misto' or cor != 'preto' else 'prata')
-        plaq = material('p', Base_Color=lin('#f4f7f7'), Roughness=.12, Transmission_Weight=.9, IOR=1.4)[0]; pont = acetato('preto' if cor == 'preto' else 'tartaruga')
+        plaq = material('p', Base_Color=lin('#f4f7f7'), Roughness=.12, Transmission_Weight=.9, IOR=1.4)[0]; pont = acetato('preto')
         for o in obs: o.hide_render = o['parte'] == 'apoio' and cor == 'cristal'; o.data.materials.clear(); o.data.materials.append({'corpo': corpo, 'apoio': corpo, 'ouro': ouro, 'plaqueta': plaq, 'ponteira': pont}[o['parte']])
         S.render.filepath = f'{out}/{id}-{cor}.png'; bpy.ops.render.render(write_still=True)
     for o in obs: bpy.data.objects.remove(o)

@@ -28,19 +28,18 @@ function filete(r, voltas) { // arredonda bem os encontros para dentro (ponte, c
   for (let k = 0; k < voltas; k++) r = r.map((p, i) => { const a = r[(i + r.length - 1) % r.length], b = r[(i + 1) % r.length], w = (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]) < 0 ? .5 : .05; return [p[0] + ((a[0] + b[0]) / 2 - p[0]) * w, p[1] + ((a[1] + b[1]) / 2 - p[1]) * w]; });
   return r;
 }
-let texTartaruga;
-function tartaruga() {
-  if (texTartaruga) return texTartaruga;
-  texTartaruga = new T.TextureLoader().load('assets/tartaruga.webp', () => tartaruga.pronta?.()); texTartaruga.colorSpace = T.SRGBColorSpace; texTartaruga.wrapS = texTartaruga.wrapT = T.RepeatWrapping; texTartaruga.anisotropy = 8; texTartaruga.repeat.set(1 / 48, 1 / 48);
-  return texTartaruga;
-}
-export const quandoTartaruga = (f) => { tartaruga.pronta = f; };
 const ACETATO = { preto: '#0a0c0f', petroleo: '#07566f', vinho: '#5c0a22', cristal: '#c3dbe4' };
 function acetato(cor) {
   const m = new T.MeshPhysicalMaterial({ color: ACETATO[cor] || '#ffffff', roughness: .3, clearcoat: 1, clearcoatRoughness: .07, ior: 1.5 });
-  if (cor === 'tartaruga') { m.map = m.emissiveMap = tartaruga(); m.emissive.set('#ffffff'); m.emissiveIntensity = .03; m.color.set('#cfae92'); } // um pouco de luz atravessa o acetato
+  if (cor === 'petroleo' || cor === 'vinho') profundo(m, cor === 'vinho' ? '#a8123f' : '#0f86a8');
   if (cor === 'cristal') { m.roughness = .06; vidro(m, { base: .3, borda: .62 }); }
   return m;
+}
+// Acetato colorido é translúcido: na quina, onde é fino, a luz atravessa e a cor acende; no meio ela fecha.
+function profundo(m, luz) {
+  const c = new T.Color(luz);
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight += vec3(${[c.r, c.g, c.b].map((v) => v.toFixed(4))}) * pow(1. - saturate(abs(dot(normalize(normal), normalize(vViewPosition)))), 1.6) * .42;\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'profundo' + luz;
 }
 // Vidro e cristal: o corpo é quase transparente, o reflexo é somado por cima inteiro e a borda fica mais densa, como na peça real.
 function vidro(m, { base, borda, reflexo = [1, 1, 1], degrade = 0 }) {
@@ -72,17 +71,19 @@ function arame(pts, r, fechado, fundo = 1) {
   return g;
 }
 function haste(X, Y, lado, larg, alt, de, ate) {
-  const caminho = [], N = 110, M = 28, pos = [], uv = [], idx = [];
-  for (let i = 0; i <= N; i++) {
-    const s = de + (ate - de) * i / N, d = s * 142;
-    const cai = d > 84 ? 34 * ((d - 84) / 58) ** 1.9 : 0;
-    caminho.push([lado * (X - .035 * d - (d > 70 ? ((d - 70) / 72) ** 2 * 3 : 0)), Y - cai, curva(X) - d * (1 - .0005 * cai), s]);
+  const caminho = [], M = 40, pos = [], uv = [], idx = [], fim = ate === 1 ? 5 : 0, passos = [], pot = (v, e) => Math.sign(v) * Math.abs(v) ** e; // fim: comprimento da ponta arredondada, em mm
+  for (let i = 0; i <= 90; i++) passos.push(de + (ate - fim / 145 - de) * i / 90);
+  if (fim) for (let i = 1; i <= 22; i++) passos.push(ate - fim / 145 * (1 - Math.sin(i / 22 * Math.PI / 2)));
+  const N = passos.length - 1;
+  for (const s of passos) {
+    const d = s * 145, cai = d > 92 ? 27 * ((d - 92) / 53) ** 1.75 : 0; // a curva atrás da orelha é longa e macia
+    caminho.push([lado * (X + 1.6 * Math.sin(Math.min(1, d / 92) * Math.PI) - .03 * d - (d > 80 ? ((d - 80) / 65) ** 2 * 4 : 0)), Y - cai, curva(X) - d * (1 - .0011 * cai), s]);
   }
   caminho.forEach((c, i) => {
-    const fim = Math.min(1, (ate - c[3]) * 142 / 3.2), arr = ate === 1 ? Math.sqrt(Math.max(.02, 1 - (1 - fim) ** 2)) : 1, h = alt(c[3]) * arr, w = larg(c[3]) * arr;
-    const a = caminho[Math.max(0, i - 1)], b = caminho[Math.min(N, i + 1)], ty = b[1] - a[1], tz = b[2] - a[2], l = Math.hypot(ty, tz), ny = -tz / l, nz = ty / l;
+    const t0 = fim ? Math.max(0, 1 - (ate - c[3]) * 145 / fim) : 0, arr = Math.sqrt(Math.max(0, 1 - t0 * t0)), h = alt(c[3]) * arr, w = larg(c[3]) * (.35 + .65 * arr) * (arr ? 1 : 0);
+    const a = caminho[Math.max(0, i - 1)], b = caminho[Math.min(N, i + 1)], ty = b[1] - a[1], tz = b[2] - a[2], l = Math.hypot(ty, tz) || 1, ny = -tz / l, nz = ty / l;
     for (let j = 0; j <= M; j++) {
-      const t = j / M * Math.PI * 2, u = Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** .3 * w, v = Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** .3 * h;
+      const t = j / M * Math.PI * 2, u = pot(Math.cos(t), .34) * w, v = pot(Math.sin(t), .34) * h;
       pos.push(c[0] + u, c[1] + v * ny, c[2] + v * nz); uv.push(c[2], c[1] + v);
     }
   });
@@ -120,7 +121,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
     poe(guarda(m.id, () => entorta(chapaBoleada(anel, [dir, esq]))), mat);
     for (const s of [-1, 1]) { const y = -7, x = xDentro(dir, y) - eD * .8, esf = new T.SphereGeometry(1, 28, 20), p = poe(esf, mat, 'apoio'), w = esf.attributes.position; for (let i = 0; i < w.count; i++) esf.attributes.uv.setXY(i, s * x + w.getX(i) * 1.7, y + w.getY(i) * 5.4); p.scale.set(1.7, 5.4, 3.4); p.position.set(s * x, y, curva(x) - 2.2); p.rotation.set(-.12, s * .35, s * .24); } // apoio do nariz moldado na própria peça
     X = fora + 4.8;
-    for (const s of [-1, 1]) for (const dy of [1.3, -1.3]) { const r = poe(new T.CylinderGeometry(.62, .62, .5, 28), ouro); r.rotation.set(Math.PI / 2, 0, -s * .15, 'YXZ'); r.position.set(s * (fora + 1.7), yH + dy, curva(fora + 1.7) + FACE + .06); }
+    if (!m.filete) for (const s of [-1, 1]) for (const dy of [1.3, -1.3]) { const r = poe(new T.CylinderGeometry(.62, .62, .5, 28), ouro); r.rotation.set(Math.PI / 2, 0, -s * .15, 'YXZ'); r.position.set(s * (fora + 1.7), yH + dy, curva(fora + 1.7) + FACE + .06); }
   } else {
     const aro = m.tipo === 'misto' ? ouro : mat;
     for (const f of [dir, esq]) poe(arame(f, .72, true, 1.6), aro);
@@ -144,8 +145,8 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
   }
   const antes = G.children.length;
   if (hastes) for (const s of [-1, 1]) {
-    if (m.tipo === 'metal') { poe(haste(X, yH, s, () => .75, () => 1.05, .01, .72), mat); poe(haste(X, yH, s, () => 1.5, (k) => 1.9 + 1.4 * k, .66, 1), acetato(cor === 'preto' ? 'preto' : 'tartaruga'), 'ponteira'); }
-    else poe(haste(X, yH, s, () => 1.7, (k) => m.haste - (m.haste - 2.2) * Math.sin(Math.min(1, k * 1.5) * Math.PI / 2) + (k > .62 ? (k - .62) * 3.4 : 0), .012, 1), mat);
+    if (m.tipo === 'metal') { poe(haste(X, yH, s, () => .75, () => 1.05, .01, .72), mat); poe(haste(X, yH, s, () => 1.5, (k) => 1.5 + 1.5 * (k - .66) / .34, .66, 1), acetato('preto'), 'ponteira'); }
+    else poe(haste(X, yH, s, (k) => 1.75 - .45 * Math.min(1, k * 2), (k) => m.haste - (m.haste - 2) * Math.sin(Math.min(1, k * 1.7) * Math.PI / 2) + (k > .6 ? 1.5 * Math.sin((k - .6) / .4 * Math.PI / 2) ** 2 : 0), .012, 1), mat);
   }
   if (hastes) { // dobradiça: cada haste gira no próprio pino, então pode abrir e fechar
     const zP = curva(X) - (m.tipo === 'metal' ? 3 : 2.6), pecas = G.children.slice(antes), porLado = pecas.length / 2; G.userData.hastes = [];
@@ -157,7 +158,8 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
       else { // três gomos por dentro e a chapinha presa na haste, com dois rebites por fora
         pino(0, 1.5, 1, eixo); pino(1.65, 1.5, 1, G); pino(-1.65, 1.5, 1, G);
         const ch = poe(new T.BoxGeometry(.5, 3, 7.5), ouro); ch.position.set(s * -.05, 0, -4.4); ch.userData.haste = true; eixo.add(ch);
-        for (const dz of [-5, -8]) { const b = poe(new T.CylinderGeometry(.6, .6, .5, 24), ouro); b.rotation.z = Math.PI / 2; b.position.set(s * (1.9 + 1.72 + .035 * dz), 0, dz); b.userData.haste = true; eixo.add(b); }
+        if (m.filete) { const b = poe(new T.CapsuleGeometry(.62, 7, 8, 24), ouro); b.rotation.x = Math.PI / 2; b.scale.x = .35; b.position.set(s * (1.9 + 1.72 + .2), 0, -9); b.rotation.y = 0; b.userData.haste = true; eixo.add(b); }
+        else for (const dz of [-5, -8]) { const b = poe(new T.CylinderGeometry(.6, .6, .5, 24), ouro); b.rotation.z = Math.PI / 2; b.position.set(s * (1.9 + 1.66 - .024 * dz), 0, dz); b.userData.haste = true; eixo.add(b); }
       }
       G.userData.hastes.push({ eixo, s });
     });
@@ -171,7 +173,7 @@ export function montaOculos(m, cor, { lentes = 'clara', hastes = true } = {}) {
 // Estúdio de produto: ambiente escuro com caixas de luz, para o brilho ter contraste. O chão e a parede levam a cor do fundo da seção, que assim aparece refletida na peça.
 function estudio(fundo) {
   const s = new T.Scene(), cor = new T.Color(fundo), ceu = cor.clone().lerp(new T.Color('#ffffff'), .35).multiplyScalar(.3); s.background = ceu;
-  const luz = (pos, w, h, f, c = '#ffffff') => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(f), side: T.DoubleSide })); o.position.set(...pos); o.lookAt(0, 0, 0); s.add(o); };
+  const luz = (pos, w, h, f, c = '#ffffff') => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { c: { value: new T.Color(c).multiplyScalar(f) }, b: { value: ceu } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 u; uniform vec3 c, b; void main(){ vec2 q = abs(u - .5) * 2.; float m = f_; gl_FragColor = vec4(mix(b, c, m), 1.); }`.replace('f_', f > 3 ? '(1. - smoothstep(.55, 1., q.x)) * (1. - smoothstep(.55, 1., q.y)) * (.55 + .45 * u.y)' : '1.') })); o.position.set(...pos); o.lookAt(0, 0, 0); s.add(o); }; // caixas de luz com borda macia, como um difusor de estúdio
   luz([0, -30, 4], 90, 70, .62, fundo); luz([0, 4, -60], 120, 50, .7, fundo);
   luz([0, 27, 14], 46, 9, 13, '#fff7ea'); luz([-10, 22, 38], 34, 8, 7, '#fffaf2');
   luz([-34, 6, 18], 7, 40, 11); luz([-26, 4, 34], 2, 34, 6); luz([36, 4, 10], 3, 38, 8, '#e4efff'); luz([20, 0, 46], 7, 9, 1.6, '#f2f7ff');
@@ -182,7 +184,7 @@ function estudio(fundo) {
 export function palco(canvas, extra = {}) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, ...extra }); r.setClearColor(0, 0); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
   const c = new T.Scene(), p = new T.PMREMGenerator(r), feitos = {};
-  const ambiente = (fundo = '#c3cfe6') => { c.environment = (feitos[fundo] ??= p.fromScene(estudio(fundo), .008, .1, 200)).texture; }; ambiente();
+  const ambiente = (fundo = '#c3cfe6') => { c.environment = (feitos[fundo] ??= p.fromScene(estudio(fundo), .004, .1, 200, { size: innerWidth < 600 ? 256 : 512 })).texture; }; ambiente();
   const sol = new T.DirectionalLight('#fff4e2', 1.5); sol.position.set(-50, 130, 110); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.radius = 5; sol.shadow.bias = -.0006; sol.shadow.normalBias = .35; Object.assign(sol.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 10, far: 400 }); c.add(sol);
   return { r, c, T, ambiente };
 }

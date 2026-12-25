@@ -1,8 +1,8 @@
 import { MODELOS, CORES, CORES_DO_TIPO, VISTA, acha, centro, camera } from './modelos.js';
 const $ = (s) => document.querySelector(s), L = window.LOJA, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
-const est = { modelo: 'redondo', cor: 'tartaruga', sol: false, lente: 0 };
-const mini = (m, c) => `assets/armacao-v3/mini/${m}-${c}.webp`, src = (m, c) => `assets/armacao-v3/${m}-${c}.webp`, fotos = {};
+const est = { modelo: 'redondo', cor: 'preto', sol: false, lente: 0 };
+const mini = (m, c) => `assets/armacao-v4/mini/${m}-${c}.webp`, src = (m, c) => `assets/armacao-v4/${m}-${c}.webp`, fotos = {};
 const pronto = (i) => (window.createImageBitmap ? createImageBitmap(i) : i.decode().then(() => i)).catch(() => i); // já aberta na memória: o primeiro desenho não trava
 const foto = (m, c) => (fotos[m + c] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => pronto(i).then(ok); i.onerror = no; i.src = src(m, c); }));
 const contorno = (m) => { const cx = centro(m), p = new Path2D(); for (const s of [1, -1]) { m.forma.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](s * (x + cx), -y)); p.closePath(); } return p; };
@@ -12,7 +12,7 @@ const abre = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = 
 
 /* ---------- A rua fora de foco ---------- */
 const LARG = 1600, ALT = 900, NIVEIS = [.5, 1, 1.5, 2, 3, 4, 5, 6];
-const ACHADOS = [{ id: 'gato', x: 788, y: 385, nome: 'o gato no fio' }, { id: 'pipa', x: 947, y: 378, nome: 'a pipa' }, { id: 'onibus', x: 1182, y: 645, nome: 'para onde vai o ônibus' }];
+const ACHADOS = [{ id: 'gato', x: 788, y: 385, nome: 'o gato' }, { id: 'pipa', x: 947, y: 378, nome: 'a pipa' }, { id: 'onibus', x: 1182, y: 645, nome: 'o ônibus' }];
 const rua = $('#rua'), rx = rua.getContext('2d'), pega = $('#oculos'), borradas = {};
 let nitida, W = 0, H = 0, esc = 1, dpr = 1, pos = { x: 1.35, y: .6 }, vista = .5, pedido = 0, ruaVisivel = false, chegou = false;
 const borra = (g) => (borradas[g] ??= (() => { const b = {}; abre('rua-' + String(g).replace('.', '')).then((i) => { b.img = i; pinta(); }).catch(() => {}); return b; })());
@@ -50,7 +50,7 @@ pega.addEventListener('pointermove', (e) => { if (g0) poe((e.clientX - g0[0]) / 
 for (const n of ['pointerup', 'pointercancel']) pega.addEventListener(n, () => { g0 = null; });
 pega.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, -.03], ArrowDown: [0, .03] }[e.key]; if (d) { e.preventDefault(); chegou = true; poe(pos.x + d[0], pos.y + d[1]); } });
 $('#grau').addEventListener('input', (e) => { $('#grauV').textContent = (+e.target.value).toFixed(2).replace('.', ','); pinta(); });
-$('#achados').innerHTML = '<li><strong>Ache na rua:</strong></li>' + ACHADOS.map((a) => `<li id="a-${a.id}">${a.nome}</li>`).join('');
+$('#achados').innerHTML = '<li><strong>Ache</strong></li>' + ACHADOS.map((a) => `<li id="a-${a.id}">${a.nome}</li>`).join('');
 new IntersectionObserver(([e]) => { ruaVisivel = e.isIntersecting; if (ruaVisivel) pinta(); }).observe($('#jogo'));
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); borra(3); abre('rua').then((i) => { nitida = i; pinta(); }).catch(() => {}); NIVEIS.forEach((n, i) => setTimeout(() => borra(n), 300 + i * 90)); } }, { rootMargin: '900px' }).observe($('#jogo')); // as fotos da rua só são baixadas quando a pessoa chega perto
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); (function espera() { armacao && nitida ? entra() : setTimeout(espera, 80); })(); } }, { threshold: .35 }).observe($('#jogo'));
@@ -97,7 +97,7 @@ function comecaIntro() {
 /* ---------- Armações ---------- */
 let visor;
 function encaixa() { const f = $('#visorFoto'), t = $('#visor3d'), w = t.offsetWidth, h = t.offsetHeight; if (!w) return; const k = camera(w, h); f.style.width = VISTA.w * k.mm + 'px'; f.style.left = (w - VISTA.w * k.mm) / 2 + 'px'; f.style.top = t.offsetTop + k.y - VISTA.h * k.mm / 2 + 'px'; }
-$('#modelos').innerHTML = MODELOS.map((m) => `<button role="radio" data-m="${m.id}"><img src="${mini(m.id, m.tipo === 'metal' || m.id === 'quadrado' || m.id === 'sobrancelha' ? CORES_DO_TIPO[m.tipo][0] : 'tartaruga')}" width="1092" height="462" alt="" loading="lazy">${m.nome}</button>`).join('');
+$('#modelos').innerHTML = MODELOS.map((m) => `<button role="radio" data-m="${m.id}"><img src="${mini(m.id, CORES_DO_TIPO[m.tipo][0])}" width="1092" height="462" alt="" loading="lazy"><span>${m.nome}</span></button>`).join('');
 $('#troca').innerHTML = MODELOS.map((m) => `<button data-m="${m.id}" aria-label="${m.nome}"><img src="" width="1092" height="462" alt=""></button>`).join('');
 async function escolhe(troca = {}, girar = true) {
   Object.assign(est, troca); const m = acha(est.modelo), op = CORES_DO_TIPO[m.tipo]; if (!op.includes(est.cor)) est.cor = op[0];

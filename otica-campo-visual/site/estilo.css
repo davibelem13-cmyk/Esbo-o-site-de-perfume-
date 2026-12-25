@@ -142,4 +142,19 @@ tbody td{padding:.08em 0 .12em;font-weight:800;font-size:clamp(1.5rem,7.6vw,8rem
  .loja{padding-top:60px}.cena{top:auto;height:62%;transform:scaleX(-1)}.loja::before{background:linear-gradient(#030b2c 40%,transparent 66%)}
  .nome img{width:112px;height:112px}.marca img{width:62px;height:62px}
 }
+/* Celular: uma coisa por vez em cada tela. O que é apoio (.pc) fica só no computador. */
+@media (max-width:860px){
+ .pc{display:none!important}
+ .armacoes{grid-template:"cab" auto "visor" minmax(250px,1fr) "ficha" auto "trilho" auto/minmax(0,1fr);height:100svh;min-height:640px;max-height:860px;padding-bottom:calc(var(--dobra) + 14px)}
+ .armacoes .cab{text-align:center;padding:0 var(--lado)}.armacoes .cab h1{font-size:clamp(1.7rem,7.6vw,2.2rem)}
+ #palavra{display:none}.visor{margin-top:0}.visor canvas{top:-6%;height:112%}
+ .ficha{justify-content:center;gap:4px 18px;padding-top:0}.ficha h3{font-size:1.25rem;text-align:center;letter-spacing:-.01em}.ficha .botao{order:3;flex:0 0 auto;min-height:46px;margin-top:8px}.cores{margin:0}.chave i{transform:scale(.8);margin-right:-4px}
+ .modelos{gap:0;margin-top:14px;padding:0 calc(50% - 50px)}.modelos button{flex:0 0 100px;padding:8px 10px;border-radius:0;background:none;opacity:.42;transition:opacity .25s}.modelos [aria-checked=true]{background:none;opacity:1}.modelos span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.modelos img{margin:0}
+ .modelos button::after{content:"";display:block;width:5px;height:5px;margin:8px auto 0;border-radius:50%;background:transparent}.modelos [aria-checked=true]::after{background:currentColor}
+ .frase{top:64px;text-align:center;left:var(--lado)}.jogo .frase h2{font-size:clamp(2.1rem,9.6vw,2.7rem)}.painel{align-items:center;padding-bottom:calc(var(--dobra) + 26px)}.achados{justify-content:center;gap:4px 18px;font-size:1.05rem}
+ .provador{gap:22px;text-align:center}.provador .texto>*+*{margin-top:14px}.provador .acoes{justify-content:center}.ajuste{justify-content:center}.camera{padding:0;background:none;color:#fff}.espelho{border-radius:28px;aspect-ratio:1/1.12}.troca{border-radius:0;margin-top:14px}.troca button{width:26%;padding:12px 8px;opacity:.75;background:rgba(255,255,255,.9);margin-right:6px}.troca [aria-pressed=true]{background:#fff;opacity:1}
+ .lentes h2,.receita h2{text-align:center}.abas{display:flex;overflow-x:auto;gap:22px;margin:0 calc(-1*var(--lado));padding:0 var(--lado);scrollbar-width:none;justify-self:stretch}.abas::-webkit-scrollbar{display:none}.abas button{flex:none;font-size:1.2rem;letter-spacing:-.01em;font-weight:700}.explica{margin:8px 0 18px;min-height:6.2em;font-size:1.05rem}
+ .exemplo{text-align:center}.receita{gap:22px}.receita .acoes{justify-content:center}.termo{min-height:9.5em}
+ .cartao .acoes{gap:12px 24px}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.js .foca{filter:none;opacity:1}}

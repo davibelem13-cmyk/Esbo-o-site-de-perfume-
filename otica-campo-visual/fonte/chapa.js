@@ -1,6 +1,6 @@
 // Frente de acetato como sai da fresa: lateral reta, quina polida e face quase plana. A leve coroa da face vem de uma "bolha" (equação de Poisson) presa no contorno, então o brilho corre liso.
 import * as T from 'three';
-const PAREDE = 1.2, QUINA = .8, coroa = (U) => .5 * (1 - Math.exp(-Math.max(0, U) / 3)), incl = (U) => .5 / 3 * Math.exp(-Math.max(0, U) / 3);
+const PAREDE = 1.35, QUINA = .62, coroa = (U) => .36 * (1 - Math.exp(-Math.max(0, U) / 3)), incl = (U) => .36 / 3 * Math.exp(-Math.max(0, U) / 3);
 export const FACE = PAREDE + QUINA + .2; // altura da face, para assentar os rebites
 export function chapaBoleada(anel, buracos, passo = .32) {
   const area = (r) => r.reduce((t, p, i) => { const q = r[(i + 1) % r.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0);

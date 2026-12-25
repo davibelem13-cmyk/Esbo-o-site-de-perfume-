@@ -1,9 +1,9 @@
 // Visor 3D: carregado só quando a pessoa chega perto da seção.
-import { montaOculos, palco, chao, quandoTartaruga } from './oculos3d.js';
+import { montaOculos, palco, chao } from './oculos3d.js';
 import { acha, CORES, camera } from './modelos.js';
 export function criaVisor(canvas) {
   const { r, c, T, ambiente } = palco(canvas), sombra = chao(r, c), cam = new T.PerspectiveCamera(24, 1, 10, 2000), giro = new T.Group(); c.add(giro);
-  let alvo = -.55, ang = -1.2, inc = .1, alvoInc = .1, atual, pedido = 0, visivel = true, pega = null, antes = 0, abre = 1, vel = 0, ultimo = null;
+  let alvo = innerWidth < 600 ? -.38 : -.55, ang = -1.2, inc = .1, alvoInc = .1, atual, pedido = 0, visivel = true, pega = null, antes = 0, abre = 1, vel = 0, ultimo = null;
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function mede() {
     const b = canvas.getBoundingClientRect(); if (!b.width) return;
@@ -17,7 +17,6 @@ export function criaVisor(canvas) {
     if (visivel && (abre < 1 || Math.abs(alvo - ang) + Math.abs(alvoInc - inc) > .0008)) { antes = t; anda(); } else antes = 0;
   }
   const anda = () => { if (!pedido && visivel) pedido = requestAnimationFrame(quadro); };
-  quandoTartaruga(() => anda());
   canvas.addEventListener('pointerdown', (e) => { pega = [e.clientX, e.clientY, alvo, alvoInc]; vel = 0; ultimo = [e.clientX, e.timeStamp]; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { if (!pega) return; const dt = e.timeStamp - ultimo[1]; if (dt > 0) { vel = vel * .6 + (e.clientX - ultimo[0]) / dt * .4; ultimo = [e.clientX, e.timeStamp]; } alvo = pega[2] + (e.clientX - pega[0]) * .009; alvoInc = Math.max(-.5, Math.min(.7, pega[3] + (e.clientY - pega[1]) * .005)); anda(); });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { if (pega && !parado && e.timeStamp - ultimo[1] < 80) { alvo += Math.max(-2.6, Math.min(2.6, vel * 1.7)); anda(); } pega = null; }); // solta com embalo

@@ -4,7 +4,7 @@
 - Fotos e vídeo gerados por IA (originais em `/mnt/project-files/otica-campo-visual/fotos-ia`). `desfoque.py` faz a rua borrada por grau, `cenas-lentes.py` faz os lados "lente comum", `abertura.py` prepara o vídeo da entrada pelo olho (Kling 3 Pro, `abertura-kling.mp4`): ritmo que acelera ao cruzar a pupila e termina na rua nítida; daí os óculos recuam até o lugar (`entra()` em `app.js`) e a rua em volta perde o foco.
 - A abertura toca uma vez por visita; `?abertura` no endereço mostra de novo.
 - Montar: `npm i three polygon-clipping esbuild` nesta pasta e `sh fonte/monta.sh`.
-- Mudou forma ou cor de armação: `chapa.js` faz a frente abaulada. Para refazer as fotos: empacotar `exporta.js` com esbuild, rodar `exporta.cjs` (gera o JSON da geometria) e `estudio.py` (Blender, `pip install bpy`), que fotografa com luz de estúdio; depois `python3 fonte/guarda.py pasta_png site/assets/armacao`. `tartaruga.py` desenha o acetato tartaruga.
+- Mudou forma ou cor de armação: `chapa.js` faz a frente abaulada. Para refazer as fotos: empacotar `exporta.js` com esbuild, rodar `exporta.cjs` (gera o JSON da geometria) e `estudio.py` (Blender, `pip install bpy`), que fotografa com luz de estúdio; depois `python3 fonte/guarda.py pasta_png site/assets/armacao`. `
 - 3D (`oculos3d.js`, `visor.js`): lentes curvas com reflexo próprio (`vidro`), estúdio que leva a cor do fundo da seção (`estudio`), dobradiças com hastes que abrem ao trocar de modelo e sombra de contato real no chão (`chao`).
 
 ## Mudanças de 24/12 à noite

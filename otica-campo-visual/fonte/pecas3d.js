@@ -1,0 +1,25 @@
+// Acabamento de cada armação real, lido nas fotos das marcas. Medidas em mm; s = fração do comprimento da haste (0 dobradiça, 1 ponta).
+// frente: cor conforme a distância do centro [mm, cor]; vaza: quanto a luz atravessa (0 a 1); haste: [s, cor, 1 = metal]
+// ponte: metade direita [x, y]; olhal: peça de metal que liga aro e haste [x do aro, meia altura]; plaq: plaqueta do nariz [x, y, cor ou 0 = silicone]
+const OURO = '#f0d08a', ROSE = '#f3cdb6', CHAMP = '#f2dcbc', PRATA = '#e3e5e4', PRETO = '#060607';
+export const PECAS = {
+  'ah10028-04a': { metal: OURO, aro: .62, topo: [PRETO, 1.05, 9.6], ponte: [[9.3, 8.4], [5, 8.95], [0, 9.2]], pr: [.55, .75], olhal: [65.6, 1.15], plaq: [8.6, -2.5, 0], haste: [[0, OURO, 1], [.5, OURO, 1], [.5, '#2a1a12', 0], [1, '#1d120d', 0]], w: .8, h: [1.5, 1.45, 1, .85] },
+  'aura-c2': { metal: ROSE, aro: .5, ponte: [[8.9, 6.3], [5, 7.3], [0, 7.8]], pr: [.5, .6], olhal: [63.3, 2.3], plaq: [9.1, -4, ROSE], haste: [[0, ROSE, 1], [.57, ROSE, 1], [.57, '#101917', 0], [1, '#0d1413', 0]], w: .85, h: [2.3, 2.2, 1.7, 1.1], cristal: [[.1, 2.6, 2.9], [.137, 1.7, 2.6]] },
+  'eva-c1': { metal: CHAMP, aro: .5, ponte: [[8.3, 7.8], [4, 8.25], [0, 8.4]], pr: [.5, .65], olhal: [62.8, 2.1], plaq: [9, -4, CHAMP], haste: [[0, CHAMP, 1], [.57, CHAMP, 1], [.57, '#2b1512', 0], [1, '#1a0f0e', 0]], w: .85, h: [2.1, 2.1, 1.7, 1.1], cristal: [[.11, 2, 3.1]] },
+  'floria-c1': { metal: OURO, aro: 0, ponte: [[16, 5.9], [10, 5.8], [6.5, 6.5], [3, 7.4], [0, 7.6]], pr: [.8, .9], olhal: [58, 1.5], plaq: [10.6, -4, OURO], haste: [[0, OURO, 1], [.57, OURO, 1], [.57, PRETO, 0], [1, PRETO, 0]], w: .9, h: [1.6, 1.7, 1.5, 1.1], cristal: [[.13, 2.4, 2.3]] },
+  'or119-c1': { metal: CHAMP, aro: .52, ponte: [[10.9, 2.7], [8.6, 4.7], [9.2, 8], [9.6, 11], [8.6, 12.4], [4, 13.2], [0, 13.4]], pr: [.42, .55], olhal: [59.7, 1.65], plaq: [10.6, -3.2, CHAMP], haste: [[0, CHAMP, 1], [.57, CHAMP, 1], [.57, PRETO, 0], [1, PRETO, 0]], w: .8, h: [1.7, 1.75, 1.5, 1.1], losango: [.07, .2] },
+  'or120-c2': { metal: PRATA, aro: .5, ponte: [[11, 1.2], [8.4, 4.2], [8.8, 7], [9.3, 9], [8.4, 10.2], [4, 10.9], [0, 11.1]], pr: [.42, .55], olhal: [60, 1.65], plaq: [10.6, -5, PRATA], haste: [[0, PRATA, 1], [.57, PRATA, 1], [.57, PRETO, 0], [1, PRETO, 0]], w: .8, h: [1.7, 1.75, 1.5, 1.1], losango: [.07, .2] },
+  'ah6378-a01': { metal: OURO, frente: [[0, PRETO]], ponte: [[8.4, 9.7], [4, 10], [0, 10]], pr: [.7, .9], plaq: [6.4, .5, 0], haste: [[0, OURO, 1], [.57, OURO, 1], [.57, PRETO, 0], [1, PRETO, 0]], w: .8, h: [1.6, 1.2, 1.1, 1.1], nome: ['ana', .16, .34, '#5b4416'], aneis: [[.56, 1.5]] },
+  'ah6379-a01': { metal: ROSE, frente: [[0, PRETO]], ponte: [[9, 11], [6.4, 11.9], [0, 12]], pr: [.7, .85], plaq: [7.8, .5, 0], haste: [[0, ROSE, 1], [.5, ROSE, 1], [.5, PRETO, 0], [1, PRETO, 0]], w: .8, h: [1.6, 1.2, 1.1, 1.1], nome: ['ana', .16, .34, '#6b3a28'], aneis: [[.49, 1.5]] },
+  'ah6379-t05': { metal: OURO, frente: [[0, '#e9bda4'], [73, '#e2b298']], vaza: .28, ponte: [[9, 7.4], [6.4, 8.3], [0, 8.5]], pr: [.7, .85], plaq: [7.6, -1.2, 0], haste: [[0, OURO, 1], [.5, OURO, 1], [.5, '#dcab9b', 0], [1, '#d6a190', 0]], w: .8, h: [1.6, 1.2, 1.1, 1.1], nome: ['ana', .16, .34, '#5b4416'], aneis: [[.49, 1.5]] },
+  'ah60002-h01': { metal: ROSE, frente: [[0, '#cfc0e4'], [22, '#b7a9d0'], [44, '#5d5580'], [73, '#38335a']], vaza: .3, haste: [[0, ROSE, 1], [.075, ROSE, 1], [.075, '#191a30', 0], [1, '#1b1c34', 0]], h: [1.3, 1.5, 2.1, 1.9], w: 1.3, nome: ['ana', .085, .18, '#f0dfe0'], aneis: [[.19, 2]], friso: 6.6 },
+  'ah60003-n01': { metal: ROSE, frente: [[0, '#5e6c79'], [20, '#75808d'], [42, '#a0717e'], [73, '#925f6e']], vaza: .28, haste: [[0, ROSE, 1], [.09, ROSE, 1], [.09, '#80587a', 0], [.2, '#8d6a80', 0], [1, '#93828d', 0]], h: [1.4, 1.7, 2.2, 1.9], w: 1.3, aneis: [[.2, 2.1]], friso: 14 },
+  'ah6348-h04': { metal: OURO, frente: [[0, '#bd7f55'], [73, '#c48960']], vaza: .12, haste: [[0, '#c48960', 0], [.12, '#d0a47a', 0], [1, '#dcb584', 0]] },
+  'jm4003-a02': { frente: [[0, '#17141a']], haste: [[0, '#17141a', 0], [1, '#17141a', 0]], nome: ['jean', .07, .21, '#cdb387'] },
+  'jm6073-a01': { frente: [[0, PRETO]], haste: [[0, PRETO, 0], [1, PRETO, 0]], nome: ['jean', .04, .2, '#e9e9ea'] },
+  'jm6073-c02': { frente: [[0, '#a30410']], vaza: .2, haste: [[0, '#a30410', 0], [1, '#8a0410', 0]], nome: ['jean', .04, .2, '#f1e3e3'] },
+  'jm6092-d02': { frente: [[0, '#0b56ad']], vaza: .24, haste: [[0, '#0b56ad', 0], [1, '#0a478f', 0]], nome: ['jean', .04, .2, '#e6edf5'] },
+  'jm6126-a02': { metal: ROSE, frente: [[0, '#211c24']], vaza: .08, haste: [[0, ROSE, 1], [.5, ROSE, 1], [.5, '#1f1b22', 0], [1, '#1f1b22', 0]], w: 1, h: [2, 1.9, 1.7, 1.5], aneis: [[.25, 2.1], [.264, 2.1], [.278, 2.1]] },
+  'jm6126-c01': { metal: ROSE, frente: [[0, '#971733']], vaza: .1, haste: [[0, ROSE, 1], [.52, ROSE, 1], [.52, '#6d1729', 0], [1, '#5d1424', 0]], w: 1, h: [2, 1.9, 1.7, 1.5], aneis: [[.25, 2.1], [.264, 2.1], [.278, 2.1]] },
+  'jm6130-a01': { h: [3.3, 3.2, 2.5, 2.2], frente: [[0, PRETO]], haste: [[0, PRETO, 0], [1, PRETO, 0]], nome: ['jean', .06, .23, '#d9d9db'] },
+};

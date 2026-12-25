@@ -1,6 +1,6 @@
 # Prepara o 3D de cada armação real: contorno da frente (mm) e um atlas com a foto da frente e a haste desentortada da foto de lado.
 import cv2,json,os,sys,numpy as np
-S='/tmp/m/seg/'; D='/home/user/esbo-o-site-de-perfume-/otica-campo-visual/'; O=D+'site/assets/marcas-3d-v1/'; os.makedirs(O,exist_ok=True)
+S='/tmp/m/seg/'; D='/home/user/esbo-o-site-de-perfume-/otica-campo-visual/'; O=D+'fonte/marcas/3d-v1/'; os.makedirs(O,exist_ok=True)
 MM=7.0 # px por mm na foto de frente (1092 x 462 = 156 x 66 mm)
 # haste marcada à mão na foto de lado: caminho dobradiça -> ponta, índice da curva da orelha, alto e baixo da frente; n = trecho do nome (fração do comprimento)
 H={'ah10028-04a':([(345,155),(420,143),(550,97),(625,80),(655,155)],3,78,258,None),'ah60002-h01':([(290,150),(370,113),(500,55),(542,45),(588,75)],3,76,238,None),

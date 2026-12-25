@@ -72,7 +72,7 @@ if (!calmo) {
 }
 document.addEventListener('click', (e) => { if (e.target.closest('a[href="#armacoes"]')) { e.preventDefault(); scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); } });
 
-/* A entrada pelo olho: a câmera avança até a pupila e o site já está lá dentro. Toca uma vez por visita; ?abertura no endereço mostra de novo. */
+/* A entrada pelo olho: a câmera avança até a pupila e o site já está lá dentro. Toca toda vez que o site é aberto; só não toca em link direto para outra parte (#provador etc.). */
 const intro = $('#intro'), html = document.documentElement, palco = $('#armacoes'), vis = $('.visor');
 let avisaAberta; const aberta = new Promise((ok) => { avisaAberta = ok; }); // o que não aparece na abertura espera ela terminar
 // Pupila no vídeo, a cada quadro a partir do 48: centro (fração da altura, a partir do meio) e raio (fração da altura). Medida com fonte/pupila.py.
@@ -84,13 +84,16 @@ function abrePalco(q, t) { // q: quadro do vídeo; t: segundos desde que o site 
   const b = abrePalco.b, z = .2 + .8 * e; vis.style.transform = `translate(${(x - b[0]) * (1 - e)}px,${(y - b[1]) * (1 - e)}px) scale(${z})`; return r;
 }
 function fimIntro(corta) {
-  if (fimIntro.ok) return; fimIntro.ok = 1; try { sessionStorage.viu = 1; } catch {}
+  if (fimIntro.ok) return; fimIntro.ok = 1;
   palco.style.clipPath = palco.style.opacity = ''; html.classList.remove('em-intro'); intro.remove(); if (corta) { vis.style.transform = ''; palco.animate([{ opacity: 0 }, { opacity: 1 }], 350); } setTimeout(avisaAberta, corta ? 400 : 900);
 }
 function comecaIntro() {
-  let viu = 0; try { viu = sessionStorage.viu; } catch {} if (location.search.includes('abertura')) viu = 0;
-  if (calmo || viu || location.hash || scrollY > 50) { intro.remove(); fimIntro.ok = 1; html.classList.remove('em-intro'); return avisaAberta(); }
+  let sem = 0; try { sem = sessionStorage.semAbertura; } catch {} // chave usada só nos testes
+  const direto = location.hash && location.hash !== '#armacoes';
+  if (!direto) { try { history.scrollRestoration = 'manual'; } catch {} scrollTo(0, 0); } // recarregar no meio da página também começa pela abertura
+  if (sem || direto) { intro.remove(); fimIntro.ok = 1; html.classList.remove('em-intro'); return avisaAberta(); }
   const v = intro.querySelector('video'), olho = intro.querySelector('.foto'); let rodando = 0;
+  if (calmo) { $('#pular').addEventListener('click', () => fimIntro(true)); Promise.race([olho.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]).then(() => { intro.classList.add('foto-pronta'); setTimeout(() => fimIntro(true), 1700); }); return; } // celular com animações reduzidas: o olho aparece e o site entra, sem o mergulho
   v.src = innerWidth / innerHeight < .6 ? 'assets/pupila-cel.mp4' : 'assets/pupila-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
   const vai = (semVideo) => { // o relógio é o do vídeo; se ele não toca, a própria foto aproxima no mesmo ritmo
     if (rodando || fimIntro.ok) return; rodando = 1; intro.classList.add('vai'); const b = vis.getBoundingClientRect(); abrePalco.b = [b.left + b.width / 2, b.top + b.height / 2]; let t0 = 0, r0 = 0, ult = 0, qa = 0;
@@ -123,7 +126,7 @@ function listaModelos() {
 let tres = null; // visor 3D, quando já carregou
 function vira(de = 1) { if (tres || calmo || !fimIntro.ok) return; giro.animate([{ transform: `perspective(1100px) rotateY(${de * 48}deg) scale(.94)`, opacity: .15 }, { opacity: 1, offset: .4 }, { transform: 'perspective(1100px) rotateY(0) scale(1)', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,.84,.3,1)' }); }
 function olha(l, de = 1) { est.lado = l; giro.classList.toggle('de-lado', l); $('#vista').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', !!+b.dataset.v === l)); vira(de); }
-const mostra3d = (entra) => { const m = acha(est.modelo), v = corDe(), cor = est.cor; return tres.mostra({ id: cor, lentes: v.lentes, semAro: m.id === 'floria', sol: est.sol, entra }).catch(() => { if (est.cor === cor) vis.classList.remove('tres'); }); }; // sem o 3D desta peça, a foto volta
+const mostra3d = (entra) => { const cor = est.cor; return tres.mostra({ id: cor, sol: est.sol, entra }).catch(() => { if (est.cor === cor) vis.classList.remove('tres'); }); }; // sem o 3D desta peça, a foto volta
 aberta.then(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(async () => { // só depois da abertura, para ela não travar
   try {
     const { criaVisor } = await import(String('./visor3d.js')), tela = $('#tres'), v = criaVisor(tela, giro, { parado: calmo, virou: (l) => { if (l !== est.lado) olha(l); } }); tela.addEventListener('caiu', () => { tres = null; vis.classList.remove('tres'); });

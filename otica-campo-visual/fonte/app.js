@@ -2,7 +2,7 @@ import { MODELOS, CORES, CORES_DO_TIPO, VISTA, acha, centro, camera } from './mo
 const $ = (s) => document.querySelector(s), L = window.LOJA, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
 const est = { modelo: 'redondo', cor: 'tartaruga', sol: false, lente: 0 };
-const mini = (m, c) => `assets/armacao/mini/${m}-${c}.webp`, src = (m, c) => `assets/armacao/${m}-${c}.webp`, fotos = {};
+const mini = (m, c) => `assets/armacao-v3/mini/${m}-${c}.webp`, src = (m, c) => `assets/armacao-v3/${m}-${c}.webp`, fotos = {};
 const pronto = (i) => (window.createImageBitmap ? createImageBitmap(i) : i.decode().then(() => i)).catch(() => i); // já aberta na memória: o primeiro desenho não trava
 const foto = (m, c) => (fotos[m + c] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => pronto(i).then(ok); i.onerror = no; i.src = src(m, c); }));
 const contorno = (m) => { const cx = centro(m), p = new Path2D(); for (const s of [1, -1]) { m.forma.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](s * (x + cx), -y)); p.closePath(); } return p; };

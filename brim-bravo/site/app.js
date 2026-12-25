@@ -125,8 +125,8 @@ $('#ocasioes').addEventListener('click', (e) => { const i = $$('#ocasioes button
 $('#trocas').innerHTML = [['cima', 20, 'de cima'], ['baixo', 56, 'de baixo'], ['pe', 89, 'do calçado']].map(([o, t, n]) => `<div style="top:${t}%"><button type="button" class="seta" data-o="${o}" data-l="-1" aria-label="Peça ${n} anterior">‹</button><button type="button" class="seta" data-o="${o}" data-l="1" aria-label="Próxima peça ${n}">›</button></div>`).join('');
 $('#trocas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) troca(b.dataset.o, +b.dataset.l); });
 let dedo = null; const espelho = $('#espelho');
-espelho.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) dedo = [e.clientX, e.clientY]; });
-addEventListener('pointerup', (e) => { if (!dedo) return; const d = e.clientX - dedo[0]; if (Math.abs(d) > 40) { const r = corpo.getBoundingClientRect(), y = (dedo[1] - r.top) / r.height; troca(y < .4 ? 'cima' : y < .8 ? 'baixo' : 'pe', d < 0 ? 1 : -1); } dedo = null; });
+espelho.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) dedo = [e.clientX, e.clientY, e.timeStamp]; });
+addEventListener('pointerup', (e) => { if (!dedo) return; const d = e.clientX - dedo[0]; if (Math.abs(d) > 40 && e.timeStamp - dedo[2] < 280) { const r = corpo.getBoundingClientRect(), y = (dedo[1] - r.top) / r.height; troca(y < .4 ? 'cima' : y < .8 ? 'baixo' : 'pe', d < 0 ? 1 : -1); } dedo = null; });
 addEventListener('pointercancel', () => { dedo = null; puxa = null; });
 $('#escolhas').addEventListener('click', (e) => { const b = e.target.closest('[data-ver]'); if (b) abreFicha(...look[b.dataset.ver]); });
 let monte = []; // embaralha todos os conjuntos e só repete depois de mostrar o último

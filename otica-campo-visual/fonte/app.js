@@ -120,8 +120,16 @@ function listaModelos() {
   $('#modelos').innerHTML = l.map((m) => `<button role="radio" data-m="${m.id}"><img src="${mini(m.cores[0].id)}" width="1092" height="462" alt=""><span>${m.nome}</span></button>`).join('');
   $('#troca').innerHTML = l.map((m) => `<button data-m="${m.id}" aria-label="${m.nome}"><img src="${mini(m.cores[0].id)}" width="1092" height="462" alt=""></button>`).join('');
 }
-function vira(de = 1) { if (calmo || !fimIntro.ok) return; giro.animate([{ transform: `perspective(1100px) rotateY(${de * 48}deg) scale(.94)`, opacity: .15 }, { opacity: 1, offset: .4 }, { transform: 'perspective(1100px) rotateY(0) scale(1)', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,.84,.3,1)' }); }
-function olha(l, de = 1) { est.lado = l; giro.classList.toggle('lado', l); $('#vista').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', !!+b.dataset.v === l)); vira(de); }
+let tres = null; // visor 3D, quando já carregou
+function vira(de = 1) { if (tres || calmo || !fimIntro.ok) return; giro.animate([{ transform: `perspective(1100px) rotateY(${de * 48}deg) scale(.94)`, opacity: .15 }, { opacity: 1, offset: .4 }, { transform: 'perspective(1100px) rotateY(0) scale(1)', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,.84,.3,1)' }); }
+function olha(l, de = 1) { est.lado = l; giro.classList.toggle('de-lado', l); $('#vista').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', !!+b.dataset.v === l)); vira(de); }
+const mostra3d = (entra) => { const m = acha(est.modelo), v = corDe(), cor = est.cor; return tres.mostra({ id: cor, lentes: v.lentes, semAro: m.id === 'floria', sol: est.sol, entra }).catch(() => { if (est.cor === cor) vis.classList.remove('tres'); }); }; // sem o 3D desta peça, a foto volta
+aberta.then(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(async () => { // só depois da abertura, para ela não travar
+  try {
+    const { criaVisor } = await import(String('./visor3d.js')), tela = $('#tres'), v = criaVisor(tela, giro, { parado: calmo, virou: (l) => { if (l !== est.lado) olha(l); } }); tela.addEventListener('caiu', () => { tres = null; vis.classList.remove('tres'); });
+    let certo; do { tres = v; certo = est.cor; const ok = await mostra3d(false); if (ok) vis.classList.add('tres'); } while (certo !== est.cor); if (est.lado) v.vai(true);
+  } catch { tres = null; }
+}, { timeout: 1500 }), calmo ? 0 : 1600));
 async function escolhe(troca = {}, girar = true) {
   if (troca.marca && troca.marca !== est.marca) troca.modelo = daMarca(troca.marca)[0].id;
   Object.assign(est, troca); let m = acha(est.modelo); est.marca = m.marca; if (!m.cores.some((c) => c.id === est.cor)) est.cor = m.cores[0].id;
@@ -136,18 +144,18 @@ async function escolhe(troca = {}, girar = true) {
   $('#modelos').querySelector(`[data-m=${m.id}] img`).src = mini(est.cor);
   const f = $('#visorFoto'), l = $('#visorLado'), cor = est.cor, d = traco(v); if (f.dataset.c !== cor) { // a miniatura já baixada aparece na hora; a foto grande entra quando chega
     f.dataset.c = cor; const parada = !fimIntro.ok; f.src = parada ? src(cor) : mini(cor); if (!parada) foto(cor).then(() => { if (est.cor === cor) f.src = src(cor); }).catch(() => {}); l.removeAttribute('src'); aberta.then(() => { if (est.cor === cor) { l.width = v.lado[0]; l.height = v.lado[1]; l.src = lado(cor); } });
-    $('#vidro').setAttribute('d', d); f.alt = `${marca} ${m.nome} de frente`; l.alt = `${marca} ${m.nome} de lado`; if (girar) vira(); }
+    $('#vidro').setAttribute('d', d); f.alt = `${marca} ${m.nome} de frente`; l.alt = `${marca} ${m.nome} de lado`; if (girar) vira(); if (tres && girar && est.lado) olha(false); if (tres) mostra3d(girar).then((ok) => { if (ok) vis.classList.add('tres'); }); } else if (tres) mostra3d(false);
   giro.classList.toggle('sol', est.sol);
   const vale = () => cor === est.cor, veste = (img, nova) => { if (nova && armacao) { antes = armacao; desde = 0; } armacao = { img, path: new Path2D(d), cx: v.lentes.map(meio) }; pinta(); pintaRosto(); };
   let grande = 0, ja = 0; const p = foto(cor); // a miniatura, que já está na página, veste o rosto na hora; a foto grande entra por cima quando chega
   leve(cor).then((img) => { if (vale() && !grande) { ja = 1; veste(img, true); } }).catch(() => {});
   const img = await p; if (vale()) { grande = 1; veste(img, !ja); if (lentesPerto && est.lente === 3) abreLente(3); }
 }
-document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.marca) escolhe({ marca: b.dataset.marca }); if (b.dataset.m) escolhe({ modelo: b.dataset.m }); if (b.dataset.c) escolhe({ cor: b.dataset.c }, false); if (b.dataset.v) olha(!!+b.dataset.v); });
-$('#sol').addEventListener('change', (e) => { if (e.target.checked && est.lado) olha(false); escolhe({ sol: e.target.checked }, false); });
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.marca) escolhe({ marca: b.dataset.marca }); if (b.dataset.m) escolhe({ modelo: b.dataset.m }); if (b.dataset.c) escolhe({ cor: b.dataset.c }, false); if (b.dataset.v) { olha(!!+b.dataset.v); if (tres) tres.vai(est.lado); } });
+$('#sol').addEventListener('change', (e) => { if (!tres && e.target.checked && est.lado) olha(false); escolhe({ sol: e.target.checked }, false); });
 { // arrastar inclina a armação; passando do ponto, troca entre a foto de frente e a de lado
   let x0 = null, dx = 0; const solta = () => { if (x0 === null) return; x0 = null; const v = dx; dx = 0; const t = giro.style.transform; giro.style.transform = ''; if (Math.abs(v) > 60) olha(!est.lado, -Math.sign(v)); else if (t && !calmo) giro.animate([{ transform: t }, { transform: 'perspective(1100px) rotateY(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); };
-  vis.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; x0 = e.clientX; vis.setPointerCapture(e.pointerId); });
+  vis.addEventListener('pointerdown', (e) => { if (tres || e.target.closest('button')) return; x0 = e.clientX; vis.setPointerCapture(e.pointerId); });
   vis.addEventListener('pointermove', (e) => { if (x0 === null) return; dx = e.clientX - x0; giro.style.transform = `perspective(1100px) rotateY(${lim(dx * .28, -42, 42)}deg)`; });
   for (const n of ['pointerup', 'pointercancel']) vis.addEventListener(n, solta);
 }

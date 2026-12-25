@@ -18,3 +18,9 @@
 - Fontes das fotos: anahickmanneyewear.com.br e oticasdiniz.com.br (Ana Hickmann), oculosshop.com.br (Jean Marcell), oticaannasantana.com.br (Linea Roma). As fotos são das marcas e lojas: antes de lançar, a ótica deve confirmar os modelos que vende e usar fotos do fornecedor ou próprias.
 - Recorte: `fonte/marcas/` (`seg.py` acha lentes com SAM em ONNX, `corte.py` guarda as bordas marcadas à mão, `corta.py` recorta na escala de 156 mm, `lado.py` prepara a foto de lado, `exporta.py` grava tudo). Originais em `/mnt/project-files/otica-campo-visual/fotos-marcas`. A largura das Ana Hickmann é aproximada.
 - O giro em 3D das armações genéricas saiu do ar; `visor.js`, `oculos3d.js`, `chapa.js`, `modelos.js`, `estudio.py` ficaram só como referência (última versão no ar: commit ac7014a).
+
+## 25/12 (madrugada): 3D das armações reais
+- `fonte/marcas/tresd.py` lê os recortes e gera `site/assets/marcas-3d-v1/{cor}.json` (contorno em mm) e `.webp` (foto da frente e haste desentortada da foto de lado). As hastes estão marcadas à mão em `H`.
+- No site: `forma.js` (worker, `fonte/forma.js` e `fonte/placa.js`) dá volume ao contorno; `visor3d.js` (`fonte/visor3d.js` e `fonte/real3d.js`, three) mostra e gira. Só carrega depois da abertura. Sem WebGL, ficam as fotos de frente e de lado.
+- O que não aparece nas fotos (parte de dentro, espessura, curva atrás da orelha) é aproximado.
+- Armação nova: recortar, marcar a haste em `H`, rodar `tresd.py`, `exporta.py` e `monta.sh`. Trocar foto = trocar o nome da pasta (cache de 1 dia).

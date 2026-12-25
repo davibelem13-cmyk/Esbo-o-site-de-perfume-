@@ -14,6 +14,7 @@
 <link rel="icon" href="assets/icone.png">
 <link rel="preload" href="assets/fotos/olho.webp" as="image">
 <link rel="preload" href="assets/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/armacao-v4/mini/redondo-preto.webp">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -24,7 +25,7 @@
   <a class="botao" data-zap="oi">Fale conosco</a>
 </header>
 <main>
-<div class="intro" id="intro"><img src="assets/fotos/olho.webp" alt="" class="foto"><video muted playsinline preload="auto" aria-hidden="true"></video><p class="nome"><img src="assets/logo.webp" width="136" height="136" alt="Óticas Campo Visual"><span>Ótica em Belém-PE</span></p><button id="pular">Pular</button></div>
+<div class="intro" id="intro"><img src="assets/fotos/olho.webp" alt="" class="foto"><video muted playsinline preload="auto" aria-hidden="true"></video><button id="pular">Pular</button></div>
 <div class="sobe"><i class="marco" aria-hidden="true"></i>
 <section class="armacoes" id="armacoes">
   <div class="cab"><h1>Escolha a armação e gire com o dedo</h1><p class="pc">Ótica Campo Visual, em Belém-PE. A que você escolher aqui também vai para a sua foto, mais abaixo.</p></div>
@@ -60,6 +61,7 @@
   <div class="camera">
     <div class="espelho" id="espelho"><canvas id="rosto" role="img" aria-label="Rosto com a armação escolhida"></canvas><button class="olho" id="olhoE" aria-label="Olho da esquerda. Arraste até o meio do olho." hidden></button><button class="olho" id="olhoD" aria-label="Olho da direita. Arraste até o meio do olho." hidden></button><button class="botao" id="ajustar" hidden>Ajustar os olhos</button></div>
     <div class="troca trilho" id="troca" role="group" aria-label="Trocar armação"></div>
+    <p class="usando" id="usando"></p><div class="cores" id="cores2" role="radiogroup" aria-label="Cor"></div>
   </div>
 </section>
 

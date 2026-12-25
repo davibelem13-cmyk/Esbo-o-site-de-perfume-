@@ -5,8 +5,9 @@ const est = { modelo: 'redondo', cor: 'preto', sol: false, lente: 0 };
 const mini = (m, c) => `assets/armacao-v4/mini/${m}-${c}.webp`, src = (m, c) => `assets/armacao-v4/${m}-${c}.webp`, fotos = {};
 const pronto = (i) => (window.createImageBitmap ? createImageBitmap(i) : i.decode().then(() => i)).catch(() => i); // já aberta na memória: o primeiro desenho não trava
 const foto = (m, c) => (fotos[m + c] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => pronto(i).then(ok); i.onerror = no; i.src = src(m, c); }));
+const leves = {}, leve = (m, c) => (leves[m + c] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = mini(m, c); }));
 const contorno = (m) => { const cx = centro(m), p = new Path2D(); for (const s of [1, -1]) { m.forma.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](s * (x + cx), -y)); p.closePath(); } return p; };
-let armacao = null; // { m, img, path }
+let antes = null, desde = 0, armacao = null; // { m, img, path }
 
 const abre = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => pronto(i).then(ok); i.onerror = no; i.src = `assets/fotos/${n}.webp`; });
 
@@ -92,7 +93,7 @@ function comecaIntro() {
   const v = intro.querySelector('video'), olho = intro.querySelector('.foto'); let rodando = 0;
   v.src = innerWidth / innerHeight < .6 ? 'assets/pupila-cel.mp4' : 'assets/pupila-pc.mp4'; // o vídeo em pé cobre telas até 0,6 de proporção
   const vai = (semVideo) => { // o relógio é o do vídeo; se ele não toca, a própria foto aproxima no mesmo ritmo
-    if (rodando || fimIntro.ok) return; rodando = 1; intro.classList.add('vai'); const b = vis.getBoundingClientRect(); abrePalco.b = [b.left + b.width / 2, b.top + b.height / 2]; let t0 = 0, r0 = 0, ult = 0, qa = 0;
+    if (rodando || fimIntro.ok) return; rodando = 1; intro.classList.add('vai'); fetch('visor.js', { priority: 'low' }).catch(() => {}); const b = vis.getBoundingClientRect(); abrePalco.b = [b.left + b.width / 2, b.top + b.height / 2]; let t0 = 0, r0 = 0, ult = 0, qa = 0;
     requestAnimationFrame(function anda(t) {
       if (fimIntro.ok && !r0) return; t0 ||= t; if (!semVideo && !v.ended && v.currentTime !== ult) { ult = v.currentTime; t0 = t - ult * 1000; } // entre dois quadros do vídeo, segue pelo relógio
       const q = qa = Math.max(qa, Math.min((t - t0) * .06 + (semVideo ? 44 : 0), semVideo || v.ended ? 1e4 : ult * 60 + 3)); if (q >= 49) r0 ||= t;
@@ -106,24 +107,28 @@ function comecaIntro() {
   const semVideo = () => { if (!rodando) { v.pause(); vai(true); } }, pula = () => fimIntro(true); $('#pular').addEventListener('click', pula); addEventListener('scroll', () => { if (scrollY > 80) pula(); }, { passive: true });
   const espera = (p, ms) => Promise.race([p.catch(() => {}), new Promise((ok) => setTimeout(ok, ms))]);
   // o olho só aparece inteiro, e o tempo da logo conta a partir daí; a foto dos óculos precisa estar pronta antes do mergulho
-  espera(olho.decode(), 4000).then(() => { intro.classList.add('foto-pronta'); setTimeout(() => { if (fimIntro.ok) return; Promise.all([espera($('#visorFoto').decode(), 4000), v.readyState >= 3 ? 0 : espera(new Promise((ok) => v.addEventListener('canplay', ok, { once: true })), 3500)]).then(() => { v.play().catch(semVideo); setTimeout(semVideo, 1500); setTimeout(() => { if (!fimIntro.ok) pula(); }, 6000); }); }, 1300); });
+  espera(olho.decode(), 4000).then(() => { intro.classList.add('foto-pronta'); setTimeout(() => { if (fimIntro.ok) return; Promise.all([espera($('#visorFoto').decode(), 4000), v.readyState >= 3 ? 0 : espera(new Promise((ok) => v.addEventListener('canplay', ok, { once: true })), 3500)]).then(() => { v.play().catch(semVideo); setTimeout(semVideo, 1500); setTimeout(() => { if (!fimIntro.ok) pula(); }, 6000); }); }, 350); });
 }
 
 /* ---------- Armações ---------- */
 let visor;
 function encaixa() { const f = $('#visorFoto'), t = $('#visor3d'), w = t.offsetWidth, h = t.offsetHeight; if (!w) return; const k = camera(w, h); f.style.width = VISTA.w * k.mm + 'px'; f.style.left = (w - VISTA.w * k.mm) / 2 + 'px'; f.style.top = t.offsetTop + k.y - VISTA.h * k.mm / 2 + 'px'; }
+new ResizeObserver(encaixa).observe($('#visor3d')); // a letra do título chega depois e muda a altura: a foto acompanha o 3D
 $('#modelos').innerHTML = MODELOS.map((m) => `<button role="radio" data-m="${m.id}"><img src="${mini(m.id, CORES_DO_TIPO[m.tipo][0])}" width="1092" height="462" alt="" loading="lazy"><span>${m.nome}</span></button>`).join('');
 $('#troca').innerHTML = MODELOS.map((m) => `<button data-m="${m.id}" aria-label="${m.nome}"><img src="" width="1092" height="462" alt=""></button>`).join('');
 async function escolhe(troca = {}, girar = true) {
   Object.assign(est, troca); const m = acha(est.modelo), op = CORES_DO_TIPO[m.tipo]; if (!op.includes(est.cor)) est.cor = op[0];
-  $('#palavra').textContent = m.nome; $('#palavra').style.setProperty('--letras', Math.max(8, m.nome.length)); $('#armacoes').style.setProperty('--palco', CORES[est.cor].palco); $('#nomeArm').textContent = `${m.nome}, ${CORES[est.cor].nome.toLowerCase()}`;
-  if (!troca.cor || troca.modelo || !$('#cores').children.length) $('#cores').innerHTML = op.map((c) => `<button role="radio" data-c="${c}" aria-label="${CORES[c].nome}" title="${CORES[c].nome}"></button>`).join('');
-  $('#cores').querySelectorAll('button').forEach((b) => { b.style.setProperty('--c', CORES[b.dataset.c].hex); b.setAttribute('aria-checked', b.dataset.c === est.cor); });
+  $('#palavra').textContent = m.nome; $('#palavra').style.setProperty('--letras', Math.max(8, m.nome.length)); $('#armacoes').style.setProperty('--palco', CORES[est.cor].palco); $('#nomeArm').textContent = $('#usando').textContent = `${m.nome}, ${CORES[est.cor].nome.toLowerCase()}`;
+  for (const lista of [$('#cores'), $('#cores2')]) { if (!troca.cor || troca.modelo || !lista.children.length) lista.innerHTML = op.map((c) => `<button role="radio" data-c="${c}" aria-label="${CORES[c].nome}" title="${CORES[c].nome}"></button>`).join('');
+  lista.querySelectorAll('button').forEach((b) => { b.style.setProperty('--c', CORES[b.dataset.c].hex); b.setAttribute('aria-checked', b.dataset.c === est.cor); }); }
   $('#modelos').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.m === est.modelo));
   $('#troca').querySelectorAll('button').forEach((b) => { const o = CORES_DO_TIPO[acha(b.dataset.m).tipo]; b.firstChild.src = mini(b.dataset.m, o.includes(est.cor) ? est.cor : o[0]); b.setAttribute('aria-pressed', b.dataset.m === est.modelo); });
   for (const t of ['#modelos', '#troca']) { const c = $(t), b = c.querySelector(`[data-m=${est.modelo}]`); c.scrollTo({ left: b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: calmo ? 'auto' : 'smooth' }); }
   $('#visorFoto').src = src(est.modelo, est.cor); visor?.mostra(est.modelo, est.cor, est.sol, girar);
-  const img = await foto(est.modelo, est.cor); if (m.id === est.modelo) { armacao = { m, img, path: contorno(m) }; pinta(); pintaRosto(); if (lentesPerto && est.lente === 3) abreLente(3); }
+  const cor = est.cor, vale = () => m.id === est.modelo && cor === est.cor, veste = (img, nova) => { if (nova && armacao) { antes = armacao; desde = 0; } armacao = { m, img, path: contorno(m) }; pinta(); pintaRosto(); };
+  let grande = 0, ja = 0; const p = foto(est.modelo, cor); // a miniatura, que já está na página, veste o rosto na hora; a foto grande entra por cima quando chega
+  leve(m.id, cor).then((img) => { if (vale() && !grande) { ja = 1; veste(img, true); } }).catch(() => {});
+  const img = await p; if (vale()) { grande = 1; veste(img, !ja); if (lentesPerto && est.lente === 3) abreLente(3); }
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b?.dataset.m) escolhe({ modelo: b.dataset.m }); if (b?.dataset.c) escolhe({ cor: b.dataset.c }, false); });
 $('#sol').addEventListener('change', (e) => escolhe({ sol: e.target.checked }, false));
@@ -133,8 +138,8 @@ aberta.then(() => (window.requestIdleCallback || setTimeout)(() => { // o 3D é 
 
 /* ---------- Provador ---------- */
 const rosto = $('#rosto'), qx = rosto.getContext('2d'), esp = $('#espelho'); rosto.width = 880; rosto.height = 1100;
-let retrato = null, modelo = null, olhos = [[346.8, 454.9], [550.8, 454.1]];
-abre('rosto').then((i) => { modelo = i; pintaRosto(); if (est.lente === 3 && lentesPerto) abreLente(3); }).catch(() => {});
+let modeloG = null, rostoVisivel = false, retrato = null, modelo = null, olhos = [[346.8, 454.9], [550.8, 454.1]];
+abre('rosto-p').then((i) => { modelo = i; pintaRosto(); }).catch(() => {});
 function some(x, a, b, topo, h) { // o fundo da foto vira a cor da página nas bordas
   for (const [p, q] of [[a, a + (b - a) * .1], [b, b - (b - a) * .1]]) { const g = x.createLinearGradient(p, 0, q, 0); g.addColorStop(0, '#0268cd'); g.addColorStop(1, 'rgba(2,104,205,0)'); x.fillStyle = g; x.fillRect(Math.min(p, q) - 1, topo, Math.abs(q - p) + 2, h); }
 }
@@ -142,18 +147,30 @@ const SOMBRA = 'rgba(40,14,0,.5)';
 function pintaRosto(semPontos) {
   const im = retrato || modelo; if (!im) return; { const k = Math.max(880 / im.width, 1100 / im.height), w = im.width * k, h = im.height * k; qx.drawImage(im, (880 - w) / 2, (1100 - h) / 2, w, h); }
   if (!armacao) return; const [a, b] = olhos, d = Math.hypot(b[0] - a[0], b[1] - a[1]), mm = d / 63 * +$('#tam').value;
-  qx.save(); qx.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); qx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); qx.scale(mm, mm); qx.translate(0, 2.5);
-  if (est.sol) { const g = qx.createLinearGradient(0, -24, 0, 24); g.addColorStop(0, 'rgba(12,26,30,.93)'); g.addColorStop(1, 'rgba(24,46,46,.74)'); qx.fillStyle = g; } else { const g = qx.createLinearGradient(-60, -30, 50, 30); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(.35, 'rgba(255,255,255,.03)'); g.addColorStop(1, 'rgba(160,220,255,.12)'); qx.fillStyle = g; } qx.fill(armacao.path);
-  qx.shadowColor = SOMBRA; qx.shadowBlur = 14; qx.shadowOffsetY = 9; qx.drawImage(armacao.img, -VISTA.w / 2, -VISTA.h / 2, VISTA.w, VISTA.h); qx.restore();
+  const poeArm = (r, some, sobe) => {
+    qx.save(); qx.globalAlpha = some; qx.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); qx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); qx.scale(mm, mm); qx.translate(0, 2.5 - sobe);
+    if (est.sol) { const g = qx.createLinearGradient(0, -24, 0, 24); g.addColorStop(0, 'rgba(12,26,30,.93)'); g.addColorStop(1, 'rgba(24,46,46,.74)'); qx.fillStyle = g; } else { const g = qx.createLinearGradient(-60, -30, 50, 30); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(.35, 'rgba(255,255,255,.03)'); g.addColorStop(1, 'rgba(160,220,255,.12)'); qx.fillStyle = g; } qx.fill(r.path);
+    qx.shadowColor = SOMBRA; qx.shadowBlur = 14; qx.shadowOffsetY = 9 + sobe * mm * .5; qx.drawImage(r.img, -VISTA.w / 2, -VISTA.h / 2, VISTA.w, VISTA.h); qx.restore();
+  };
+  if (antes && !calmo && rostoVisivel) { // a armação antiga sobe e some; a nova desce e assenta no rosto
+    const t = performance.now(); desde ||= t; const k = lim((t - desde) / 480, 0, 1), e = 1 - (1 - k) ** 3; if (k < .5) poeArm(antes, 1 - k * 2, 26 * k * k); poeArm(armacao, lim(k * 2.4 - .3, 0, 1), 20 * (1 - e));
+    if (k < 1) { cancelAnimationFrame(pintaRosto.q); pintaRosto.q = requestAnimationFrame(() => pintaRosto()); } else antes = null;
+  } else { antes = null; poeArm(armacao, 1, 0); }
   [$('#olhoE'), $('#olhoD')].forEach((p, i) => { p.style.left = olhos[i][0] / 8.8 + '%'; p.style.top = olhos[i][1] / 11 + '%'; });
 }
+new IntersectionObserver(([e]) => { rostoVisivel = e.isIntersecting; }).observe(esp);
+// chegando perto, as fotos dos outros modelos já vão sendo baixadas, uma de cada vez
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); aberta.then(async () => { for (const m of MODELOS) { const op = CORES_DO_TIPO[m.tipo]; await foto(m.id, op.includes(est.cor) ? est.cor : op[0]).catch(() => {}); } }); }, { rootMargin: '1200px' }).observe(esp);
+// a fila de armações funciona como filtro de câmera: a que para no meio vai para o rosto
+{ const f = $('#troca'); let espera = 0, dedo = false; const fim = () => { if (dedo) return; const c = f.scrollLeft + f.clientWidth / 2, b = [...f.children].reduce((x, y) => (Math.abs(y.offsetLeft + y.offsetWidth / 2 - c) < Math.abs(x.offsetLeft + x.offsetWidth / 2 - c) ? y : x)); if (rostoVisivel && b.dataset.m !== est.modelo) escolhe({ modelo: b.dataset.m }); };
+  f.addEventListener('scroll', () => { clearTimeout(espera); espera = setTimeout(fim, 110); }, { passive: true }); f.addEventListener('touchstart', () => { dedo = true; }, { passive: true }); for (const n of ['touchend', 'touchcancel']) f.addEventListener(n, () => { dedo = false; clearTimeout(espera); espera = setTimeout(fim, 160); }, { passive: true }); }
 $('#tam').addEventListener('input', () => pintaRosto());
 $('#foto').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { const i = new Image(), u = URL.createObjectURL(f); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = u; }); const k = Math.min(1, 1600 / Math.max(i.width, i.height)); retrato = tela(i.width * k, i.height * k); retrato.getContext('2d').drawImage(i, 0, 0, retrato.width, retrato.height); URL.revokeObjectURL(u); }
   catch { $('#passo').textContent = 'Essa foto não abriu. Tente outra, em JPG ou PNG.'; return; }
   olhos = [[350, 480], [530, 480]]; esp.classList.add('sua'); for (const s of ['#olhoE', '#olhoD', '#salvar', '#ajuste']) $(s).hidden = false;
-  $('#passo').textContent = 'Arraste os dois pontos amarelos até o meio dos seus olhos. Os óculos se encaixam e os pontos somem sozinhos.'; $('#rotuloFoto span').textContent = 'Trocar a foto'; pintaRosto(); pontos(9000); esp.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' });
+  $('#passo').textContent = 'Arraste os dois pontos amarelos até o meio dos seus olhos. Os óculos se encaixam e os pontos somem sozinhos.'; $('#rotuloFoto span').textContent = 'Trocar a foto'; pintaRosto(); pontos(9000); $('#provador').scrollIntoView({ block: 'start', behavior: calmo ? 'auto' : 'smooth' });
 });
 // os pontos somem sozinhos para o olho aparecer; tocar na foto ou em "Ajustar os olhos" traz de volta
 let apagar = 0; const pontos = (ms) => { clearTimeout(apagar); esp.classList.remove('limpo'); $('#ajustar').hidden = true; if (ms) apagar = setTimeout(() => { esp.classList.add('limpo'); $('#ajustar').hidden = false; }, ms); };
@@ -190,13 +207,13 @@ function reflexos(x) {
   const s = x.createLinearGradient(300, 0, 1100, 900); s.addColorStop(0, 'rgba(170,205,255,.05)'); s.addColorStop(.42, 'rgba(190,215,255,.3)'); s.addColorStop(.5, 'rgba(190,215,255,.12)'); s.addColorStop(1, 'rgba(170,205,255,.12)'); x.fillStyle = s; x.fillRect(0, 0, 1600, 900); x.restore();
 }
 function noRosto(x, sol) { // retrato no meio, fundo do estúdio dos lados
-  x.fillStyle = '#0268cd'; x.fillRect(0, 0, 2000, 1125); const k = 1420 / modelo.width; x.drawImage(modelo, 290, -290, 1420, modelo.height * k); some(x, 290, 1710, 0, 1125); if (!armacao) return;
+  x.fillStyle = '#0268cd'; x.fillRect(0, 0, 2000, 1125); const k = 1420 / modeloG.width; x.drawImage(modeloG, 290, -290, 1420, modeloG.height * k); some(x, 290, 1710, 0, 1125); if (!armacao) return;
   const f = 1420 / 2304, a = [908 * f + 290, 1287 * f - 290], b = [1442 * f + 290, 1285 * f - 290], mm = (b[0] - a[0]) / 63; x.save(); x.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2.5 * mm); x.scale(mm, mm);
   const g = x.createLinearGradient(0, -24, 0, 24); g.addColorStop(0, sol ? 'rgba(20,24,22,.93)' : 'rgba(255,255,255,.12)'); g.addColorStop(1, sol ? 'rgba(48,46,36,.78)' : 'rgba(255,255,255,.02)'); x.fillStyle = g; x.fill(armacao.path); x.shadowColor = SOMBRA; x.shadowBlur = 14; x.shadowOffsetY = 9; x.drawImage(armacao.img, -VISTA.w / 2, -VISTA.h / 2, VISTA.w, VISTA.h); x.restore();
   if (sol) { x.save(); x.globalCompositeOperation = 'soft-light'; const s = x.createLinearGradient(1700, 0, 300, 1125); s.addColorStop(0, 'rgba(255,236,170,.95)'); s.addColorStop(1, 'rgba(255,214,140,.25)'); x.fillStyle = s; x.fillRect(0, 0, 2000, 1125); x.restore(); }
 }
 async function montaLente(i) {
-  if (i === 3) { if (!modelo) return; const s = tela(2000, 1125), c = tela(2000, 1125); noRosto(s.getContext('2d'), 0); noRosto(c.getContext('2d'), 1); return [s, c]; }
+  if (i === 3) { modeloG ??= await abre('rosto'); const s = tela(2000, 1125), c = tela(2000, 1125); noRosto(s.getContext('2d'), 0); noRosto(c.getContext('2d'), 1); return [s, c]; }
   if (i === 0) { const r = nitida || await abre('rua'), s = tela(2000, 1125), x = s.getContext('2d'); x.drawImage(r, 0, 0, 2000, 1125); x.scale(1.25, 1.25); reflexos(x); return [s, r]; }
   const n = i === 1 ? 'mesa' : 'rio'; return Promise.all([abre(n + '-sem'), abre(n)]);
 }

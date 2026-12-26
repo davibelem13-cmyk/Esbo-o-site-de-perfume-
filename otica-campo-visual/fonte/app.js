@@ -79,7 +79,7 @@ const ABRE = [.25, .95], MERGULHA = 2.35, DURA = 1.15; // segundos: olho abrindo
 const faixa = (t, a, b) => lim((t - a) / (b - a), 0, 1), sai = (k) => 1 - (1 - k) ** 3;
 function fimIntro(corta) {
   if (fimIntro.ok) return; fimIntro.ok = 1; palco.style.clipPath = ''; html.classList.remove('em-intro'); intro.remove(); vis.style.transform = '';
-  if (corta) palco.animate([{ opacity: 0 }, { opacity: 1 }], 350); setTimeout(avisaAberta, corta ? 400 : 700);
+  if (corta) palco.animate([{ opacity: 0 }, { opacity: 1 }], 350); setTimeout(avisaAberta, corta ? 400 : 350);
 }
 function comecaIntro() {
   let sem = 0; try { sem = sessionStorage.semAbertura; } catch {} // chave usada só nos testes
@@ -125,15 +125,30 @@ function listaModelos() {
   $('#troca').innerHTML = l.map((m) => `<button data-m="${m.id}" aria-label="${m.nome}"><img src="${mini(m.cores[0].id)}" width="1092" height="462" alt=""></button>`).join('');
 }
 let tres = null; // visor 3D, quando já carregou
+// Moldes do 3D: o contorno de cada armação vira volume num worker, sem ocupar a página. Começa durante a abertura, para o 3D estar pronto quando ela termina.
+const moldes = new Map(), espera = new Map(); let forma = null;
+function molde(id) {
+  if (!moldes.has(id)) { const p = (async () => {
+    if (!forma) { forma = new Worker('forma.js'); forma.onmessage = ({ data }) => { espera.get(data.n)?.(data.f); espera.delete(data.n); }; }
+    const d = await fetch(`assets/marcas-3d-v2/${id}.json`).then((x) => { if (!x.ok) throw x.status; return x.json(); }); return { d, f: d.fora && await new Promise((ok) => { espera.set(id, ok); forma.postMessage({ n: id, d }); }) };
+  })(); p.catch(() => moldes.delete(id)); moldes.set(id, p); } return moldes.get(id);
+}
+const folga = (f, max) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: max }) : setTimeout(f, 60));
 function vira(de = 1) { if (tres || calmo || !fimIntro.ok) return; giro.animate([{ transform: `perspective(1100px) rotateY(${de * 48}deg) scale(.94)`, opacity: .15 }, { opacity: 1, offset: .4 }, { transform: 'perspective(1100px) rotateY(0) scale(1)', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,.84,.3,1)' }); }
 function olha(l, de = 1) { est.lado = l; giro.classList.toggle('de-lado', l); $('#vista').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', !!+b.dataset.v === l)); vira(de); }
 const mostra3d = (entra) => { const cor = est.cor; return tres.mostra({ id: cor, sol: est.sol, entra }).catch(() => { if (est.cor === cor) vis.classList.remove('tres'); }); }; // sem o 3D desta peça, a foto volta
-aberta.then(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(async () => { // só depois da abertura, para ela não travar
+// Durante a abertura só se baixa (o código e o molde da primeira armação), depois da foto dela; montar e ligar o 3D fica para depois, senão a abertura trava.
+setTimeout(() => $('#visorFoto').decode().catch(() => {}).then(() => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = 'visor3d.js'; document.head.append(l); molde(est.cor).catch(() => {}); }));
+aberta.then(() => folga(async () => {
   try {
-    const { criaVisor } = await import('./visor3d.js'), tela = $('#tres'), v = criaVisor(tela, giro, { parado: calmo, virou: (l) => { if (l !== est.lado) olha(l); } }); tela.addEventListener('caiu', () => { tres = null; vis.classList.remove('tres'); });
+    const { criaVisor } = await import('./visor3d.js'), tela = $('#tres'), v = criaVisor(tela, giro, { molde, parado: calmo, virou: (l) => { if (l !== est.lado) olha(l); } }); tela.addEventListener('caiu', () => { tres = null; vis.classList.remove('tres'); });
     let certo; do { tres = v; certo = est.cor; const ok = await mostra3d(false); if (ok) vis.classList.add('tres'); } while (certo !== est.cor); if (est.lado) v.vai(true);
+    adianta();
   } catch { tres = null; }
-}, { timeout: 1500 }), calmo ? 0 : 1600));
+}, 300));
+function adianta() { // as outras armações da marca ficam prontas aos poucos: trocar de modelo não espera
+  const marca = est.marca, fila = daMarca(marca).map((m) => m.cores[0].id); (function uma() { const id = fila.shift(); if (id && tres && est.marca === marca) molde(id).catch(() => {}).then(() => folga(() => { if (tres) tres.aquece(id); folga(uma, 2000); }, 2000)); })();
+}
 async function escolhe(troca = {}, girar = true) {
   if (troca.marca && troca.marca !== est.marca) troca.modelo = daMarca(troca.marca)[0].id;
   Object.assign(est, troca); let m = acha(est.modelo); est.marca = m.marca; if (!m.cores.some((c) => c.id === est.cor)) est.cor = m.cores[0].id;
@@ -148,7 +163,7 @@ async function escolhe(troca = {}, girar = true) {
   $('#modelos').querySelector(`[data-m=${m.id}] img`).src = mini(est.cor);
   const f = $('#visorFoto'), l = $('#visorLado'), cor = est.cor, d = traco(v); if (f.dataset.c !== cor) { // a miniatura já baixada aparece na hora; a foto grande entra quando chega
     f.dataset.c = cor; const parada = !fimIntro.ok; f.src = parada ? src(cor) : mini(cor); if (!parada) foto(cor).then(() => { if (est.cor === cor) f.src = src(cor); }).catch(() => {}); l.removeAttribute('src'); aberta.then(() => { if (est.cor === cor) { l.width = v.lado[0]; l.height = v.lado[1]; l.src = lado(cor); } });
-    $('#vidro').setAttribute('d', d); f.alt = `${marca} ${m.nome} de frente`; l.alt = `${marca} ${m.nome} de lado`; if (girar) vira(); if (tres && girar && est.lado) olha(false); if (tres) mostra3d(girar).then((ok) => { if (ok) vis.classList.add('tres'); }); } else if (tres) mostra3d(false);
+    $('#vidro').setAttribute('d', d); f.alt = `${marca} ${m.nome} de frente`; l.alt = `${marca} ${m.nome} de lado`; if (girar) vira(); if (tres && girar && est.lado) olha(false); if (tres) mostra3d(girar).then((ok) => { if (ok) vis.classList.add('tres'); if (novaMarca) adianta(); }); } else if (tres) mostra3d(false);
   giro.classList.toggle('sol', est.sol);
   const vale = () => cor === est.cor, veste = (img, nova) => { if (nova && armacao) { antes = armacao; desde = 0; } armacao = { img, path: new Path2D(d), cx: v.lentes.map(meio) }; pinta(); pintaRosto(); };
   let grande = 0, ja = 0; const p = foto(cor); // a miniatura, que já está na página, veste o rosto na hora; a foto grande entra por cima quando chega

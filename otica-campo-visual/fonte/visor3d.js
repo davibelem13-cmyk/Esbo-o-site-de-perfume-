@@ -1,17 +1,18 @@
-// Visor 3D das armações reais. Carregado só depois da abertura; o contorno vira volume num worker.
+// Visor 3D das armações reais. Carregado só depois da abertura; o contorno já chega com volume (`molde`, em app.js, feito num worker).
 import { T, estudio, monta, vidros } from './real3d.js';
 const BASE = 'assets/marcas-3d-v2/', D = 560, RECUO = 34, DESCANSO = -.46, LADO = -1.12;
-export function criaVisor(canvas, giro, { parado, virou = () => {} }) {
-  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); r.setClearColor(0, 0); r.toneMapping = T.NoToneMapping;
+export function criaVisor(canvas, giro, { molde, parado, virou = () => {} }) {
+  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); r.setClearColor(0, 0); r.toneMapping = T.NoToneMapping; r.debug.checkShaderErrors = false; // conferir cada material trava a página enquanto a placa compila
+ 
   const c = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 50, 1500), eixo = new T.Group(), luz = new T.DirectionalLight('#fff6ea', .9); cam.position.z = D + RECUO; c.add(eixo, luz); luz.position.set(-40, 120, 160); c.environment = estudio(r);
   // sombra no chão com o desenho da peça: a frente e as duas hastes, borradas
   const tela = document.createElement('canvas'); tela.width = tela.height = 256; const q = tela.getContext('2d'); q.lineCap = q.lineJoin = 'round'; for (let i = 26; i > 0; i--) { q.strokeStyle = 'rgba(7,18,55,.0085)'; q.lineWidth = i * 3.6; q.beginPath(); q.moveTo(58, 190); q.lineTo(48, 84); q.quadraticCurveTo(128, 60, 208, 84); q.lineTo(198, 190); q.stroke(); }
   const sombra = new T.Mesh(new T.PlaneGeometry(215, 215), new T.MeshBasicMaterial({ map: Object.assign(new T.CanvasTexture(tela), { colorSpace: T.SRGBColorSpace }), transparent: true, depthWrite: false })); sombra.rotation.x = -Math.PI / 2; sombra.position.set(0, -40, 34 - 50); sombra.renderOrder = -1; eixo.add(sombra);
-  const w = new Worker('forma.js'), espera = new Map(), guarda = new Map(); w.onmessage = ({ data }) => { espera.get(data.n)?.(data.f); espera.delete(data.n); };
+  const guarda = new Map();
   const mola = (x, v, a, k, s) => { const y = x - a, j = v + k * y, e = Math.exp(-k * s); return [a + (y + j * s) * e, (v - k * j * s) * e]; };
   let ang = 0, vA = 0, alvo = 0, inc = 0, vI = 0, alvoI = 0, forca = 4, abre = 1, atual = null, quer = null, pedido = 0, antes = 0, visivel = true, pega = null, vel = 0, ult = null;
   const carrega = (id) => { if (!guarda.has(id)) { const p = (async () => {
-    const d = await fetch(BASE + id + '.json').then((x) => { if (!x.ok) throw x.status; return x.json(); }), f = d.fora && await new Promise((ok) => { espera.set(id, ok); w.postMessage({ n: id, d }); });
+    const { d, f } = await molde(id);
     if (d.fora) d.pe = Math.min(...d.fora.filter((q) => Math.abs(q[0]) < 1).map((q) => q[1])); return monta(id, d, f, BASE);
   })(); p.catch(() => guarda.delete(id)); guarda.set(id, p); } return guarda.get(id); };
   function mede() { const b = canvas.getBoundingClientRect(), l = giro.offsetWidth, W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !l) return; r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(W, H, false); cam.aspect = W / H; cam.fov = 2 * Math.atan(H / l * 156 / 2 / D) * 180 / Math.PI;

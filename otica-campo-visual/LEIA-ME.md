@@ -22,7 +22,7 @@
 
 ## 25/12 (madrugada): 3D das armações reais
 - `fonte/marcas/tresd.py` lê os recortes e gera `site/assets/marcas-3d-v1/{cor}.json` (contorno em mm) e `.webp` (foto da frente e haste desentortada da foto de lado). As hastes estão marcadas à mão em `H`.
-- No site: `forma.js` (worker, `fonte/forma.js` e `fonte/placa.js`) dá volume ao contorno; `visor3d.js` (`fonte/visor3d.js` e `fonte/real3d.js`, three) mostra e gira. Só carrega depois da abertura. Sem WebGL, ficam as fotos de frente e de lado.
+- No site: `forma.js` (worker, `fonte/forma.js` e `fonte/placa.js`) dá volume ao contorno; `visor3d.js` (`fonte/visor3d.js` e `fonte/real3d.js`, three) mostra e gira. O código e o molde da primeira armação são baixados durante a abertura (`molde` e `modulepreload` em `fonte/app.js`); montar e desenhar só depois dela, para não travar. As outras armações da marca ficam prontas em seguida, aos poucos. Sem WebGL, ficam as fotos de frente e de lado.
 - O que não aparece nas fotos (parte de dentro, espessura, curva atrás da orelha) é aproximado.
 - Armação nova: recortar, marcar a haste em `H`, rodar `tresd.py`, `exporta.py` e `monta.sh`. Trocar foto = trocar o nome da pasta (cache de 1 dia).
 

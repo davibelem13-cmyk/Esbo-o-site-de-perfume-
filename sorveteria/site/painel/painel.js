@@ -98,7 +98,7 @@
   var prods = [], sabs = [], adics = [], edita = null, fotoNova = null;
   function carregarCardapio() { return Promise.all([api('/rest/v1/sorv_produtos?select=*&order=ordem,nome'), api('/rest/v1/sorv_sabores?select=*&order=ordem'), api('/rest/v1/sorv_adicionais?select=*&order=ordem,nome')]).then(function (r) { prods = r[0]; sabs = r[1]; adics = r[2]; desenharCardapio(); }).catch(tratarErro); }
   function desenharCardapio() {
-    $('#sab').innerHTML = sabs.map(function (s) { return '<button type="button" data-sab="' + s.id + '" aria-pressed="' + s.disponivel + '"><img src="/assets/monte-4/' + s.id + '.webp" alt="" width="52" height="48">' + esc(s.nome) + '<small>' + (s.disponivel ? 'tem' : 'acabou') + '</small></button>'; }).join('');
+    $('#sab').innerHTML = sabs.map(function (s) { return '<button type="button" data-sab="' + s.id + '" aria-pressed="' + s.disponivel + '"><img src="/assets/monte-5/' + s.id + '.webp" alt="" width="52" height="48">' + esc(s.nome) + '<small>' + (s.disponivel ? 'tem' : 'acabou') + '</small></button>'; }).join('');
     $('#adic').innerHTML = '<ul>' + adics.map(function (a) { return '<li class="sem-foto' + (a.disponivel ? '' : ' fora') + '" data-adic="' + a.id + '"><button type="button" class="ed"><b>' + esc(a.nome) + '</b><small>+ ' + reais(a.preco) + '</small></button><label class="liga"><input type="checkbox"' + (a.disponivel ? ' checked' : '') + '><i></i><span>' + (a.disponivel ? 'Tem' : 'Acabou') + '</span></label></li>'; }).join('') + '</ul>';
     var q = $('#busca').value.trim().toLowerCase(), cats = []; prods.forEach(function (p) { if (cats.indexOf(p.categoria) < 0) cats.push(p.categoria); });
     $('#lista').innerHTML = cats.map(function (c) {

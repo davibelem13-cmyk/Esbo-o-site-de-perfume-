@@ -86,19 +86,29 @@ def fruta(n,sem=4):
             if R>.3: c=c.resize((int(c.width*r.uniform(.72,1)),c.height),Image.LANCZOS)
             im.alpha_composite(c,(max(0,int(x*E-c.width/2)),max(0,int(y*E-c.height/2)))) if x*E-c.width/2>=0 and y*E-c.height/2>=0 else im.paste(c,(int(x*E-c.width/2),int(y*E-c.height/2)),c)
     im=im.filter(ImageFilter.GaussianBlur(2.2)); p=f'{D}/{n}.png'; im.save(p); return p
-def rotulo(n,circ,alt,logo_cm,logo_z,cima='#ea0c10',baixo='#ffc800',sem=2):
-    """papel do copo: calda pingando da borda, logo na frente (e atrás) e faixa embaixo"""
-    p=f'{D}/{n}.png'; q=130; W,H=int(circ*q),int(alt*q); r=random.Random(sem); im=Image.new('RGB',(W,H),'#fffdf8'); d=ImageDraw.Draw(im)
-    k=20; l=W/k; topo=alt*.09*q
-    for i in range(k):
-        x=(i+.5)*l; g=(alt*.1+alt*.13*(.5+.5*math.sin(i*2.4+sem))*r.uniform(.5,1))*q; d.rounded_rectangle((x-l*.3,-50,x+l*.3,topo+g),radius=l*.3,fill=cima)
-        d.rectangle((i*l,0,(i+1)*l,topo),fill=cima)
-    for i in range(k+1): # curva entre os pingos
-        x=i*l; d.rectangle((x-l*.22,topo-2,x+l*.22,topo+l*.2),fill=cima); d.ellipse((x-l*.2,topo+l*.02,x+l*.2,topo+l*.42),fill='#fffdf8')
-    d.rectangle((0,H-alt*.13*q,W,H),fill=baixo); d.rectangle((0,H-alt*.16*q,W,H-alt*.13*q),fill=cima)
-    lg=Image.open(D+'/logo.png'); lw=int(logo_cm*q); lg=lg.resize((lw,lg.height*lw//lg.width),Image.LANCZOS)
-    for u in (.75,.25): im.paste(lg,(int(u*W-lw/2),int(H-logo_z*q-lg.height/2)),lg)
+def rotulo(n,circ,alt,logo_cm,logo_z,fundo='#ee1712',sem=2):
+    """papel do pote da loja: vermelho, logo branca na frente (e atrás) e Qs miúdos espalhados"""
+    p=f'{D}/{n}.png'; q=130; W,H=int(circ*q),int(alt*q); r=random.Random(sem); im=Image.new('RGB',(W,H),fundo)
+    lg=Image.open(peca_logo('branca')); lw=int(logo_cm*q); lg=lg.resize((lw,lg.height*lw//lg.width),Image.LANCZOS); Q=Image.open(peca_logo('q')); pos=[]
+    cx=[int(u*W) for u in (.75,.25)]; cy=int(H-logo_z*q)
+    for _ in range(4000):
+        t=r.choice((.42,.5,.62,.8,.95))*q; x,y=r.uniform(0,W),r.uniform(-.1*q,H+.1*q)
+        if any(abs(x-c)<lw/2+t*.62 and abs(y-cy)<lg.height/2+t*.62 for c in cx): continue
+        if any(min(abs(x-X),W-abs(x-X))**2+(y-Y)**2<((t+T)*.5+.42*q)**2 for X,Y,T in pos): continue
+        pos.append((x,y,t)); i=Q.resize((int(t*Q.width/Q.height),int(t)),Image.LANCZOS).rotate(r.uniform(-14,14),Image.BICUBIC,expand=True)
+        for dx in (-W,0,W): im.paste(i,(int(x+dx-i.width/2),int(y-i.height/2)),i)
+    for c in cx: im.paste(lg,(int(c-lw/2),int(cy-lg.height/2)),lg)
     im.save(p); return p
+def peca_logo(qual):
+    """partes da logo em PNG: 'branca' (inteira, em branco) ou 'q' (só o Q branco com o palito amarelo)"""
+    p=f'{D}/logo-{qual}.png'
+    if os.path.exists(p): return p
+    js=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../site/logo.js')
+    open(D+'/pl.js','w').write(f"""global.window={{}};require({os.path.abspath(js)!r});const L=window.LOGO,so={str(qual=='q').lower()};const P=L.p.filter(p=>!so||p.t=='q'||p.t=='palito');
+const x=Math.min(...P.map(p=>p.x))-4,y=Math.min(...P.map(p=>p.y))-4,w=Math.max(...P.map(p=>p.x+p.w))+4-x,h=Math.max(...P.map(p=>p.y+p.h))+4-y,k=so?3:1.6;
+const s=`<style>*{{margin:0}}</style><svg xmlns="http://www.w3.org/2000/svg" width="${{w*k}}" height="${{h*k}}" viewBox="${{x}} ${{y}} ${{w}} ${{h}}">`+P.map(p=>`<path fill-rule="evenodd" fill="${{so&&p.t=='palito'?'#ffb700':'#fff'}}" d="${{p.d}}"/>`).join('')+'</svg>';
+const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const g=await b.newPage({{viewport:{{width:Math.ceil(w*k),height:Math.ceil(h*k)}}}});await g.setContent(s);await g.screenshot({{path:{p!r},omitBackground:true}});await b.close()}})()""")
+    subprocess.run(['node',D+'/pl.js'],check=True); return p
 def pingado(n,base,cald,sem=1):
     """creme do milkshake com calda escorrida por dentro do copo"""
     r=random.Random(sem); W,H=2000,1100; a=np.zeros((H,W,3),'f4'); a[:]=rgb(base)[:3]; m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m)
@@ -118,4 +128,4 @@ def logo():
     j=f"const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1816,height:622}}}});await p.setContent({t!r}.replace(/^/,'<style>*{{margin:0}}</style>'));await p.screenshot({{path:'{p}',omitBackground:true}});await b.close()}})()"
     open('/tmp/desenhos/l.js','w').write(j); subprocess.run(['node','/tmp/desenhos/l.js'],check=True); return p
 if __name__=='__main__':
-    logo(); [fruta(n) for n in FRUTAS]; rotulo('copo',20.7,6,5.6,3.05); rotulo('pote',26.8,5.4,6.6,2.75,sem=5)
+    logo(); [fruta(n) for n in FRUTAS]; rotulo('copo',26.7,4.5,6.4,2.2); rotulo('pote',26.8,5.4,6.9,2.6,sem=5)

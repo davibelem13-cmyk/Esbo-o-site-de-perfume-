@@ -6,26 +6,49 @@ def conf(): return [plast(VM),plast(BR),plast(AM)]
 CHOC=lambda: mat('choc','#4a190a',.22,.08,verniz=.9,gran=.12,esc=1.3)
 desenhos.logo()
 def papel(n,*a,**k): return mat('papel'+n,'#ffffff',.42,verniz=.25,img=desenhos.rotulo(n,*a,**k),gran=.05,esc=14)
-def copo(r1=2.6,r2=3.95,h=6,n='copo',logo=5.6,lz=3.05,k=1,sem=2):
-    """copo de papel impresso: corpo com a logo, borda enrolada e fundo recuado"""
+def copo(r1=3.7,r2=4.75,h=4.4,n='copo',logo=6.4,lz=2.2,k=1,sem=2):
+    """pote de papel da loja: corpo vermelho com a logo, borda enrolada e fundo recuado"""
     L=math.hypot(r2-r1,h); g=2*math.pi*(r1+r2)/2
-    e=torno('copo',[(r1*k,0),(r2*k,h*k)],papel(n,g,L,logo,lz,sem=sem),160,mapa=[0,1])
+    e=torno('copo',[(r1*k,0),(r2*k,h*k)],papel(n,g,L,logo,lz,sem=sem),200,mapa=[0,1])
     br=mat('borda','#fffaf0',.4,verniz=.3,gran=.05,esc=10); q=.17*k; c=(r2*k+.02,h*k+.02)
     b=torno('aro',[(c[0]+q*math.cos(a),c[1]+q*math.sin(a)) for a in np.linspace(-math.pi*.5,math.pi*1.5,20)],br,160); b.parent=e
     d=torno('dentro',[(r2*k-.06,h*k+.1),(r1*k-.06,.3*k),(0,.3*k)],br,160); d.parent=e
     p=torno('pe',[(r1*k-.12,.06),(r1*k-.02,-.02),(r1*k+.03,.05),(r1*k+.02,.16*k)],br,160); p.parent=e; return e
+def canudinhos():
+    """os dois canudinhos de biscoito da loja: claros, com um fio de caramelo enrolado"""
+    a=mat('bis','#f1dfbb',.6,.2,gran=.3,esc=7,var=.12); b=mat('fio','#b9762c',.5,.1); o=[]
+    for loc,rot,s in (((2.35,1.0,3.6),(-.08,.1,0),0),((3.2,.35,3.3),(-.05,.33,0),2)):
+        w=biscoito('w',.5,7.4,a); w.data.materials.append(b); k=np.arange(len(w.data.polygons)); f=((k%200)/200*(-1)+(k//200)/419*(6.5 if s==0 else 5.5))%1
+        w.data.polygons.foreach_set('material_index',(f<.11).astype('i4')); w.location=loc; w.rotation_euler=rot; o.append(w)
+    return o
+def colher():
+    """cabo da colher roxa, espetada atrás"""
+    m=mat('roxo','#5a2a8c',.32,verniz=.5); vs=[]; nu,nv=40,70; L=6.6
+    for j in range(nv):
+        u=j/(nv-1); w=.3+.26*u**1.5; e=.17; k=1 if u<.95 else math.sqrt(max(.0004,1-((u-.95)/.05)**2)); y=.5*math.sin(u*2.6)
+        for i in range(nu): t=6.2832*i/nu; c,s=math.cos(t),math.sin(t); vs.append((w*k*math.copysign(abs(c)**.5,c),y+e*k*math.copysign(abs(s)**.7,s),L*u))
+    o=obj('colher',vs,grade(nu,nv)+[tuple((nv-1)*nu+i for i in range(nu))],m); o.location=(-1.5,1.7,6.4); o.rotation_euler=(-.1,-.42,.25); return o
+def bolinhas(bs,n=150,sem=7,r0=.19):
+    """bolinhas de chocolate branco e preto, em montinhos sobre as bolas"""
+    r=random.Random(sem); M=[mat('bp','#f7ead2',.3,.2,verniz=.5),mat('bb','#3a170c',.28,verniz=.6)]; C=[]; d0,_,_=esfera(16,10); Vs=[]; mi=[]
+    mont=[(b,math.acos(1-r.random()*.42),r.uniform(0,6.283)) for b in bs for _ in range(6)]; t=0
+    while len(C)<n*len(bs) and t<60000:
+        t+=1; b,ph,a=r.choice(mont); d=np.array([math.sin(ph)*math.cos(a),math.sin(ph)*math.sin(a),math.cos(ph)])+np.array([r.gauss(0,.3) for _ in range(3)]); d/=np.linalg.norm(d)
+        if d[2]<.12: continue
+        R=b['R']; q=r0*r.uniform(.85,1.12); p=np.array(b.location)+d*(R*float(bola_r(d[None],b['sem'],1)[0])+q*.75+(.06 if r.random()<.5 else 0))
+        if any(np.linalg.norm(p-np.array(x.location))<x['R']*.99 for x in bs if x is not b) or any((p-c)@(p-c)<(q+e)**2*.92 for c,e in C): continue
+        C.append((p,q)); Vs.append(d0*q+p); mi+=[r.choice((0,0,1,1,1))]*(16*9)
+    f=grade(16,10); F=[tuple(x+k*160 for x in y)[::-1] for k in range(len(C)) for y in f]; o=obj('bol',np.concatenate(Vs),F,M); o.data.polygons.foreach_set('material_index',mi); return o
+CAM=lambda: camera((0,0,6.5),62,20,128)
+CAMQ=lambda: camera((0,0,6.1),62,20,122)
 def taca():
-    camera((0,0,7.6),62,19,98)
-    P=[]
-    P.append([copo()])
-    A=bola('a',2.7,massa('#e8415a',('#a30d22',2.6,.35)),1); A.location=(-1.5,-.6,7.55); P.append([A])
-    B=bola('b',2.7,massa('#ffe9c6',('#5a3a1a',7,.05)),2); B.location=(1.6,-.35,7.6); P.append([B])
-    C=bola('c',2.8,massa('#7a4024'),3); C.location=(0,.15,10.85); P.append([C])
-    P.append([calda('cal',C,CHOC(),1.02)])
-    P.append([confeitos('cf',C,conf(),70,phmax=.95,desl=1.085)])
-    w=biscoito('w',.55,8.4,mat('bis','#d08a35',.55,.15,gran=.35,esc=6,var=.45)); w.location=(2.2,1.7,7.5); w.rotation_euler=(-.12,.42,0)
-    c=cereja('ce',1,mat('cer','#c00018',.12,.35,var=.3,verniz=1,raio=.5),mat('cabo','#6d8a2a',.5)); c.location=(0,0,14.05)
-    P.append([w]); P.append([c]); return P
+    """o pote montado como na loja: três bolas, calda, bolinhas, dois canudinhos e a colher roxa"""
+    CAM(); P=[[copo()]]
+    B=bola('b',2.75,massa('#fff0cf',('#6b4a22',7,.04)),2); B.location=(-1.85,-.5,5.75); P.append([B])
+    C=bola('c',2.95,massa('#7a4024'),3); C.location=(.55,1.05,7.9); P.append([C])
+    A=bola('a',2.5,massa('#f08a9c',('#c22a42',2.6,.3)),1); A.location=(1.35,-1.35,5.45); P.append([A])
+    P.append([calda('c%d'%k,b,CHOC(),l,g,s) for k,(b,l,g,s) in enumerate(((B,.72,7,3),(C,.85,8,5),(A,.8,7,8)))])
+    P.append([bolinhas([B,C,A],70)]); P.append(canudinhos()); P.append([colher()]); return P
 def shake(cor='#ff8fb0',cald=None,canu=(AM,BR),cobre=None,fruta='cereja',grao=None):
     """partes: copo, bebida, chantilly, canudo, calda, crocante (cobre=cor; sem cor, confeitos) e fruta"""
     camera((0,0,9.3),66,17,92); q=cald or '#4a1c0d'
@@ -83,7 +106,7 @@ PICOLES={'foguete':foguete,
 def picoles():
     camera((0,0,2.4),66,8,88)
     return [picole('castanhas',-4.3,-.52,-1.3,2.4),picole('abacaxi',4.3,.52,-1.3,2.2),picole('uva',-2.45,-.27,.1,1.1),picole('coco',2.45,.27,.1,1.0),picole('foguete',0,0,.9,-.6)]
-def pote_vazio(k=1): return copo(3.9,4.62,5.4,'pote',6.6,2.75,k,5)
+def pote_vazio(k=1): return copo(3.9,4.62,5.4,'pote',6.9,2.6,k,5)
 def pote():
     camera((0,0,5.7),64,24,94); P=[]
     tampa=torno('tp',[(0,.5),(4.6,.5),(4.85,.42),(4.9,.2),(4.9,-.35),(4.75,-.4),(4.7,.2),(0,.3)],mat('tpm',AM,.35,verniz=.3),128); tampa.location=(3.6,3.9,4.7); tampa.rotation_euler=(1.2,-.3,0)
@@ -91,13 +114,9 @@ def pote():
     for k,(c,p,x,y,z,s) in enumerate([('#6b3420',None,0,1.5,7.2,12),('#ffbf2e',('#2b1a10',3,.12),-1.9,-.9,6.5,11),('#ffe9c6',('#5a3a1a',7,.05),1.95,-.8,6.55,13)]):
         o=bola('m%d'%k,3.0,massa(c,p),s); o.location=(x,y,z); P.append([o])
     o=bola('top',2.5,massa('#e8415a',('#a30d22',2.6,.35)),17); o.location=(0,-.3,9.6); P.append([o])
-    # casquinha espetada
-    seg=240; vs=[]; nv=160
-    for j in range(nv):
-        for i in range(seg):
-            h=4.9*j/(nv-1); t=6.2832*i/seg; g=.07*(math.cos(12*t+h*4.2)**8+math.cos(12*t-h*4.2)**8); r=.12+1.32*j/(nv-1)+g; vs.append((r*math.cos(t),r*math.sin(t),h))
-    c=obj('cone',vs,grade(seg,nv),mat('bis','#d6903f',.55,.15,gran=.35,esc=6,var=.4)); c.location=(.7,-.2,15.2); c.rotation_euler=(math.pi-.05,.3,0); c.location=(1.0,-.2,15.9)
-    P.append([c]); return P
+    w=canudinhos()
+    for x in w: x.location=(x.location[0]-.1,x.location[1]+.9,x.location[2]+3)
+    P.append(w); return P
 CENAS={'taca':taca,'shake':shake,'picoles':picoles,'pote':pote}
 def todos(o): return [o]+list(o.children_recursive)
 if __name__=='__main__':

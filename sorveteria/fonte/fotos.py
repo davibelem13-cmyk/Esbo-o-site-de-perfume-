@@ -14,11 +14,13 @@ def limpa():
 def furo(o):
     for x in todos(o): x.is_holdout=True
 def quad(L=1000): r=bpy.context.scene.render; r.resolution_x=r.resolution_y=L
+SO=[x[6:].split(',') for x in g if x.startswith('sabor=')]   # 'sabor=a,b' faz só esses, para dividir em processos
 def sabores(pre,lug):
     # as bolas são modeladas uma vez; por sabor só muda a massa
     bs=[]
     for q,loc,s,R in lug: b=bola(q,R,massa('#ffffff'),s); b.location=loc; b.hide_render=True; bs.append(b)
     for n,(c,p) in SAB.items():
+        if SO and n not in SO[0]: continue
         m=massa(c,p)
         for b in bs: b.data.materials[0]=m; b.hide_render=False; render(f'{pasta}/{pre}-{n}-{b.name[0]}.png'); b.hide_render=True
 os.makedirs(pasta,exist_ok=True); cena(1000,1000,24)
@@ -39,8 +41,8 @@ if 'potes' in g:
         render(f'{pasta}/pote-{n}.png')
 if 'bolas' in g:
     r=bpy.context.scene.render; r.resolution_x,r.resolution_y=780,1040
-    limpa(); camera((0,0,7.6),62,19,98); co=copo(); render(f'{pasta}/copo.png'); furo(co)
-    if 'so-vasilha' not in g: sabores('bola',(('a',(-1.5,-.6,7.55),1,2.7),('b',(1.6,-.35,7.6),2,2.7),('c',(0,.15,10.85),3,2.8),('d',(0,-.3,7.9),4,3.15)))
+    limpa(); camera((0,0,6.3),62,19,112); co=copo(); render(f'{pasta}/copo.png'); furo(co)
+    if 'so-vasilha' not in g: sabores('bola',(('a',(-1.75,-.45,5.85),1,2.75),('b',(1.8,-.25,5.9),2,2.75),('c',(0,.2,9.2),3,2.85),('d',(0,-.2,6.3),4,3.5)))
 if 'pote4' in g:   # pote que o cliente enche: um lugar por sabor, empilhando
     r=bpy.context.scene.render; r.resolution_x,r.resolution_y=780,1040
     limpa(); camera((0,0,7.3),64,19,92); po=pote_vazio(.92); render(f'{pasta}/pote-vazio.png'); furo(po)

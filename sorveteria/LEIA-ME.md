@@ -12,7 +12,7 @@ Cardápio de mesa: o cliente lê o QR Code da mesa, pede pelo celular, o pedido 
   - `logo.js` e `assets/logo/`: a logo em vetor, sem fundo (gerada por `fonte/logo.py` a partir das imagens em `fonte/logo/`). Cores: vermelho #fe0000 e amarelo #ffcc01.
   - Adicionais pagos em `sorv_adicionais` (nome, preço e em quais categorias aparecem); a loja muda no painel, aba Cardápio.
   - A apresentação passa de novo no mesmo celular só depois de 2 horas (`apresentacaoHoras` em `config.js`). `?abertura` no fim do link mostra de novo.
-- `fonte/`: modelos e fotos dos produtos, feitos no Blender (`pip install bpy`). `cenas.py` e `fotos.py` geram, `shake.py` tem o milkshake, `pecas.py` as outras formas e os materiais, `ruido.py` a textura da massa, `desenhos.py` as fatias de fruta e o papel do copo com a logo; `guarda.py` converte para WebP (pastas `vitrine-5`, `monte-4` e `fotos-5`).
+- `fonte/`: modelos e fotos dos produtos, feitos no Blender (`pip install bpy`). `cenas.py` e `fotos.py` geram, `shake.py` tem o milkshake, `pecas.py` as outras formas e os materiais, `ruido.py` a textura da massa, `desenhos.py` as fatias de fruta e o papel vermelho do pote com a logo branca e os Qs (igual ao pote real da loja, foto do Instagram @qbombombsf); `guarda.py` converte para WebP (pastas `vitrine-6`, `monte-5` e `fotos-6`).
 
 Exemplos a trocar: preços, sabores, descrições, 12 mesas e o login provisório do painel.
 Tirar o `noindex` do `index.html` quando virar cliente. Ao trocar imagem em `/assets`, mudar o nome do arquivo.

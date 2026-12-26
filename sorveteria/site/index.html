@@ -63,17 +63,17 @@
 
 <section class="tela monta t-sol" id="monte" aria-labelledby="monte-tit" hidden>
   <div class="monta-cab"><h2 id="monte-tit">Vai empilhando</h2><p class="monta-texto" aria-live="polite"></p></div>
-  <div class="monta-palco"><canvas role="img"></canvas><button type="button" class="monta-limpa" hidden>Esvaziar</button></div>
+  <div class="monta-palco"><canvas role="img"></canvas><button type="button" class="btn monta-sorte">Sortear</button><button type="button" class="monta-limpa" hidden>Esvaziar</button></div>
   <div class="sabores"></div>
-  <div class="monta-pe"><button type="button" class="btn monta-sorte">Sortear</button><button type="button" class="btn btn-vermelho monta-ok" disabled>Escolha um sabor</button></div>
+  <div class="monta-pe"><button type="button" class="btn btn-vermelho monta-ok" disabled>Escolha um sabor</button></div>
 </section>
 
 <section class="tela monta t-creme" id="pote" aria-labelledby="pote-tit" hidden>
   <div class="monta-cab"><h2 id="pote-tit">Encha o pote</h2><p class="monta-texto" aria-live="polite"></p></div>
   <div class="tamanhos" id="tamanhos" role="group" aria-label="Tamanho do pote"></div>
-  <div class="monta-palco"><canvas role="img"></canvas><button type="button" class="monta-limpa" hidden>Esvaziar</button></div>
+  <div class="monta-palco"><canvas role="img"></canvas><button type="button" class="btn monta-sorte">Sortear</button><button type="button" class="monta-limpa" hidden>Esvaziar</button></div>
   <div class="sabores"></div>
-  <div class="monta-pe"><button type="button" class="btn monta-sorte">Sortear</button><button type="button" class="btn btn-vermelho monta-ok" disabled>Escolha um sabor</button></div>
+  <div class="monta-pe"><button type="button" class="btn btn-vermelho monta-ok" disabled>Escolha um sabor</button></div>
 </section>
 
 <div id="categorias"></div>
@@ -82,7 +82,7 @@
 <nav class="dock" id="dock" aria-label="Cardápio"></nav>
 <canvas class="cortina" id="cortina" aria-hidden="true" hidden></canvas>
 
-<button type="button" class="barra" id="barra" hidden><span class="barra-n" id="barra-n"></span><span id="barra-txt">Ver meu pedido</span><b id="barra-total"></b></button>
+<button type="button" class="barra" id="barra" hidden><span class="barra-n" id="barra-n"></span><span id="barra-txt"><i>Ver meu </i>pedido</span><b id="barra-total"></b></button>
 <button type="button" class="barra acompanha" id="barra-status" hidden></button>
 
 <div class="fundo" id="fundo" hidden></div>
@@ -124,6 +124,13 @@
   <p class="sab-dica" id="sab-dica"></p>
   <div class="sabores claro" id="sab-lista"></div>
   <button type="button" class="btn btn-vermelho largo" id="sab-ok" disabled></button>
+</section>
+
+<section class="folha" id="f-extras" role="dialog" aria-modal="true" aria-labelledby="ex-tit" hidden>
+  <div class="folha-cab"><h2 id="ex-tit">Quer caprichar?</h2><button type="button" class="x" data-fecha aria-label="Fechar">✕</button></div>
+  <p class="ex-item" id="ex-item"></p>
+  <div class="extras" id="ex-lista"></div>
+  <button type="button" class="btn btn-vermelho largo" id="ex-ok"></button>
 </section>
 
 <section class="folha acomp" id="f-acomp" role="dialog" aria-modal="true" aria-labelledby="ac-tit" hidden>

@@ -10,6 +10,11 @@ create table public.sorv_produtos (
 create unique index sorv_produtos_nome_unico on public.sorv_produtos (categoria, lower(btrim(nome)));
 create table public.sorv_sabores (
   id text primary key check (id ~ '^[a-z0-9-]{1,40}$'), nome text not null, cor text not null default '#ffffff' check (cor ~ '^#[0-9a-fA-F]{6}$'), disponivel boolean not null default true, ordem int not null default 0);
+-- adicionais pagos: "vale" são as categorias em que cada um aparece
+create table public.sorv_adicionais (
+  id uuid primary key default gen_random_uuid(), nome text not null check (char_length(nome) between 1 and 40), preco numeric(8,2) not null check (preco >= 0),
+  vale text[] not null default '{}', disponivel boolean not null default true, ordem int not null default 0);
+create unique index sorv_adicionais_nome_unico on public.sorv_adicionais (lower(btrim(nome)));
 create table public.sorv_mesas (
   numero int primary key check (numero between 1 and 500), codigo text not null unique check (codigo ~ '^[a-z0-9]{6,12}$'), ativa boolean not null default true);
 create table public.sorv_pedidos (
@@ -30,6 +35,7 @@ create index sorv_caixa_mov_criado on public.sorv_caixa_mov (criado_em);
 
 alter table public.sorv_admins enable row level security;   alter table public.sorv_produtos enable row level security;
 alter table public.sorv_sabores enable row level security;  alter table public.sorv_mesas enable row level security;
+alter table public.sorv_adicionais enable row level security;
 alter table public.sorv_pedidos enable row level security;  alter table public.sorv_caixas enable row level security;
 alter table public.sorv_caixa_mov enable row level security;
 create policy sorv_admins_si on public.sorv_admins for select to authenticated using (user_id = (select auth.uid()));
@@ -39,6 +45,11 @@ create policy sorv_produtos_upd on public.sorv_produtos for update to authentica
 create policy sorv_produtos_del on public.sorv_produtos for delete to authenticated using ((select public.sorv_eh_admin()));
 create policy sorv_sabores_ver on public.sorv_sabores for select to anon, authenticated using (disponivel or (select public.sorv_eh_admin()));
 create policy sorv_sabores_upd on public.sorv_sabores for update to authenticated using ((select public.sorv_eh_admin())) with check ((select public.sorv_eh_admin()));
+grant select on public.sorv_adicionais to anon, authenticated; grant insert, update, delete on public.sorv_adicionais to authenticated;
+create policy sorv_adicionais_ver on public.sorv_adicionais for select to anon, authenticated using (disponivel or (select public.sorv_eh_admin()));
+create policy sorv_adicionais_ins on public.sorv_adicionais for insert to authenticated with check ((select public.sorv_eh_admin()));
+create policy sorv_adicionais_upd on public.sorv_adicionais for update to authenticated using ((select public.sorv_eh_admin())) with check ((select public.sorv_eh_admin()));
+create policy sorv_adicionais_del on public.sorv_adicionais for delete to authenticated using ((select public.sorv_eh_admin()));
 create policy sorv_mesas_adm on public.sorv_mesas for all to authenticated using ((select public.sorv_eh_admin())) with check ((select public.sorv_eh_admin()));
 create policy sorv_pedidos_ver on public.sorv_pedidos for select to authenticated using ((select public.sorv_eh_admin()));
 create policy sorv_pedidos_upd on public.sorv_pedidos for update to authenticated using ((select public.sorv_eh_admin())) with check ((select public.sorv_eh_admin()));
@@ -51,7 +62,7 @@ $$ select numero from public.sorv_mesas where codigo = lower(btrim(cod)) and ati
 
 -- pedido da mesa: o preço vem sempre do banco, nunca do celular do cliente
 create or replace function public.sorv_pedir(p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
-declare m int; it jsonb; pr public.sorv_produtos; q int; sab text[]; nomes text[]; lista jsonb := '[]'; tot numeric := 0; n int; nome_ text; ret record;
+declare m int; it jsonb; pr public.sorv_produtos; q int; sab text[]; nomes text[]; lista jsonb := '[]'; tot numeric := 0; n int; nome_ text; ret record; extra numeric; adic jsonb; nx int;
 begin
   select numero into m from public.sorv_mesas where codigo = lower(btrim(p->>'mesa')) and ativa;
   if m is null then raise exception 'mesa'; end if;
@@ -73,8 +84,15 @@ begin
       select array_agg(s.nome order by u.o) into nomes from unnest(sab) with ordinality u(i,o) join public.sorv_sabores s on s.id = u.i and s.disponivel;
       if coalesce(array_length(nomes,1),0) <> array_length(sab,1) then raise exception 'indisponivel'; end if;
     end if;
-    lista := lista || jsonb_build_object('q', q, 'nome', pr.nome, 'categoria', pr.categoria, 'preco', pr.preco, 'sabores', coalesce(to_jsonb(nomes), '[]'::jsonb));
-    tot := tot + q * pr.preco;
+    extra := 0; adic := '[]';
+    if jsonb_typeof(it->'extras') = 'array' and jsonb_array_length(it->'extras') > 0 then
+      select coalesce(sum(a.preco), 0), jsonb_agg(jsonb_build_object('nome', a.nome, 'preco', a.preco) order by a.ordem, a.nome), count(*) into extra, adic, nx
+        from public.sorv_adicionais a where a.disponivel and pr.categoria = any(a.vale) and a.id::text in (select jsonb_array_elements_text(it->'extras'));
+      if nx <> jsonb_array_length(it->'extras') then raise exception 'indisponivel'; end if;
+    end if;
+    -- preco = uma unidade já com os adicionais
+    lista := lista || jsonb_build_object('q', q, 'nome', pr.nome, 'categoria', pr.categoria, 'preco', pr.preco + extra, 'sabores', coalesce(to_jsonb(nomes), '[]'::jsonb), 'adicionais', adic);
+    tot := tot + q * (pr.preco + extra);
   end loop;
   select coalesce(max(numero),0) + 1 into n from public.sorv_pedidos
     where criado_em >= (date_trunc('day', now() at time zone 'America/Recife') at time zone 'America/Recife');
@@ -112,6 +130,15 @@ insert into public.sorv_sabores (id,nome,cor,ordem) values
 ('ceu-azul','Céu azul','#45b1f0',1),('morango','Morango','#e8415a',2),('creme','Creme','#fff0cf',3),('chocolate','Chocolate','#6b3420',4),('flocos','Flocos','#fff8ea',5),
 ('coco','Coco','#fffdf8',6),('acai','Açaí','#4d1a4f',7),('maracuja','Maracujá','#ffbf2e',8),('limao','Limão','#cfe57a',9),('doce-de-leite','Doce de leite','#d08a3f',10),
 ('romeu-e-julieta','Romeu e Julieta','#fff3df',11),('avela','Avelã','#c39a70',12);
+insert into public.sorv_adicionais (nome,preco,vale,ordem) values
+('Calda de chocolate',3,'{Sorvete na bola,Milkshakes,Sorvete de pote}',1),
+('Calda de morango',3,'{Sorvete na bola,Milkshakes,Sorvete de pote}',2),
+('Leite condensado',3,'{Sorvete na bola,Milkshakes,Sorvete de pote}',3),
+('Leite em pó',3,'{Sorvete na bola,Milkshakes,Sorvete de pote}',4),
+('Granulado',2,'{Sorvete na bola,Milkshakes,Sorvete de pote}',5),
+('Castanha',4,'{Sorvete na bola,Milkshakes,Sorvete de pote}',6),
+('Canudinho de biscoito',3,'{Sorvete na bola,Milkshakes}',7),
+('Chantilly',4,'{Sorvete na bola,Milkshakes}',8);
 insert into public.sorv_produtos (categoria,linha,nome,descricao,preco,foto_url,sabores_max,ordem) values
 ('Sorvete na bola',null,'1 bola','Um sabor no copinho. Pra matar a vontade.',7,'/assets/fotos-5/bolas-1.webp',1,1),
 ('Sorvete na bola',null,'2 bolas','Dois sabores, sem ter que escolher um só.',12,'/assets/fotos-5/bolas-2.webp',2,2),

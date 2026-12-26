@@ -21,7 +21,7 @@
   }
   function textoCupom(p) {
     var d = new Date(p.criado_em), L = [ascii(C.nome).toUpperCase(), 'MESA ' + p.mesa + '   PEDIDO ' + p.numero, d.toLocaleDateString('pt-BR') + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), '-'.repeat(COL)];
-    p.itens.forEach(function (i) { L = L.concat(duas(i.q + 'x ' + P.nomeItem(i), reais(i.q * i.preco))); if (i.sabores.length) L = L.concat(quebrar('   ' + i.sabores.join(', '), COL)); });
+    p.itens.forEach(function (i) { L = L.concat(duas(i.q + 'x ' + P.nomeItem(i), reais(i.q * i.preco))); if (i.sabores.length) L = L.concat(quebrar('   ' + i.sabores.join(', '), COL)); if (i.adicionais && i.adicionais.length) L = L.concat(quebrar('+ ' + i.adicionais.map(function (a) { return a.nome; }).join(', '), COL)); });
     L.push('-'.repeat(COL)); L = L.concat(duas('TOTAL', reais(p.total)), quebrar('Cliente: ' + p.cliente, COL));
     if (p.obs) L = L.concat(quebrar('Obs: ' + p.obs, COL));
     if (p.pagamento) L.push('PAGO: ' + ascii(p.pagamento));

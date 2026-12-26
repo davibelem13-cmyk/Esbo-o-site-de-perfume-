@@ -67,7 +67,7 @@
   function cartao(p) {
     var q = PROX[p.status], m = (Date.now() - new Date(p.criado_em)) / 6e4;
     return '<article class="ped' + (p.status !== 'pronto' && m > 10 ? ' atrasado' : '') + '" data-id="' + p.id + '"><header><span class="mesa">Mesa <b>' + p.mesa + '</b></span><span class="quem"><b>' + esc(p.cliente) + '</b>Pedido ' + p.numero + ', ' + faz(p) + '</span></header>' +
-      '<ul>' + p.itens.map(function (i) { return '<li><b>' + i.q + '</b><span>' + esc(nomeItem(i)) + (i.sabores.length ? '<small>' + esc(i.sabores.join(', ')) + '</small>' : '') + '</span></li>'; }).join('') + '</ul>' +
+      '<ul>' + p.itens.map(function (i) { return '<li><b>' + i.q + '</b><span>' + esc(nomeItem(i)) + (i.sabores.length ? '<small>' + esc(i.sabores.join(', ')) + '</small>' : '') + (i.adicionais && i.adicionais.length ? '<small class="adic">Com ' + esc(i.adicionais.map(function (a) { return a.nome.toLowerCase(); }).join(', ')) + '</small>' : '') + '</span></li>'; }).join('') + '</ul>' +
       (p.obs ? '<p class="obs">' + esc(p.obs) + '</p>' : '') +
       '<p class="total"><b>' + reais(p.total) + '</b>' + (pagoTxt(p) ? '<span class="pago">Pago' + (p.pagamento ? ', ' + esc(p.pagamento) : '') + '</span>' : '<button type="button" class="btn-sec receber" data-lancar="' + p.id + '">Receber</button>') + '</p>' +
       '<footer>' + (q ? '<button type="button" class="btn-pri" data-passo="' + q[0] + '">' + q[1] + '</button>' : '<span class="fim">' + (p.status === 'cancelado' ? 'Cancelado' : 'Entregue') + '</span>') +
@@ -95,10 +95,11 @@
   });
 
   // ---------- cardápio ----------
-  var prods = [], sabs = [], edita = null, fotoNova = null;
-  function carregarCardapio() { return Promise.all([api('/rest/v1/sorv_produtos?select=*&order=ordem,nome'), api('/rest/v1/sorv_sabores?select=*&order=ordem')]).then(function (r) { prods = r[0]; sabs = r[1]; desenharCardapio(); }).catch(tratarErro); }
+  var prods = [], sabs = [], adics = [], edita = null, fotoNova = null;
+  function carregarCardapio() { return Promise.all([api('/rest/v1/sorv_produtos?select=*&order=ordem,nome'), api('/rest/v1/sorv_sabores?select=*&order=ordem'), api('/rest/v1/sorv_adicionais?select=*&order=ordem,nome')]).then(function (r) { prods = r[0]; sabs = r[1]; adics = r[2]; desenharCardapio(); }).catch(tratarErro); }
   function desenharCardapio() {
     $('#sab').innerHTML = sabs.map(function (s) { return '<button type="button" data-sab="' + s.id + '" aria-pressed="' + s.disponivel + '"><img src="/assets/monte-4/' + s.id + '.webp" alt="" width="52" height="48">' + esc(s.nome) + '<small>' + (s.disponivel ? 'tem' : 'acabou') + '</small></button>'; }).join('');
+    $('#adic').innerHTML = '<ul>' + adics.map(function (a) { return '<li class="sem-foto' + (a.disponivel ? '' : ' fora') + '" data-adic="' + a.id + '"><button type="button" class="ed"><b>' + esc(a.nome) + '</b><small>+ ' + reais(a.preco) + '</small></button><label class="liga"><input type="checkbox"' + (a.disponivel ? ' checked' : '') + '><i></i><span>' + (a.disponivel ? 'Tem' : 'Acabou') + '</span></label></li>'; }).join('') + '</ul>';
     var q = $('#busca').value.trim().toLowerCase(), cats = []; prods.forEach(function (p) { if (cats.indexOf(p.categoria) < 0) cats.push(p.categoria); });
     $('#lista').innerHTML = cats.map(function (c) {
       var l = prods.filter(function (p) { return p.categoria === c && (!q || (p.nome + ' ' + c + ' ' + (p.linha || '')).toLowerCase().indexOf(q) >= 0); }); if (!l.length) return '';
@@ -112,7 +113,7 @@
   $('#lista').addEventListener('click', function (e) { if (e.target.closest('[data-editar]')) abreForm(acha(e.target)); });
   $('#nova').addEventListener('click', function () { abreForm(null); });
   var foco = null; function abrir(s) { foco = document.activeElement; $('#fundo').hidden = false; $(s).hidden = false; document.body.classList.add('preso'); }
-  function fechar() { ['#fundo', '#janela', '#jan-caixa'].forEach(function (s) { $(s).hidden = true; }); document.body.classList.remove('preso'); if (foco && foco.isConnected) foco.focus(); }
+  function fechar() { ['#fundo', '#janela', '#jan-caixa', '#jan-adic'].forEach(function (s) { $(s).hidden = true; }); document.body.classList.remove('preso'); if (foco && foco.isConnected) foco.focus(); }
   document.addEventListener('click', function (e) { if (e.target.closest('[data-fechar]') || e.target.id === 'fundo') fechar(); }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
   var form = $('#form'); function opts(k) { var l = []; prods.forEach(function (p) { if (p[k] && l.indexOf(p[k]) < 0) l.push(p[k]); }); return l.map(function (x) { return '<option value="' + esc(x) + '">'; }).join(''); }
   function verFoto(u) { $('#foto-prev').hidden = !u; $('#foto-vazia').hidden = !!u; if (u) $('#foto-prev').src = u; }
@@ -139,6 +140,26 @@
       .catch(function (x) { if (x && x.status === 409) er.textContent = 'Já existe um produto com esse nome nesta categoria.'; else { er.textContent = 'Não deu para salvar. Tente de novo.'; tratarErro(x); } }).then(function () { b.disabled = false; b.textContent = 'Salvar'; });
   });
   $('#apagar').addEventListener('click', function () { if (this.textContent === 'Apagar') { this.textContent = 'Apagar para sempre?'; return; } api('/rest/v1/sorv_produtos?id=eq.' + edita.id, { method: 'DELETE' }).then(function () { fechar(); aviso('Produto apagado'); return carregarCardapio(); }).catch(tratarErro); });
+
+  // ---------- adicionais ----------
+  var fa = $('#form-adic'), adic = null;
+  function oAdic(el) { var id = el.closest('[data-adic]').dataset.adic; return adics.find(function (a) { return a.id === id; }); }
+  $('#adic').addEventListener('change', function (e) { var a = oAdic(e.target), v = e.target.checked; a.disponivel = v; desenharCardapio(); api('/rest/v1/sorv_adicionais?id=eq.' + a.id, { method: 'PATCH', json: { disponivel: v } }).then(function () { aviso(a.nome + (v ? ' voltou ao cardápio' : ' saiu do cardápio')); }).catch(function (x) { a.disponivel = !v; desenharCardapio(); tratarErro(x); }); });
+  $('#adic').addEventListener('click', function (e) { if (e.target.closest('.ed')) abreAdic(oAdic(e.target)); }); $('#adic-novo').addEventListener('click', function () { abreAdic(null); });
+  function abreAdic(a) {
+    adic = a; fa.reset(); $('#ja-tit').textContent = a ? 'Editar adicional' : 'Novo adicional'; $('#ja-apagar').hidden = !a; $('#ja-apagar').textContent = 'Apagar'; $('#ja-erro').textContent = '';
+    var cats = []; prods.forEach(function (p) { if (cats.indexOf(p.categoria) < 0) cats.push(p.categoria); });
+    $('#ja-onde').innerHTML = cats.map(function (c) { return '<label><input type="checkbox" value="' + esc(c) + '"' + (a && a.vale.indexOf(c) >= 0 ? ' checked' : '') + '>' + esc(c) + '</label>'; }).join('');
+    if (a) { fa.nome.value = a.nome; fa.preco.value = Number(a.preco).toFixed(2).replace('.', ','); } abrir('#jan-adic'); fa.nome.focus();
+  }
+  fa.addEventListener('submit', function (e) {
+    e.preventDefault(); var er = $('#ja-erro'), nome = fa.nome.value.trim(), t = fa.preco.value.replace(/[^\d,.]/g, ''), v = Number(t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : t), vale = [].map.call($('#ja-onde').querySelectorAll(':checked'), function (x) { return x.value; });
+    if (!nome) { er.textContent = 'Escreva o nome.'; fa.nome.focus(); return; } if (!t || !isFinite(v)) { er.textContent = 'Escreva o preço. Ex.: 3,00'; fa.preco.focus(); return; } if (!vale.length) { er.textContent = 'Marque pelo menos um lugar onde ele aparece.'; return; }
+    er.textContent = ''; var b = $('#ja-ok'), d = { nome: nome, preco: Math.round(v * 100) / 100, vale: vale }; b.disabled = true; if (!adic) d.ordem = adics.reduce(function (m, a) { return Math.max(m, a.ordem + 1); }, 1);
+    api('/rest/v1/sorv_adicionais' + (adic ? '?id=eq.' + adic.id : ''), { method: adic ? 'PATCH' : 'POST', json: d }).then(function () { fechar(); aviso(adic ? 'Alterações salvas' : nome + ' está no cardápio'); return carregarCardapio(); })
+      .catch(function (x) { if (x && x.status === 409) er.textContent = 'Já existe um adicional com esse nome.'; else { er.textContent = 'Não deu para salvar. Tente de novo.'; tratarErro(x); } }).then(function () { b.disabled = false; });
+  });
+  $('#ja-apagar').addEventListener('click', function () { if (this.textContent === 'Apagar') { this.textContent = 'Apagar para sempre?'; return; } api('/rest/v1/sorv_adicionais?id=eq.' + adic.id, { method: 'DELETE' }).then(function () { fechar(); aviso('Adicional apagado'); return carregarCardapio(); }).catch(tratarErro); });
 
   // ---------- mesas e QR ----------
   var mesas = [];

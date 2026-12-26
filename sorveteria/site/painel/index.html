@@ -49,6 +49,7 @@
   <section id="aba-cardapio" class="aba" hidden>
     <div class="card-topo"><input id="busca" type="search" placeholder="Procurar no cardápio" aria-label="Procurar no cardápio"><button type="button" class="btn-pri" id="nova">Adicionar produto</button></div>
     <section class="grupo"><h2>Sabores de sorvete</h2><p class="sub">Acabou um sabor? Toque nele e ele some do cardápio na hora.</p><div class="sab" id="sab"></div></section>
+    <section class="grupo"><h2>Adicionais</h2><p class="sub">Aparecem antes de o item entrar no pedido. Toque no nome para mudar o preço.</p><div id="adic"></div><button type="button" class="btn-sec" id="adic-novo">Novo adicional</button></section>
     <div id="lista"><p class="vazio">Carregando…</p></div>
   </section>
 
@@ -69,6 +70,16 @@
     <div class="dois"><label>Preço<span class="preco-campo"><i>R$</i><input name="preco" inputmode="decimal" maxlength="10" placeholder="0,00"></span></label><label>Quantos sabores o cliente escolhe?<input name="sabores_max" inputmode="numeric" maxlength="1" placeholder="0"></label></div>
     <p class="erro" id="erro-form" role="alert"></p>
     <div class="jan-pe"><button type="button" class="btn-sec perigo" id="apagar">Apagar</button><button type="submit" class="btn-pri" id="salvar">Salvar</button></div>
+  </form>
+</section>
+<section class="janela" id="jan-adic" role="dialog" aria-modal="true" aria-labelledby="ja-tit" hidden>
+  <form id="form-adic" novalidate>
+    <div class="jan-cab"><h2 id="ja-tit"></h2><button type="button" class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+    <label>Nome<input name="nome" maxlength="40" placeholder="Ex.: Calda de caramelo"></label>
+    <label>Preço<span class="preco-campo"><i>R$</i><input name="preco" inputmode="decimal" maxlength="10" placeholder="0,00"></span></label>
+    <fieldset class="onde"><legend>Onde aparece</legend><div id="ja-onde"></div></fieldset>
+    <p class="erro" id="ja-erro" role="alert"></p>
+    <div class="jan-pe"><button type="button" class="btn-sec perigo" id="ja-apagar">Apagar</button><button type="submit" class="btn-pri" id="ja-ok">Salvar</button></div>
   </form>
 </section>
 <section class="janela" id="jan-caixa" role="dialog" aria-modal="true" aria-labelledby="jc-tit" hidden>

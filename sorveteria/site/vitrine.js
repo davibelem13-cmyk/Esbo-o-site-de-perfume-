@@ -134,14 +134,14 @@
   }
   function comeca() { document.body.classList.remove('abrindo'); desde = agora() + .05; texto(); pede(); carrega(1); carrega(3); }
   window.VITRINE = {
-    iniciar: function (semAbertura) {
+    iniciar: function (semAbertura, tocou) {
       texto();
       var f = document.fonts && document.fonts.load ? document.fonts.load('900 100px Montserrat', 'Picolé ãçé').then(function () { fonte = true; pede(); }) : Promise.resolve(fonte = true);
       if (semAbertura) { document.body.classList.remove('abrindo'); carrega(0).then(comeca); return; }
       var tudo = Promise.all([f, carrega(0), carrega(1), carrega(2)]), cansou = new Promise(function (ok) { setTimeout(ok, 6000, 'cansou'); });
       Promise.race([tudo, cansou]).then(function (r) {
         if (r === 'cansou' || !document.body.classList.contains('abrindo')) { comeca(); return; }
-        document.body.classList.add('tocando');
+        document.body.classList.add('tocando'); if (tocou) tocou();
         abertura = fazAbertura(1, function () { document.body.classList.remove('tocando'); comeca(); });
         $('#pular').onclick = abertura.pula; pede();
       });

@@ -8,16 +8,28 @@ let tRec; const recado = t => { const r = $('#recado'); r.textContent = t; r.cla
 /** botões de opção: bolinha para cor, texto para tamanho */
 function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c => el('button', { type: 'button', className: C[c][1] ? 'cor' : 'tam', 'aria-pressed': c === atual, ...(C[c][1] ? { style: `--c:${C[c][1]}` } : {}), onclick: e => { alvo.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); muda(c); } }, C[c][1] ? C[c][0] : c + '″'))); }
 
-// ---------- abertura: as fotos do estúdio se trocam, param na logo e ficam no alto da página; puxando a tela, a loja sobe por cima (tocar passa para a próxima)
+// ---------- abertura: as fotos do estúdio se trocam, param na logo e, depois de uma pausa, a logo sobe sozinha para o topo e a loja entra (tocar passa para a próxima)
 {
   const sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), N = 6, T = [1100, 1150, 1150, 1150, 1150]; let im = [], i = 0, relogio, vez = 0;
-  const fim = () => { clearTimeout(relogio); vez++; vai(N - 1); sec.classList.add('pronto'); document.body.classList.add('entrou'); };
+  // subida automática: PAUSA com a logo parada, SUBIDA até a loja; o dedo ou a roda do mouse assumem na hora e, ao soltar no meio, ela termina
+  const PAUSA = 1300, SUBIDA = 1500; let sobeT, sobeA = 0, subindo = false;
+  const paraSubida = () => { clearTimeout(sobeT); cancelAnimationFrame(sobeA); }, chegou = () => { paraSubida(); subindo = false; document.body.classList.remove('subindo'); };
+  const sobe = espera => {
+    paraSubida(); subindo = true; document.body.classList.add('subindo');
+    sobeT = setTimeout(() => {
+      const a = scrollY, z = sec.clientHeight, t0 = performance.now(), dura = calmo ? 1 : Math.max(500, SUBIDA * (1 - a / z)); if (a >= z - 1) return chegou();
+      const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / dura)), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; scrollTo({ top: a + (sec.clientHeight - a) * e, behavior: 'instant' }); if (k < 1) sobeA = requestAnimationFrame(f); else chegou(); }; sobeA = requestAnimationFrame(f);
+    }, espera);
+  };
+  addEventListener('touchstart', () => { if (subindo) paraSubida(); }, { passive: true }); ['touchend', 'touchcancel'].forEach(n => addEventListener(n, () => { if (subindo) sobe(900); }, { passive: true }));
+  addEventListener('wheel', () => { if (subindo) sobe(900); }, { passive: true }); addEventListener('keydown', () => { if (subindo) sobe(900); });
+  const fim = espera => { clearTimeout(relogio); if (!sec.classList.contains('pronto') && scrollY < sec.clientHeight - 1) sobe(espera ?? PAUSA); vez++; vai(N - 1); sec.classList.add('pronto'); document.body.classList.add('entrou'); };
   const vai = k => { i = k; im.forEach((e, j) => { e.classList.toggle('vista', j <= k); e.classList.toggle('viva', j === k); }); };
   const monta = () => { const a = em.matches ? 'cel' : 'pc'; im = Array.from({ length: N }, (_, k) => el('img', { alt: '', draggable: false, src: `assets/estudio/${a}-${k === N - 1 ? 7 : k + 1}.webp` })); cx.replaceChildren(...im); };
   const certa = k => Promise.race([im[k].decode().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
   const passa = () => { const v = vez, k = i + 1; clearTimeout(relogio); if (k >= N) return fim(); certa(k).then(() => { if (v !== vez || k !== i + 1) return; if (k === N - 1) return fim(); vai(k); relogio = setTimeout(passa, T[k]); }); };
-  const toca = () => { vez++; sec.classList.remove('pronto'); document.body.classList.remove('entrou'); vai(-1); const v = vez; certa(0).then(() => { if (v !== vez) return; vai(0); relogio = setTimeout(passa, T[0]); }); };
-  monta(); $('#pular').onclick = fim; $('#rever').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); toca(); }; cx.onclick = () => { if (!sec.classList.contains('pronto') && i >= 0) passa(); };
+  const toca = () => { chegou(); vez++; sec.classList.remove('pronto'); document.body.classList.remove('entrou'); vai(-1); const v = vez; certa(0).then(() => { if (v !== vez) return; vai(0); relogio = setTimeout(passa, T[0]); }); };
+  monta(); $('#pular').onclick = () => fim(700); $('#rever').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); toca(); }; cx.onclick = () => { if (!sec.classList.contains('pronto') && i >= 0) passa(); };
   em.addEventListener('change', () => { monta(); fim(); mede(); }); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#loja' ? fim() : toca();
   // a logo é um desenho por cima da última foto: conforme a tela é puxada, ela encolhe e encaixa no topo da loja
   const voa = $('#voa'), brilho = voa.children[0], pecas = [...voa.children].slice(1), cab = $('#topo'), alvo = [...document.querySelectorAll('#topo .logo img')]; let de, para, antes = scrollY;

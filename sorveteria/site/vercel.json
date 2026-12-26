@@ -1,13 +1,100 @@
 {
   "cleanUrls": true,
-  "rewrites": [{ "source": "/m/:codigo", "destination": "/" }],
+  "rewrites": [
+    {
+      "source": "/m/:codigo",
+      "destination": "/"
+    }
+  ],
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://txwdnzwedtmgbrkkllwz.supabase.co; connect-src 'self' https://txwdnzwedtmgbrkkllwz.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "same-origin" },
-      { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" } ] },
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
-    { "source": "/painel", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://txwdnzwedtmgbrkkllwz.supabase.co; connect-src 'self' https://txwdnzwedtmgbrkkllwz.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/painel",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "qbombom-caixa.vercel.app"
+        }
+      ],
+      "destination": "/painel",
+      "permanent": false
+    },
+    {
+      "source": "/m/:codigo",
+      "has": [
+        {
+          "type": "host",
+          "value": "qbombom-caixa.vercel.app"
+        }
+      ],
+      "destination": "https://qbombom.vercel.app/m/:codigo",
+      "permanent": false
+    },
+    {
+      "source": "/painel",
+      "missing": [
+        {
+          "type": "host",
+          "value": "qbombom-caixa.vercel.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/painel/:resto*",
+      "missing": [
+        {
+          "type": "host",
+          "value": "qbombom-caixa.vercel.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

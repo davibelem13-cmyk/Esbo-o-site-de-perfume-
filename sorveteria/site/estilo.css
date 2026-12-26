@@ -110,9 +110,8 @@ body[data-tela=branco] .topo{box-shadow:0 1px 0 #f3e6bd}
 .passo button{width:36px;height:44px;border:0;background:none;font-size:22px;padding:0}.passo span{min-width:18px;text-align:center}
 .carregando,.vazio{padding:50px 20px;text-align:center;grid-column:1/-1}
 
-.rodape{background:#fff;padding:26px 16px;display:flex;justify-content:space-between;align-items:center}
+.rodape{background:#fff;padding:26px 16px;display:flex;justify-content:center;align-items:center}
 .tem-barra .rodape{padding-bottom:104px}.tem-barra .tela.cat{padding-bottom:104px}.tem-barra .tela.monta{padding-bottom:88px}
-.rodape a{color:var(--noite);padding:10px 0}
 
 @media (max-width:379px){.bt b{font-size:20px}.monta-pe .btn,.fi-pe .btn{font-size:15px;padding-inline:10px}}
 /* ficha do produto */

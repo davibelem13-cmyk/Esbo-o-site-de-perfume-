@@ -1,9 +1,9 @@
-// Dados da sorveteria (edite aqui). Produtos, preços e sabores ficam no painel, em /painel.
+// Dados da sorveteria (edite aqui). Produtos, preços e sabores são trocados no sistema da loja.
 window.CONFIG = {
   nome: 'Qbombom',
   supabaseUrl: 'https://txwdnzwedtmgbrkkllwz.supabase.co',
   supabaseKey: 'sb_publishable_dXltVGAJVkThz8HwrGDOCA_kZ5Dgtjl',
-  loginDominio: 'painel.local',       // usuário "admin" vira admin@painel.local
+  endereco: 'https://qbombom.vercel.app',   // endereço do cardápio: é para onde os QR Codes das mesas levam
   retirada: 'caixa',                  // 'caixa' = o cliente busca no caixa | 'mesa' = levam até a mesa
   // vitrine de abertura: cada sorvete, na ordem em que aparece
   // cor = fundo | tinta = frase | letra = nome gigante | bt = botão e letra do botão

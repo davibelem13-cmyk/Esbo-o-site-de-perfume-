@@ -28,7 +28,7 @@
     e.preventDefault(); var f = e.target, u = f.usuario.value.trim().toLowerCase(), er = $('#erro-login'), b = $('#btn-entrar'); som();
     if (!u || !f.senha.value) { er.textContent = 'Preencha usuário e senha.'; return; }
     er.textContent = ''; b.disabled = true; b.textContent = 'Entrando…';
-    auth('password', { email: u.indexOf('@') < 0 ? u + '@' + C.loginDominio : u, password: f.senha.value }).then(function (s) { guardar(s); return api('/rest/v1/sorv_admins?select=user_id'); })
+    auth('password', { email: u.indexOf('@') < 0 ? u + '@' + 'painel.local' : u, password: f.senha.value }).then(function (s) { guardar(s); return api('/rest/v1/sorv_admins?select=user_id'); })
       .then(function (l) { if (!l.length) { guardar(null); throw { fora: true }; } f.senha.value = ''; entrar(); })
       .catch(function (x) { er.textContent = x.fora ? 'Este usuário não tem acesso a este caixa.' : x.http ? 'Usuário ou senha errados.' : 'Não deu para entrar. Confira a internet.'; })
       .then(function () { b.disabled = false; b.textContent = 'Entrar'; });
@@ -142,7 +142,7 @@
 
   // ---------- mesas e QR ----------
   var mesas = [];
-  function link(m) { return location.origin + '/m/' + m.codigo; }
+  function link(m) { return (CONFIG.endereco || location.origin) + '/m/' + m.codigo; }
   function qr(m) { var q = window.qrcode(0, 'M'); q.addData(link(m)); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
   function carregarMesas() { return api('/rest/v1/sorv_mesas?select=*&order=numero').then(function (l) { mesas = l; desenharMesas(); }).catch(tratarErro); }
   function desenharMesas() {

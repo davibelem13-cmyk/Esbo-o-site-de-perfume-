@@ -6,6 +6,7 @@ Cardápio de mesa: o cliente lê o QR Code da mesa, pede pelo celular, o pedido 
   - `config.js`: nome, frases, cores das categorias, `retirada: 'caixa'` ou `'mesa'`.
   - `vitrine.js` e `sorvete.js`: abertura animada e vitrine que desliza.
   - `app.js`: telas (Início, Copinho, Picolés, Shakes, Potes) pelo menu fixo, filtros, ficha do produto, sacola, pedido e acompanhamento.
+  - O painel só abre em https://qbombom-caixa.vercel.app (regra em `vercel.json`); no endereço do cardápio, `/painel` volta para o início.
   - `painel/`: Pedidos, Caixa, Cardápio e Mesas (QR Codes e placas para imprimir).
 - `banco/sorveteria.sql`: tabelas `sorv_*` no Supabase `sites-lojas`. Preço é sempre calculado no banco.
   - `logo.js` e `assets/logo/`: a logo em vetor, sem fundo (gerada por `fonte/logo.py` a partir das imagens em `fonte/logo/`). Cores: vermelho #fe0000 e amarelo #ffcc01.

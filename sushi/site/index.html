@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Volta e Meia: sushi na esteira, pedido no WhatsApp</title>
+<meta name="description" content="Escolha os pratos na esteira, monte sua bandeja e mande o pedido pelo WhatsApp. A cor do prato é o preço.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d3fa8">
+<meta property="og:title" content="Volta e Meia: o sushi passa, você pega">
+<meta property="og:description" content="Escolha os pratos na esteira e mande o pedido pelo WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://volta-e-meia-sushi.vercel.app/assets/previa-1.jpg">
+<link rel="icon" href="assets/marca.svg" type="image/svg+xml">
+<link rel="preload" href="assets/letras/dela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#cardapio">Ir para o cardápio</a>
+<header class="topo">
+  <a class="logo" href="#inicio" aria-label="Volta e Meia, início">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M34.4 25.9L35.4 26.1L36.5 26.5L37.5 27.1L38.4 27.9L39.2 28.8L39.9 29.9L40.4 31.1L40.8 32.5L40.8 33.9L40.7 35.4L40.3 36.8L39.7 38.3L38.8 39.6L37.7 40.8L36.3 41.8L34.8 42.7L33.1 43.3L31.3 43.6L29.5 43.6L27.6 43.3L25.7 42.8L23.9 41.9L22.3 40.7L20.8 39.2L19.6 37.5L18.6 35.5L17.9 33.4L17.6 31.2L17.6 28.9L18.0 26.6L18.8 24.3L19.9 22.2L21.4 20.2L23.3 18.4L25.4 17.0L27.7 15.9L30.3 15.1L33.0 14.8L35.7 14.8L38.5 15.4L41.1 16.3L43.6 17.8L45.9 19.6L48.0 21.7L49.6 24.2L50.9 27.0L51.7 30.0L52.1 33.1L51.9 36.3L51.3 39.5L50.1 42.6L48.4 45.4L46.3 48.1L43.8 50.3L40.9 52.2L37.7 53.6L34.3 54.5L30.7 54.9L27.1 54.7L23.5 53.9" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/><circle cx="32" cy="32" r="4.4" fill="#ff7440"/></svg>
+    <span>Volta e Meia</span>
+  </a>
+  <nav aria-label="Seções"><a href="#cardapio">Cardápio</a><a href="#combinados">Combinados</a><a href="#bebidas" class="so-pc">Bebidas</a></nav>
+</header>
+<main>
+<section class="balcao" id="inicio" aria-label="Esteira de sushi">
+  <canvas id="esteira" aria-hidden="true"></canvas>
+  <div class="centro">
+    <h1>O sushi passa. Você pega.</h1>
+    <p class="sub">Toque num prato da esteira e ele vai para a sua bandeja.</p>
+    <div class="cores"><p>A cor do prato é o preço</p><ul id="legenda"></ul></div>
+    <div class="acoes"><a class="botao gema" href="#cardapio">Ver o cardápio</a><button class="parar" id="parar" type="button" aria-pressed="false">Parar a esteira</button></div>
+  </div>
+  <div id="pratos"></div>
+</section>
+<section class="cardapio" id="cardapio">
+  <div class="cabeca"><h2>Tudo o que gira na esteira</h2><div class="filtros" id="filtros" role="group" aria-label="Filtrar os pratos"></div></div>
+  <div id="grupos"></div>
+  <p class="vazio" id="vazio" hidden></p>
+</section>
+<section class="combinados" id="combinados">
+  <div class="cabeca"><h2>Combinados na tábua</h2><p>Quando ninguém quer escolher: 12, 24 ou 36 peças já montadas.</p></div>
+  <div class="tabuas" id="tabuas"></div>
+</section>
+<section class="bebidas" id="bebidas"><h2>Para beber</h2><ul id="lista-bebidas"></ul></section>
+</main>
+<footer>
+  <p class="marca">Volta e Meia</p>
+  <p>Tem alergia a peixe, camarão, soja, gergelim, leite ou glúten? Escreva na observação do pedido.</p>
+  <p class="nota">Site de demonstração: nome, pratos e preços são exemplos, e as imagens são ilustrativas.</p>
+</footer>
+<div class="barra" id="barra" hidden><button type="button" id="abrir"><span class="pilha" id="pilha" aria-hidden="true"></span><span class="quanto"><b id="b-total"></b><span id="b-n"></span></span><span class="ver">Ver bandeja</span></button></div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<dialog id="bandeja" aria-labelledby="t-band">
+  <form id="pedido" novalidate>
+    <div class="d-topo"><h2 id="t-band">Sua bandeja</h2><button type="button" class="fechar" id="fechar" aria-label="Fechar a bandeja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div class="d-corpo">
+      <ul class="linhas" id="linhas"></ul>
+      <fieldset><legend>Vai junto, sem custo</legend><div class="opcoes">
+        <label><input type="checkbox" name="junto" value="shoyu" checked><span>Shoyu</span></label>
+        <label><input type="checkbox" name="junto" value="wasabi" checked><span>Wasabi</span></label>
+        <label><input type="checkbox" name="junto" value="gengibre" checked><span>Gengibre</span></label></div>
+        <div class="hashi"><span id="r-hashi">Hashis</span><span class="passo" id="hashi"></span></div></fieldset>
+      <fieldset><legend>Como você recebe</legend><div class="opcoes">
+        <label><input type="radio" name="modo" value="Entrega" checked><span>Entrega</span></label>
+        <label><input type="radio" name="modo" value="Retirada"><span>Vou buscar</span></label></div></fieldset>
+      <label class="campo">Seu nome<input name="nome" autocomplete="name" maxlength="60" required><small class="erro" id="e-nome"></small></label>
+      <label class="campo" id="c-end">Endereço da entrega<input name="endereco" autocomplete="street-address" maxlength="160" placeholder="Rua, número, bairro e ponto de referência"><small class="erro" id="e-endereco"></small></label>
+      <fieldset><legend>Pagamento</legend><div class="opcoes" id="pag"></div>
+        <label class="campo" id="c-troco" hidden>Troco para quanto?<input name="troco" inputmode="numeric" maxlength="12" placeholder="Deixe em branco se não precisar"></label></fieldset>
+      <label class="campo">Observação<textarea name="obs" rows="2" maxlength="300" placeholder="Alergia, ingrediente que não quer"></textarea></label>
+    </div>
+    <div class="d-pe"><p><span>Total</span><b id="d-total"></b></p><small id="d-taxa"></small><button class="botao azul" type="submit">Enviar pedido no WhatsApp</button>
+      <p class="enviado" id="enviado" hidden>O pedido abriu no WhatsApp. Falta apertar enviar por lá. <button type="button" id="limpar">Esvaziar a bandeja</button></p></div>
+  </form>
+</dialog>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

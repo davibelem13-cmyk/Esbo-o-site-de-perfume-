@@ -8,18 +8,19 @@ let tRec; const recado = t => { const r = $('#recado'); r.textContent = t; r.cla
 /** botões de opção: bolinha para cor, texto para tamanho */
 function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c => el('button', { type: 'button', className: C[c][1] ? 'cor' : 'tam', 'aria-pressed': c === atual, ...(C[c][1] ? { style: `--c:${C[c][1]}` } : {}), onclick: e => { alvo.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); muda(c); } }, C[c][1] ? C[c][0] : c + '″'))); }
 
-// ---------- abertura: as fotos do estúdio se trocam, param na logo e a cortina sobe, mostrando a loja (tocar na tela passa para a próxima)
+// ---------- abertura: as fotos do estúdio se trocam, param na logo e ficam no alto da página; puxando a tela, a loja sobe por cima (tocar passa para a próxima)
 {
-  const sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), N = 6, T = [1100, 1150, 1150, 1150, 1150, 1700]; let im = [], i = 0, relogio, vez = 0;
-  const fim = () => { clearTimeout(relogio); vez++; sec.classList.add('pronto'); sec.inert = true; document.body.classList.add('entrou'); document.body.classList.remove('preso'); };
+  const sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), N = 6, T = [1100, 1150, 1150, 1150, 1150]; let im = [], i = 0, relogio, vez = 0;
+  const fim = () => { clearTimeout(relogio); vez++; vai(N - 1); sec.classList.add('pronto'); document.body.classList.add('entrou'); };
   const vai = k => { i = k; im.forEach((e, j) => { e.classList.toggle('vista', j <= k); e.classList.toggle('viva', j === k); }); };
   const monta = () => { const a = em.matches ? 'cel' : 'pc'; im = Array.from({ length: N }, (_, k) => el('img', { alt: '', draggable: false, src: `assets/estudio/${a}-${k + 1}.webp` })); cx.replaceChildren(...im); };
   const certa = k => Promise.race([im[k].decode().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
-  const passa = () => { const v = vez, k = i + 1; clearTimeout(relogio); if (k >= N) return fim(); certa(k).then(() => { if (v !== vez || k !== i + 1) return; vai(k); relogio = setTimeout(passa, T[k]); }); };
-  const toca = () => { vez++; sec.classList.remove('pronto'); sec.inert = false; document.body.classList.remove('entrou'); document.body.classList.add('preso'); vai(-1); const v = vez; certa(0).then(() => { if (v !== vez) return; vai(0); relogio = setTimeout(passa, T[0]); }); };
+  const passa = () => { const v = vez, k = i + 1; clearTimeout(relogio); if (k >= N) return fim(); certa(k).then(() => { if (v !== vez || k !== i + 1) return; if (k === N - 1) return fim(); vai(k); relogio = setTimeout(passa, T[k]); }); };
+  const toca = () => { vez++; sec.classList.remove('pronto'); document.body.classList.remove('entrou'); vai(-1); const v = vez; certa(0).then(() => { if (v !== vez) return; vai(0); relogio = setTimeout(passa, T[0]); }); };
   monta(); $('#pular').onclick = fim; $('#rever').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); toca(); }; cx.onclick = () => { if (!sec.classList.contains('pronto') && i >= 0) passa(); };
   em.addEventListener('change', () => { monta(); fim(); }); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#loja' ? fim() : toca();
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !sec.classList.contains('pronto')) fim(); });
+  const rola = () => { const p = Math.min(1, scrollY / innerHeight); cx.style.transform = calmo ? '' : `translateY(${-p * 12}%)`; cx.style.opacity = 1 - p * .75; document.body.classList.toggle('naloja', p > .45); if (p > .04 && !sec.classList.contains('pronto')) fim(); };
+  addEventListener('scroll', rola, { passive: true }); rola();
 }
 
 // ---------- palco: cada produto com o seu jeito de mexer
@@ -94,8 +95,23 @@ function filtra(f, vai) { V.f = f; V.q = ''; $('#q').value = ''; lista(); if (va
 const chips = vai => Object.entries(DEPS).map(([k, n]) => { const b = el('button', { type: 'button', onclick: () => filtra(k, vai) }, n); b.dataset.f = k; return b; });
 $('#filtro').append(...chips(false)); $('#deps').append(...chips(true), el('a', { href: '#experimente' }, 'Experimente'), el('a', { href: '#contato' }, 'Contato'));
 $('#cats').append(...Object.entries(TIPOS).map(([k, t]) => el('button', { type: 'button', className: 'cat', onclick: () => filtra(k, true) }, el('img', { src: foto(t[1], por(t[1]).cores[0]), alt: '', width: 900, height: 900, loading: 'lazy', decoding: 'async' }), t[0])));
+// carrossel: anda um cartão por vez, sem fim; para com o dedo, com o mouse em cima, no botão e fora da tela
+{
+  const R = $('#roda'), B = $('#pausa'), G = [['sofas', 'Sofás', 'sofa', '#ffcc10', 1], ['geladeira', 'Geladeiras', 'geladeira', '#d3131f'], ['tv', 'TVs', 'tv', '#f3e4dd', 1], ['fogao', 'Fogões', 'fogao', '#ffcc10', 1], ['camas', 'Camas', 'cama', '#780812'], ['roupeiro', 'Guarda-roupas', 'roupeiro', '#f3e4dd', 1], ['lavar', 'Lavadoras', 'lavadora', '#d3131f']];
+  const faz = extra => G.map(([f, n, im, cor, esc]) => { const b = el('button', { type: 'button', className: 'cd' + (esc ? ' esc' : ''), style: `--f:${cor}`, onclick: () => filtra(f, true) }, el('strong', {}, n), el('img', { src: `assets/carrossel/${im}.webp`, alt: '', draggable: false, decoding: 'async' })); if (extra) { b.tabIndex = -1; b.setAttribute('aria-hidden', true); } return b; });
+  R.append(...faz(1), ...faz(0), ...faz(1)); let para = calmo, dedo = false, visto = false, anim = 0, solto = 0;
+  const passo = () => R.children[1].offsetLeft - R.children[0].offsetLeft, volta = () => passo() * G.length;
+  const arruma = () => { const v = volta(); if (R.scrollLeft < v * .5) R.scrollLeft += v; else if (R.scrollLeft >= v * 1.5) R.scrollLeft -= v; };
+  const anda = () => { arruma(); const a = R.scrollLeft, p = passo(), z = Math.round(a / p + 1) * p, t0 = performance.now(); R.style.scrollSnapType = 'none'; cancelAnimationFrame(anim); const f = t => { const k = Math.min(1, (t - t0) / 800), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; R.scrollLeft = a + (z - a) * e; if (k < 1) anim = requestAnimationFrame(f); else { anim = 0; R.style.scrollSnapType = ''; } }; anim = requestAnimationFrame(f); };
+  const segura = () => { dedo = true; cancelAnimationFrame(anim); anim = 0; R.style.scrollSnapType = ''; }, solta = () => { dedo = false; solto = Date.now(); };
+  R.addEventListener('touchstart', segura, { passive: true }); R.addEventListener('touchend', solta); R.addEventListener('touchcancel', solta); R.addEventListener('wheel', () => { segura(); solta(); }, { passive: true });
+  let mouse = false; R.addEventListener('pointerenter', e => { mouse = e.pointerType === 'mouse'; }); R.addEventListener('pointerleave', () => { mouse = false; });
+  const pinta = () => { B.classList.toggle('parado', para); B.setAttribute('aria-label', para ? 'Passar o carrossel' : 'Parar o carrossel'); }; B.onclick = () => { para = !para; pinta(); if (!para) anda(); }; pinta();
+  new IntersectionObserver(e => { visto = e[0].isIntersecting; }, { threshold: .3 }).observe(R);
+  const inicio = () => { R.scrollLeft = volta(); }; inicio(); addEventListener('resize', inicio);
+  setInterval(() => { if (!para && !dedo && !mouse && visto && !document.hidden && !R.querySelector(':focus-visible') && Date.now() - solto > 2500) anda(); }, 2600);
+}
 $('#p-ele').append(...M.filter(m => m.ele).map(cartao));
-document.querySelectorAll('[data-tipo]').forEach(a => a.onclick = e => { e.preventDefault(); filtra(a.dataset.tipo, true); });
 document.querySelectorAll('.setas button').forEach(b => b.onclick = () => { const f = b.closest('section').querySelector('.fila'); f.scrollBy({ left: b.dataset.d * f.clientWidth * .8, behavior: calmo ? 'auto' : 'smooth' }); });
 $('#ordem').onchange = e => { V.o = e.target.value; lista(); };
 $('#q').oninput = e => { V.q = e.target.value.trim(); V.f = ''; lista(); if (V.q && Math.abs($('#produtos').getBoundingClientRect().top) > innerHeight * .5) $('#produtos').scrollIntoView({ behavior: 'instant' }); };

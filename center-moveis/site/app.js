@@ -1,34 +1,35 @@
-// Center Móveis: vídeo de abertura, palco para experimentar, loja, ficha e pedido.
+// Center Móveis: abertura com fotos, palco para experimentar, loja, ficha e pedido.
 const $ = s => document.querySelector(s), M = window.PRODUTOS, C = window.CORES, L = window.LOJA, por = id => M.find(m => m.id === id);
 const reais = v => 'R$ ' + v.toLocaleString('pt-BR'), met = v => v.toFixed(2).replace('.', ',') + ' m', cm = v => Math.round(v * 100) + ' cm';
-const preco = (m, c) => (m.precos && m.precos[c]) || m.preco, foto = (id, c, mini) => `assets/fotos/${id}-${id === 'tv' ? 55 : c}${mini ? '-m' : ''}.webp`, zap = t => `https://wa.me/${L.whatsapp}?text=${encodeURIComponent(t)}`;
+const preco = (m, c) => (m.precos && m.precos[c]) || m.preco, foto = (id, c, mini) => `assets/fotos2/${id}-${id === 'tv' ? 55 : c}${mini ? '-m' : ''}.webp`, zap = t => `https://wa.me/${L.whatsapp}?text=${encodeURIComponent(t)}`;
 const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const k in a) k in e && k !== 'style' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...f); return e; };
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tRec; const recado = t => { const r = $('#recado'); r.textContent = t; r.classList.add('vem'); clearTimeout(tRec); tRec = setTimeout(() => r.classList.remove('vem'), 2600); };
 /** botões de opção: bolinha para cor, texto para tamanho */
 function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c => el('button', { type: 'button', className: C[c][1] ? 'cor' : 'tam', 'aria-pressed': c === atual, ...(C[c][1] ? { style: `--c:${C[c][1]}` } : {}), onclick: e => { alvo.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); muda(c); } }, C[c][1] ? C[c][0] : c + '″'))); }
 
-// ---------- abertura
+// ---------- abertura: as fotos do estúdio se trocam e param na logo (tocar na tela passa para a próxima)
 {
-  const V = $('#filme'), sec = $('#inicio'), em = matchMedia('(max-aspect-ratio: 1/1)'); let vigia;
-  const fim = () => { clearTimeout(vigia); if (sec.classList.contains('pronto')) return; sec.classList.add('pronto'); document.body.classList.add('entrou'); V.pause(); };
-  const toca = () => {
-    sec.classList.remove('pronto'); document.body.classList.remove('entrou'); const a = em.matches ? 'cel' : 'pc'; V.poster = `assets/video/${a}-ini.webp`; if (!V.src.endsWith(a + '.mp4')) V.src = `assets/video/${a}.mp4`; V.currentTime = 0;
-    let andou = false; V.ontimeupdate = () => { if (V.currentTime > .05) andou = true; }; const p = V.play(); p && p.catch(e => { if (e.name !== 'AbortError') fim(); }); vigia = setTimeout(() => andou ? vigia = setTimeout(fim, 7000) : fim(), 5000);
-  };
-  V.onended = fim; V.onerror = fim; $('#pular').onclick = fim; $('#rever').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); toca(); };
-  em.addEventListener('change', fim); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#inicio' ? fim() : toca();
-  addEventListener('scroll', () => { $('#topo').classList.toggle('solido', scrollY > innerHeight - 90); if (scrollY > innerHeight * .6) fim(); }, { passive: true });
+  const sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), N = 6, T = [1500, 1500, 1500, 1500, 1500]; let im = [], i = 0, relogio, vez = 0;
+  const fim = () => { clearTimeout(relogio); vez++; vai(N - 1); sec.classList.add('pronto'); document.body.classList.add('entrou'); };
+  const vai = k => { i = k; im.forEach((e, j) => { e.classList.toggle('vista', j <= k); e.classList.toggle('viva', j === k); }); };
+  const monta = () => { const a = em.matches ? 'cel' : 'pc'; im = Array.from({ length: N }, (_, k) => el('img', { alt: '', draggable: false, src: `assets/estudio/${a}-${k + 1}.webp` })); cx.replaceChildren(...im); };
+  const certa = k => Promise.race([im[k].decode().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+  const passa = () => { const v = vez, k = i + 1; clearTimeout(relogio); if (k >= N) return; certa(k).then(() => { if (v !== vez || k !== i + 1) return; if (k === N - 1) return fim(); vai(k); relogio = setTimeout(passa, T[k]); }); };
+  const toca = () => { vez++; sec.classList.remove('pronto'); document.body.classList.remove('entrou'); vai(-1); const v = vez; certa(0).then(() => { if (v !== vez) return; vai(0); relogio = setTimeout(passa, T[0]); }); };
+  monta(); $('#pular').onclick = fim; $('#rever').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); toca(); }; cx.onclick = () => { if (!sec.classList.contains('pronto') && i >= 0) passa(); };
+  em.addEventListener('change', () => { monta(); fim(); }); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#inicio' ? fim() : toca();
+  addEventListener('scroll', () => { $('#topo').classList.toggle('solido', scrollY > innerHeight - 90); if (scrollY > innerHeight * .6 && !sec.classList.contains('pronto')) fim(); }, { passive: true });
 }
 
 // ---------- palco: cada produto com o seu jeito de mexer
 const palco = $('#palco'), tela = $('#quadros'), cx = tela.getContext('2d'), camadas = $('#camadas'), toques = $('#toques'), ctr = $('#e-controles'), diz = t => { $('#e-diz').textContent = t; };
-const N = 20, Q = []; let atual = '', escolha = {}, aberta = 0, alvo = 0, rodando = false;
+const N = 20, Q = []; let atual = '', escolha = { sofa3: 'areia' }, aberta = 0, alvo = 0, rodando = false;
 const botao = (t, f, on) => el('button', { type: 'button', className: 'tam', 'aria-pressed': !!on, onclick: f }, t);
 function desenha() { let i = Math.round(aberta * N); while (i > 0 && !(Q[i] && Q[i].pronto)) i--; if (Q[i] && Q[i].pronto) cx.drawImage(Q[i], 0, 0, 960, 1160); }
 function anda() { if (rodando) return; rodando = true; const f = () => { const d = alvo - aberta; aberta += d * .12; if (Math.abs(d) < .004) { aberta = alvo; rodando = false; } desenha(); if (rodando) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-function carregaPortas() { if (Q.length) return; for (let i = 0; i <= N; i++) { const im = new Image(); im.onload = () => im.decode().catch(() => {}).then(() => { im.pronto = true; if (atual === 'geladeira') desenha(); }); im.src = `assets/palco/g${String(i).padStart(2, '0')}.webp`; Q.push(im); } }
-const camada = (n, c = '') => el('img', { src: `assets/palco/${n}.webp`, alt: '', className: c, draggable: false });
+function carregaPortas() { if (Q.length) return; for (let i = 0; i <= N; i++) { const im = new Image(); im.onload = () => im.decode().catch(() => {}).then(() => { im.pronto = true; if (atual === 'geladeira') desenha(); }); im.src = `assets/palco2/g${String(i).padStart(2, '0')}.webp`; Q.push(im); } }
+const camada = (n, c = '') => el('img', { src: `assets/palco2/${n}.webp`, alt: '', className: c, draggable: false });
 const BOCAS = [[.36, .395], [.656, .38], [.33, .33], [.605, .31], [.494, .353]];
 const CENA = {
   geladeira() {

@@ -10,12 +10,13 @@ window.CONFIG = {
     { id: 'taca', titulo: 'Três bolas', cor: '#1746d1', tinta: '#ffffff', texto: 'Morango, creme e céu azul. Ou a mistura que você inventar.', botao: 'Montar o meu', alvo: 'monte' },
     { id: 'shake', titulo: 'Milkshake', cor: '#e3182d', tinta: '#ffffff', texto: 'Grosso de dar trabalho pro canudo. Tem gourmet e tem premium.', botao: 'Ver os milkshakes', alvo: 'cat-milkshakes' },
     { id: 'picoles', titulo: 'Picolé', cor: '#ffffff', tinta: '#1746d1', texto: 'De fruta, cremoso ou com casca que estala. Leva um pra cada mão.', botao: 'Ver os picolés', alvo: 'cat-picoles' },
-    { id: 'pote', titulo: 'De pote', cor: '#a9d4ff', tinta: '#0b2a94', texto: 'Pra levar pra casa e esconder no fundo do freezer.', botao: 'Escolher o pote', alvo: 'cat-sorvete-de-pote' }
+    { id: 'pote', titulo: 'De pote', cor: '#a9d4ff', tinta: '#0b2a94', texto: 'Pra levar pra casa e esconder no fundo do freezer.', botao: 'Escolher o pote', alvo: 'pote' }
   ],
-  // como cada categoria aparece no cardápio (as que não estiverem aqui vão no fim, com fundo branco)
+  // cada parte do cardápio, na ordem do menu. aba = nome curto no menu; montar = o cliente escolhe os sabores vendo o pote encher
   categorias: {
-    'Picolés': { tema: 'branco', titulo: 'Picolé não espera', texto: 'Escolhe rápido que ele derrete.' },
-    'Milkshakes': { tema: 'vermelho', titulo: 'Segura com as duas mãos', texto: 'Gourmet pra matar a vontade. Premium pra exagerar de vez.' },
-    'Sorvete de pote': { tema: 'ceu', titulo: 'O freezer de casa agradece', texto: 'Você escolhe os sabores, a gente enche o pote.' }
+    'Sorvete na bola': { montar: 'monte', tema: 'azul', aba: 'Copinho', icone: 'copinho', titulo: 'Vai empilhando', chamada: 'Monte o seu' },
+    'Picolés': { tema: 'branco', aba: 'Picolés', icone: 'picole', titulo: 'Picolé não espera', texto: 'Escolhe rápido que ele derrete.', um: 'Picolé' },
+    'Milkshakes': { tema: 'vermelho', aba: 'Shakes', icone: 'shake', titulo: 'Segura com as duas mãos', texto: 'Gourmet mata a vontade. Premium exagera.', um: 'Milkshake' },
+    'Sorvete de pote': { montar: 'pote', tema: 'ceu', aba: 'Potes', icone: 'pote', titulo: 'Encha o pote', chamada: 'Pra levar pra casa' }
   }
 };

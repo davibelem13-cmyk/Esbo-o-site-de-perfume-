@@ -9,7 +9,8 @@
   function caixaDe(W, H, p) {
     var larga = W > 820, h = larga ? Math.min(H * .86, W * .62) : Math.min(H * .66, W * 1.42), w = h * .75;
     if (p === 'picoles' && !larga) { h = Math.min(H * .62, W * 1.4); w = h * .75; }
-    var pe = larga ? H * .93 : H * .735;
+    var pe = larga ? H * .93 : Math.min(H * .735, H - 212);   // sobra lugar para a frase e o botão em tela baixa
+    if (!larga && pe < H * .735) { var enc = pe / (H * .735); h *= enc; w *= enc; }
     return { x: (W - w) / 2 + (larga ? W * .06 : 0), y: pe - h * S.PE[p], w: w, h: h };
   }
   function letreiro(g, W, H, v, dx) {
@@ -27,7 +28,7 @@
 
   function quadro() {
     raf = 0; if (!viva) return;
-    var q = S.tela(cv), g = q.g, W = q.W, H = q.H, t = agora(), mais = false;
+    var q = S.tela(cv), g = q.g, W = q.W, H = q.H, t = agora(), mais = false; if (!W) return;
     if (abertura) { mais = abertura(g, W, H, t); if (mais) { pede(); return; } abertura = null; }
     var v = V[atual], tt = t - desde, b, u;
     if (antes) {
@@ -89,7 +90,7 @@
 
   // ---------- abertura ----------
   // três sorvetes se montam depressa, um escorrendo por cima do outro, e o nome aparece
-  var BOLAS = ['morango', 'creme', 'ceu-azul'].map(function (n) { return S.img('/assets/monte/' + n + '.webp'); });
+  var BOLAS = ['morango', 'creme', 'ceu-azul'].map(function (n) { return S.img('/assets/monte-2/' + n + '.webp'); });
   function fazAbertura(rapidez, fim) {
     var ini = agora(), cenas = [[0, 'taca', 0, 1.62], [1.72, 'shake', 1, 1.62], [3.42, 'picoles', 2, 1.62], [4.75, null, 0, 1]], NOME = 5.05, FIM = 7.1, acabou = false;
     var az = V[0].cor;

@@ -99,7 +99,7 @@
   var prods = [], sabs = [], edita = null, fotoNova = null;
   function carregarCardapio() { return Promise.all([api('/rest/v1/sorv_produtos?select=*&order=ordem,nome'), api('/rest/v1/sorv_sabores?select=*&order=ordem')]).then(function (r) { prods = r[0]; sabs = r[1]; desenharCardapio(); }).catch(tratarErro); }
   function desenharCardapio() {
-    $('#sab').innerHTML = sabs.map(function (s) { return '<button type="button" data-sab="' + s.id + '" aria-pressed="' + s.disponivel + '"><img src="/assets/monte/' + s.id + '.webp" alt="" width="52" height="48">' + esc(s.nome) + '<small>' + (s.disponivel ? 'tem' : 'acabou') + '</small></button>'; }).join('');
+    $('#sab').innerHTML = sabs.map(function (s) { return '<button type="button" data-sab="' + s.id + '" aria-pressed="' + s.disponivel + '"><img src="/assets/monte-2/' + s.id + '.webp" alt="" width="52" height="48">' + esc(s.nome) + '<small>' + (s.disponivel ? 'tem' : 'acabou') + '</small></button>'; }).join('');
     var q = $('#busca').value.trim().toLowerCase(), cats = []; prods.forEach(function (p) { if (cats.indexOf(p.categoria) < 0) cats.push(p.categoria); });
     $('#lista').innerHTML = cats.map(function (c) {
       var l = prods.filter(function (p) { return p.categoria === c && (!q || (p.nome + ' ' + c + ' ' + (p.linha || '')).toLowerCase().indexOf(q) >= 0); }); if (!l.length) return '';

@@ -12,18 +12,21 @@ def cena(w=720,h=960,amostras=64):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s=bpy.context.scene; r=s.render
     r.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=amostras
-    s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.03
-    s.cycles.use_denoising=True; s.cycles.max_bounces=8; s.cycles.transparent_max_bounces=8
+    s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.05
+    s.cycles.use_denoising=True; s.cycles.max_bounces=6; s.cycles.transparent_max_bounces=8
     s.cycles.film_transparent_glass=True
     r.resolution_x=w; r.resolution_y=h; r.film_transparent=True; r.use_persistent_data=True
     r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA'
     s.view_settings.view_transform='Standard'
     w_=bpy.data.worlds.new('w'); s.world=w_; w_.use_nodes=True
-    b=w_.node_tree.nodes['Background']; b.inputs[0].default_value=(.86,.92,1,1); b.inputs[1].default_value=.6
-    luz('chave',(-16,-20,26),13,7600,(1,.97,.93)); luz('lado',(22,-10,12),12,2600,(.9,.95,1)); luz('contra',(8,22,20),12,5200,(1,1,1))
+    b=w_.node_tree.nodes['Background']; b.inputs[0].default_value=(.8,.89,1,1); b.inputs[1].default_value=.42
+    luz('chave',(-17,-19,24),9,7200,(1,.965,.91)); luz('faixa',(-19,-9,9),(2.2,26),2300,(1,1,1)); luz('lado',(22,-14,9),14,2300,(.88,.94,1))
+    luz('contra',(13,19,19),(5,20),7200,(1,1,1)); luz('contra2',(-15,20,14),(5,20),4200,(.9,.95,1))
     return s
 def luz(n,p,tam,w,cor):
-    d=bpy.data.lights.new(n,'AREA'); d.energy=w; d.size=tam; d.color=cor
+    d=bpy.data.lights.new(n,'AREA'); d.energy=w; d.color=cor
+    if isinstance(tam,tuple): d.shape='RECTANGLE'; d.size,d.size_y=tam
+    else: d.size=tam
     o=bpy.data.objects.new(n,d); bpy.context.scene.collection.objects.link(o); o.location=p
     o.rotation_euler=(Vector((0,0,6))-Vector(p)).to_track_quat('-Z','Y').to_euler(); return o
 def camera(alvo,dist,alt,lente=70):
@@ -33,10 +36,10 @@ def camera(alvo,dist,alt,lente=70):
     bpy.context.scene.camera=o; return o
 
 # ---------- materiais ----------
-def mat(nome,cor,rug=.45,sss=0,trans=0,verniz=0,ior=1.45,var=0,gran=0,esc=3,pont=None,metal=0):
+def mat(nome,cor,rug=.45,sss=0,trans=0,verniz=0,ior=1.45,var=0,gran=0,esc=3,pont=None,metal=0,geada=0,veio=0,fino=0):
     m=bpy.data.materials.new(nome); m.use_nodes=True; nt=m.node_tree; p=nt.nodes['Principled BSDF']; I=p.inputs
     I['Base Color'].default_value=lin(cor); I['Roughness'].default_value=rug; I['IOR'].default_value=ior; I['Metallic'].default_value=metal
-    I['Subsurface Weight'].default_value=sss; I['Subsurface Radius'].default_value=(1,.6,.45); I['Subsurface Scale'].default_value=.35
+    I['Subsurface Weight'].default_value=sss; I['Subsurface Radius'].default_value=(1,.6,.45); I['Subsurface Scale'].default_value=.6 if geada else .35
     I['Transmission Weight'].default_value=trans; I['Coat Weight'].default_value=verniz; I['Coat Roughness'].default_value=.08
     tc=nt.nodes.new('ShaderNodeTexCoord'); cor_out=None
     if var:
@@ -46,7 +49,10 @@ def mat(nome,cor,rug=.45,sss=0,trans=0,verniz=0,ior=1.45,var=0,gran=0,esc=3,pont
         mx.inputs[6].default_value=tuple(x*(1-var) for x in c[:3])+(1,); mx.inputs[7].default_value=tuple(min(1,x*(1+var*.5)+var*.04) for x in c[:3])+(1,)
         nt.links.new(n.outputs[0],mx.inputs[0]); cor_out=mx.outputs[2]
     if pont:   # pedacinhos (cor, escala, quanto)
-        v=nt.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value=pont[1]; nt.links.new(tc.outputs['Object'],v.inputs['Vector'])
+        v=nt.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value=pont[1]; 
+        dn=nt.nodes.new('ShaderNodeTexNoise'); dn.inputs['Scale'].default_value=pont[1]*1.6; dn.inputs['Detail'].default_value=3; nt.links.new(tc.outputs['Object'],dn.inputs['Vector'])
+        dv=nt.nodes.new('ShaderNodeVectorMath'); dv.operation='MULTIPLY_ADD'; dv.inputs[1].default_value=(.55/pont[1]*1.7,)*3; nt.links.new(dn.outputs[1],dv.inputs[0]); nt.links.new(tc.outputs['Object'],dv.inputs[2])
+        nt.links.new(dv.outputs[0],v.inputs['Vector'])
         n2=nt.nodes.new('ShaderNodeTexWhiteNoise'); nt.links.new(v.outputs['Position'],n2.inputs['Vector'])
         g=nt.nodes.new('ShaderNodeMath'); g.operation='LESS_THAN'; g.inputs[1].default_value=pont[2]; nt.links.new(n2.outputs[0],g.inputs[0])
         d=nt.nodes.new('ShaderNodeMath'); d.operation='LESS_THAN'; d.inputs[1].default_value=.34; nt.links.new(v.outputs['Distance'],d.inputs[0])
@@ -54,14 +60,32 @@ def mat(nome,cor,rug=.45,sss=0,trans=0,verniz=0,ior=1.45,var=0,gran=0,esc=3,pont
         mx2=nt.nodes.new('ShaderNodeMix'); mx2.data_type='RGBA'; mx2.inputs[7].default_value=lin(pont[0]); mx2.inputs[6].default_value=lin(cor)
         if cor_out: nt.links.new(cor_out,mx2.inputs[6])
         nt.links.new(k.outputs[0],mx2.inputs[0]); cor_out=mx2.outputs[2]
+    if veio:
+        mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(5,3,.28); nt.links.new(tc.outputs['Object'],mp.inputs[0])
+        n=nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=2.2; n.inputs['Detail'].default_value=8; nt.links.new(mp.outputs[0],n.inputs['Vector'])
+        mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; c=lin(cor); mx.inputs[6].default_value=tuple(x*.62 for x in c[:3])+(1,); mx.inputs[7].default_value=tuple(min(1,x*1.22) for x in c[:3])+(1,)
+        nt.links.new(n.outputs[0],mx.inputs[0]); cor_out=mx.outputs[2]
+    if geada:   # cristais de gelo: manchas claras e foscas, mais fortes nas bordas
+        n=nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=.95; n.inputs['Detail'].default_value=9; n.inputs['Roughness'].default_value=.72; nt.links.new(tc.outputs['Object'],n.inputs['Vector'])
+        lw=nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.38
+        so=nt.nodes.new('ShaderNodeMath'); so.operation='MULTIPLY_ADD'; so.inputs[1].default_value=.32; nt.links.new(lw.outputs['Facing'],so.inputs[0]); nt.links.new(n.outputs[0],so.inputs[2])
+        rp=nt.nodes.new('ShaderNodeMapRange'); rp.inputs[1].default_value=.5; rp.inputs[2].default_value=.86; rp.inputs[4].default_value=geada; nt.links.new(so.outputs[0],rp.inputs[0])
+        mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; c=lin(cor); mx.inputs[6].default_value=c; mx.inputs[7].default_value=tuple(.42*x+.58 for x in c[:3])+(1,)
+        if cor_out: nt.links.new(cor_out,mx.inputs[6])
+        nt.links.new(rp.outputs[0],mx.inputs[0]); cor_out=mx.outputs[2]
+        rr=nt.nodes.new('ShaderNodeMapRange'); rr.inputs[3].default_value=rug; rr.inputs[4].default_value=.62; nt.links.new(rp.outputs[0],rr.inputs[0]); nt.links.new(rr.outputs[0],I['Roughness'])
     if cor_out: nt.links.new(cor_out,I['Base Color'])
     if gran:
-        n=nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=esc; n.inputs['Detail'].default_value=6; n.inputs['Roughness'].default_value=.65
+        n=nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=esc; n.inputs['Detail'].default_value=8; n.inputs['Roughness'].default_value=.68
         nt.links.new(tc.outputs['Object'],n.inputs['Vector'])
         b=nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value=gran; b.inputs['Distance'].default_value=.12
-        nt.links.new(n.outputs[0],b.inputs['Height']); nt.links.new(b.outputs[0],I['Normal'])
+        nt.links.new(n.outputs[0],b.inputs['Height']); ult=b
+        if fino:   # grão miúdo de cristal ou de bolha de ar
+            n=nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=16; n.inputs['Detail'].default_value=3; nt.links.new(tc.outputs['Object'],n.inputs['Vector'])
+            b2=nt.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=fino; b2.inputs['Distance'].default_value=.03; nt.links.new(n.outputs[0],b2.inputs['Height']); nt.links.new(b.outputs[0],b2.inputs['Normal']); ult=b2
+        nt.links.new(ult.outputs[0],I['Normal'])
     return m
-def massa(cor,pont=None): return mat('massa'+cor,cor,.5,.25,var=.14,gran=.75,esc=3.2,pont=pont)
+def massa(cor,pont=None): return mat('massa'+cor,cor,.5,.25,var=.14,gran=.8,esc=3.2,pont=pont,fino=.55)
 def plast(cor,rug=.35): return mat('pl'+cor,cor,rug,verniz=.3)
 
 # ---------- malhas ----------

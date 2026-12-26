@@ -19,10 +19,12 @@
 <a class="so-leitor" href="#cardapio">Ir para o cardápio</a>
 
 <header class="topo" id="topo">
-  <a class="topo-nome" id="topo-nome" href="#vitrine">Friozim</a>
+  <a class="topo-nome" id="topo-nome" href="#inicio">Friozim</a>
   <span class="topo-mesa" id="topo-mesa" hidden></span>
 </header>
 
+<main id="cardapio">
+<div class="tela" id="inicio">
 <section class="vitrine" id="vitrine" tabindex="-1" aria-roledescription="carrossel" aria-label="Nossos sorvetes">
   <canvas id="vit-tela" aria-hidden="true"></canvas>
   <div class="vit-pe">
@@ -40,32 +42,46 @@
   <button type="button" class="pular" id="pular">Pular</button>
 </section>
 
-<nav class="trilho" id="trilho" aria-label="Partes do cardápio"></nav>
+<section class="partes" aria-labelledby="partes-tit">
+  <h2 id="partes-tit">O que vai ser hoje?</h2>
+  <div class="bento" id="bento"><p class="carregando">Abrindo o freezer…</p></div>
+</section>
 
-<main id="cardapio">
-  <section class="monte" id="monte" aria-labelledby="monte-tit">
-    <div class="monte-palco">
-      <canvas id="monte-tela" role="img" aria-label="Seu copinho"></canvas>
-      <button type="button" class="monte-limpa" id="monte-limpa" hidden>Esvaziar</button>
-    </div>
-    <div class="monte-lado">
-      <h2 id="monte-tit">Vai empilhando</h2>
-      <p class="monte-texto" id="monte-texto">Toque nos sabores e veja o copinho crescer. Cabem até três bolas.</p>
-      <div class="sabores" id="sabores"></div>
-      <div class="monte-pe">
-        <button type="button" class="btn btn-sorte" id="monte-sorte">Escolhe por mim</button>
-        <button type="button" class="btn btn-vermelho" id="monte-add" disabled>Escolha um sabor</button>
-      </div>
-    </div>
-  </section>
-  <div id="categorias"><p class="carregando">Abrindo o freezer…</p></div>
-</main>
+<section class="passos" aria-labelledby="passos-tit">
+  <h2 id="passos-tit">Sem fila, sem espera em pé</h2>
+  <ol>
+    <li><b>Peça daqui</b><span>Escolha e mande o pedido sem sair da mesa.</span></li>
+    <li><b>Espere sentado</b><span>O celular avisa quando ficar pronto.</span></li>
+    <li><b id="passo3-t"></b><span id="passo3"></span></li>
+  </ol>
+</section>
 
 <footer class="rodape">
   <p class="rodape-nome" id="rodape-nome">Friozim</p>
-  <p id="rodape-frase">Peça da mesa, retire no caixa.</p>
   <a href="/painel">Entrar no caixa</a>
 </footer>
+</div>
+
+<section class="tela monta t-azul" id="monte" aria-labelledby="monte-tit" hidden>
+  <div class="monta-cab"><h2 id="monte-tit">Vai empilhando</h2><p class="monta-texto" aria-live="polite"></p></div>
+  <div class="monta-palco"><canvas role="img"></canvas><button type="button" class="monta-limpa" hidden>Esvaziar</button></div>
+  <div class="sabores"></div>
+  <div class="monta-pe"><button type="button" class="btn monta-sorte">Sortear</button><button type="button" class="btn btn-vermelho monta-ok" disabled>Escolha um sabor</button></div>
+</section>
+
+<section class="tela monta t-ceu" id="pote" aria-labelledby="pote-tit" hidden>
+  <div class="monta-cab"><h2 id="pote-tit">Encha o pote</h2><p class="monta-texto" aria-live="polite"></p></div>
+  <div class="tamanhos" id="tamanhos" role="group" aria-label="Tamanho do pote"></div>
+  <div class="monta-palco"><canvas role="img"></canvas><button type="button" class="monta-limpa" hidden>Esvaziar</button></div>
+  <div class="sabores"></div>
+  <div class="monta-pe"><button type="button" class="btn monta-sorte">Sortear</button><button type="button" class="btn btn-vermelho monta-ok" disabled>Escolha um sabor</button></div>
+</section>
+
+<div id="categorias"></div>
+</main>
+
+<nav class="dock" id="dock" aria-label="Cardápio"></nav>
+<canvas class="cortina" id="cortina" aria-hidden="true" hidden></canvas>
 
 <button type="button" class="barra" id="barra" hidden><span class="barra-n" id="barra-n"></span><span id="barra-txt">Ver meu pedido</span><b id="barra-total"></b></button>
 <button type="button" class="barra acompanha" id="barra-status" hidden></button>
@@ -92,6 +108,18 @@
   </form>
 </section>
 
+<section class="folha ficha" id="f-prod" role="dialog" aria-modal="true" aria-labelledby="fi-nome" hidden>
+  <button type="button" class="x" data-fecha aria-label="Fechar">✕</button>
+  <div class="fi-palco" id="fi-palco"><img id="fi-foto" alt="" draggable="false">
+    <button type="button" class="seta" id="fi-ant" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button type="button" class="seta" id="fi-prox" aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  <div class="fi-corpo">
+    <p class="fi-tipo" id="fi-tipo"></p><h2 id="fi-nome" aria-live="polite"></h2><p id="fi-desc"></p>
+    <div class="fi-pe"><div class="passo"><button type="button" id="fi-menos" aria-label="Tirar um">−</button><span id="fi-q">1</span><button type="button" id="fi-mais" aria-label="Pôr mais um">+</button></div>
+    <button type="button" class="btn btn-vermelho" id="fi-ok"></button></div>
+  </div>
+</section>
+
 <section class="folha" id="f-sabores" role="dialog" aria-modal="true" aria-labelledby="sab-tit" hidden>
   <div class="folha-cab"><h2 id="sab-tit"></h2><button type="button" class="x" data-fecha aria-label="Fechar">✕</button></div>
   <p class="sab-dica" id="sab-dica"></p>
@@ -109,6 +137,7 @@
   <button type="button" class="btn btn-branco largo" data-fecha id="ac-mais">Pedir mais alguma coisa</button>
 </section>
 
+<p class="so-leitor" id="dito" role="status"></p>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <script src="/config.js"></script>

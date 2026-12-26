@@ -3,7 +3,7 @@ uso: python3 cenas.py PASTA [produto] [largura]"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pecas import *
 VM,BR,AZ='#e3182d','#ffffff','#1746d1'
 def conf(): return [plast(VM),plast(BR),plast(AZ)]
-CHOC=lambda: mat('choc','#43190c',.16,verniz=.7)
+CHOC=lambda: mat('choc','#4a1c0d',.2,verniz=.75,gran=.18,esc=1.6)
 def listrado(r1,r2,h,a,b,n=12,seg=96):
     return torno('copo',[(r1-.2,0),(r1,.06),(r2,h),(r2+.2,h+.05),(r2+.26,h+.24),(r2+.05,h+.34),(r2-.16,h+.2),(r1,.4)],a,seg,(n,b))
 
@@ -26,7 +26,7 @@ def shake(cor='#ff8fb0',cald=None,topo=True,canu=(AZ,BR),conf_=True,extra=None):
     P.append([torno('vidro',perf,vid,128)])
     li=[(0,2.35),(1.2,2.62),(1.88,3.75),(2.28,6),(2.67,9.4),(2.76,10.2),(2.3,10.42),(0,10.5)]
     P.append([torno('liq',li,mat('shake',cor,.4,.3,var=.1),128)])
-    ch=chantilly('ch',3.05,5.6,mat('nata','#fffaf2',.45,.3)); ch.location=(0,0,10.0); P.append([ch])
+    ch=chantilly('ch',3.05,5.6,mat('nata','#fffaf2',.42,.45,gran=.25,esc=3,fino=.25)); ch.location=(0,0,10.0); P.append([ch])
     r=canudo('can',.36,12.5,plast(canu[0]),plast(canu[1])); r.location=(1.1,.7,8); r.rotation_euler=(-.05,.2,0); P.append([r])
     # fios de calda sobre a nata
     fio=[]
@@ -49,9 +49,9 @@ def picole(tipo,x=0,rot=0,z=0,y=0):
     e=bpy.data.objects.new('pv',None); bpy.context.scene.collection.objects.link(e); os_=PICOLES[tipo]()
     for o in os_: o.parent=e
     e.location=(x,y,z); e.rotation_euler=(0,rot,0); return [e]
-def gelo(c,pont=None): return mat('gelo'+c,c,.28,.3,var=.25,gran=.35,esc=2.2,pont=pont,verniz=.25)
-def creme(c,pont=None): return mat('cr'+c,c,.5,.25,var=.08,gran=.35,esc=2.5,pont=pont)
-def pal(): return palito('p',mat('pal','#e6bd85',.6))
+def gelo(c,pont=None): return mat('gelo'+c,c,.24,.5,var=.28,gran=.4,esc=2.2,pont=pont,verniz=.3,geada=.75,fino=.35)
+def creme(c,pont=None): return mat('cr'+c,c,.45,.35,var=.1,gran=.5,esc=2.5,pont=pont,geada=.35,fino=.5)
+def pal(): return palito('p',mat('pal','#e6bd85',.6,veio=1,gran=.15,esc=6))
 def simples(m): return lambda: [pal(),pic_corpo('pc',m())]
 def banho(m,cob,z0=2.6,cast=None,inf=.16):
     def f():
@@ -60,7 +60,7 @@ def banho(m,cob,z0=2.6,cast=None,inf=.16):
         return r
     return f
 def foguete(): return [pal(),pic_corpo('p1',gelo(AZ),0,3),pic_corpo('p2',gelo('#f4f8ff'),2.98,5.75),pic_corpo('p3',gelo(VM),5.73,PH)]
-CAS=lambda: mat('cst','#e0a95c',.6); CB=lambda: mat('cbr','#fff3dd',.2,verniz=.6)
+CAS=lambda: mat('cst','#e0a95c',.6); CB=lambda: mat('cbr','#fff3dd',.22,.2,verniz=.6,gran=.15,esc=1.6)
 PICOLES={'foguete':foguete,
  'morango':simples(lambda:gelo('#ee2b48',('#8d0a1e',3.2,.3))),'limao':simples(lambda:gelo('#b8e04a')),'uva':simples(lambda:gelo('#6b2a9c')),
  'abacaxi':simples(lambda:gelo('#ffd83a',('#e8a800',2.5,.3))),'maracuja':simples(lambda:gelo('#ffb21a',('#2b1a10',2.6,.16))),'manga':simples(lambda:gelo('#ff9a1f')),
@@ -94,7 +94,7 @@ def todos(o): return [o]+list(o.children_recursive)
 if __name__=='__main__':
     pasta=sys.argv[1]; L=int(sys.argv[3]) if len(sys.argv)>3 else 720
     for n in ([sys.argv[2]] if len(sys.argv)>2 and sys.argv[2]!='-' else CENAS):
-        cena(L,L*4//3,80); P=CENAS[n](); os.makedirs(f'{pasta}/{n}',exist_ok=True)
+        cena(L,L*4//3,36); P=CENAS[n](); os.makedirs(f'{pasta}/{n}',exist_ok=True)
         if '--fim' in sys.argv: render(f'{pasta}/{n}/fim.png'); continue
         def so(ks):
             for k,g in enumerate(P):

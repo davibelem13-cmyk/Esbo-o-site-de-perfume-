@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seu Miague</title>
+<meta name="description" content="Seu Miague, restaurante e sushi bar. Veja o sushi sendo feito, escolha no cardápio e peça pelo WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d7000e">
+<meta property="og:title" content="Seu Miague, restaurante e sushi bar">
+<meta property="og:description" content="Puxe uma cadeira. O balcão é seu.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://seu-miague.vercel.app/assets/marca/previa.jpg">
+<link rel="icon" href="assets/marca/selo-p.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/marca/selo-p.png">
+<link rel="preload" href="assets/letras/potta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/pratos-1/travessa.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#cardapio">Ir para o cardápio</a>
+<header class="topo" id="topo">
+  <a class="logo" href="#inicio" aria-label="Seu Miague, início"><img src="assets/marca/selo-p.png" alt="" width="60" height="61"><img src="assets/marca/nome.webp" alt="" width="153" height="44"></a>
+  <nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#cardapio">Cardápio</a><button type="button" id="meu">Meu pedido<b id="meu-n" hidden></b></button></nav>
+</header>
+<main>
+<section class="abre" id="inicio">
+  <img class="nome" src="assets/marca/nome.webp" alt="Seu Miague, restaurante e sushi bar" width="900" height="259">
+  <div class="travessa">
+    <img class="foto" src="assets/pratos-1/travessa.webp" alt="Travessa preta com sushis variados, vista de cima" width="1008" height="988" fetchpriority="high">
+    <img class="selo" src="assets/marca/selo.webp" alt="" width="560" height="568">
+    <div id="pontos"></div>
+  </div>
+  <div class="fala">
+    <h1>Puxe uma cadeira. <span>O balcão é seu.</span></h1>
+    <div class="acoes"><a class="botao preto" href="#preparo">Ver o preparo</a><a class="botao branco" href="#cardapio">Cardápio</a></div>
+  </div>
+</section>
+
+<section class="preparo" id="preparo" aria-label="O preparo do sushi">
+  <div class="palco">
+    <div class="cena" id="cena"></div>
+    <button type="button" class="faca" id="faca" hidden aria-label="Cortar o rolo"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M54 4 L46 96"/></svg><i aria-hidden="true"></i><span>Passe o dedo para cortar</span></button>
+    <svg class="risco" id="risco" aria-hidden="true"><line/></svg>
+  </div>
+  <div class="conta">
+    <h2 id="p-t">A alga</h2>
+    <p id="p-p"></p>
+    <div class="passos" id="passos" role="group" aria-label="Etapas do preparo"></div>
+    <div class="acoes"><a class="botao preto" href="#cardapio" id="p-ir">Pular para o cardápio</a><button type="button" class="botao vazado" id="p-rever" hidden>Ver de novo</button></div>
+  </div>
+</section>
+
+<section class="cardapio" id="cardapio">
+  <h2>Cardápio</h2>
+  <ul class="pratos" id="pratos"></ul>
+</section>
+
+<section class="combos" id="combos">
+  <h2>Combos</h2>
+  <ul id="lista-combos"></ul>
+</section>
+
+<section class="fecha">
+  <h2>Escolheu? <span>A gente prepara.</span></h2>
+  <button type="button" class="botao branco" id="pedir">Pedir pelo WhatsApp</button>
+</section>
+</main>
+<footer>
+  <img src="assets/marca/nome.webp" alt="Seu Miague" width="220" height="63" loading="lazy">
+  <p>Tem alergia a peixe, camarão, soja, gergelim, leite ou glúten? Escreva na observação do pedido.</p>
+  <p>Fotos ilustrativas. Os preços e os itens são confirmados pela casa no WhatsApp.</p>
+</footer>
+
+<div class="barra" id="barra" hidden><button type="button" id="abrir"><span><b id="b-n"></b><small id="b-total"></small></span><i>Ver pedido</i></button></div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<dialog id="ficha" aria-labelledby="f-nome">
+  <button type="button" class="fechar" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="f-foto"><img id="f-foto" alt="" width="900" height="430"></div>
+  <div class="f-corpo"><h2 id="f-nome"></h2><p class="f-preco" id="f-preco"></p><p id="f-texto"></p><h3>Como é feito</h3><ol id="f-feito"></ol></div>
+  <div class="f-pe" id="f-pe"></div>
+</dialog>
+
+<dialog id="pedido" aria-labelledby="t-ped">
+  <form id="form" novalidate>
+    <div class="d-topo"><h2 id="t-ped">Meu pedido</h2><button type="button" class="fechar" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div class="nada" id="nada"><p>Seu pedido ainda está vazio.</p><button type="button" class="botao preto" id="ver-card">Escolher no cardápio</button></div>
+    <div class="d-corpo" id="cheio">
+      <ul class="linhas" id="linhas"></ul>
+      <fieldset><legend>Vai junto</legend><div class="opcoes">
+        <label><input type="checkbox" name="junto" value="shoyu" checked><span>Shoyu</span></label>
+        <label><input type="checkbox" name="junto" value="wasabi" checked><span>Wasabi</span></label>
+        <label><input type="checkbox" name="junto" value="gengibre" checked><span>Gengibre</span></label>
+        <label><input type="checkbox" name="junto" value="hashi" checked><span>Hashi</span></label></div></fieldset>
+      <fieldset><legend>Como você recebe</legend><div class="opcoes">
+        <label><input type="radio" name="modo" value="Entrega" checked><span>Entrega</span></label>
+        <label><input type="radio" name="modo" value="Retirada"><span>Vou buscar</span></label></div></fieldset>
+      <label class="campo">Seu nome<input name="nome" autocomplete="name" maxlength="60" required><small class="erro" id="e-nome"></small></label>
+      <label class="campo" id="c-end">Endereço da entrega<input name="endereco" autocomplete="street-address" maxlength="160" placeholder="Rua, número, bairro e referência"><small class="erro" id="e-endereco"></small></label>
+      <fieldset><legend>Pagamento</legend><div class="opcoes" id="pag"></div>
+        <label class="campo" id="c-troco" hidden>Troco para quanto?<input name="troco" inputmode="numeric" maxlength="12" placeholder="Deixe em branco se não precisar"></label></fieldset>
+      <label class="campo">Observação<textarea name="obs" rows="2" maxlength="300" placeholder="Alergia, ingrediente que não quer"></textarea></label>
+    </div>
+    <div class="d-pe" id="pe"><p><span>Total</span><b id="d-total"></b></p><small id="d-nota"></small><button class="botao preto" type="submit">Enviar pelo WhatsApp</button>
+      <p class="enviado" id="enviado" hidden>O pedido abriu no WhatsApp. Falta apertar enviar por lá. <button type="button" id="limpar">Esvaziar o pedido</button></p></div>
+  </form>
+</dialog>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

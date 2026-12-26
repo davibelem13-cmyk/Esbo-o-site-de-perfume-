@@ -5,10 +5,10 @@ Cardápio de mesa: o cliente lê o QR Code da mesa, pede pelo celular, o pedido 
 - `site/`: o que vai ao ar (HTML, CSS e JS puros).
   - `config.js`: nome, frases, cores das categorias, `retirada: 'caixa'` ou `'mesa'`.
   - `vitrine.js` e `sorvete.js`: abertura animada e vitrine que desliza.
-  - `app.js`: monte o seu, cardápio, sacola, pedido e acompanhamento.
+  - `app.js`: telas (Início, Copinho, Picolés, Shakes, Potes) pelo menu fixo, filtros, ficha do produto, sacola, pedido e acompanhamento.
   - `painel/`: Pedidos, Caixa, Cardápio e Mesas (QR Codes e placas para imprimir).
 - `banco/sorveteria.sql`: tabelas `sorv_*` no Supabase `sites-lojas`. Preço é sempre calculado no banco.
-- `fonte/`: modelos e fotos dos produtos, feitos no Blender (`pip install bpy`). `cenas.py` e `fotos.py` geram, `guarda.py` converte para WebP.
+- `fonte/`: modelos e fotos dos produtos, feitos no Blender (`pip install bpy`). `cenas.py` e `fotos.py` geram, `guarda.py` converte para WebP (pastas `vitrine-2`, `monte-2` e `fotos-2`).
 
 Exemplos a trocar: nome, preços, sabores, descrições, 12 mesas e o login provisório do painel.
 Tirar o `noindex` do `index.html` quando virar cliente. Ao trocar imagem em `/assets`, mudar o nome do arquivo.

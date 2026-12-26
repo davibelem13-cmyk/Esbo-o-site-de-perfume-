@@ -11,7 +11,7 @@ function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c 
 // ---------- abertura: as fotos do estúdio se trocam e param no símbolo da logo; depois de uma pausa ele sobe para o topo, a loja entra por baixo
 // e a abertura sai da página (não dá para voltar a ela rolando). O nome só aparece no topo, saindo de trás do símbolo (ver .logo no estilo.css).
 {
-  const PAUSA = 1300, SUBIDA = 2900, T = [1100, 1150, 1150, 1150, 1150], N = 6;
+  const PAUSA = 1000, SUBIDA = 2100, VOLTAS = 2, T = [1100, 1150, 1150, 1150, 1150], N = 6;
   const corpo = document.body, sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), voa = $('#voa'), brilho = voa.children[0], simbolo = voa.children[1], cab = $('#topo'), alvo = $('#topo .logo img');
   let im = [], i = 0, relogio, vez = 0, dentro = false, de, para, antes = 0;
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -42,7 +42,7 @@ function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c 
   const rola = () => {
     const y = scrollY;
     if (!dentro) {
-      const p = Math.max(0, Math.min(1, y / sec.clientHeight)), e = 1 - (1 - p) ** 1.7, g = n => de[n] + (para[n] - de[n]) * e; simbolo.style.transform = brilho.style.transform = `translate(${g(0)}px,${g(1)}px) scale(${g(2) / de[2]})`;
+      const p = Math.max(0, Math.min(1, y / sec.clientHeight)), e = 1 - (1 - p) ** 1.7, g = n => de[n] + (para[n] - de[n]) * e; m = de[2] / 2; brilho.style.transform = `translate(${g(0)}px,${g(1)}px) scale(${g(2) / de[2]})`; simbolo.style.transform = `${brilho.style.transform} translate(${m}px,${m}px) rotate(${calmo ? 0 : e * 360 * VOLTAS}deg) translate(${-m}px,${-m}px)`;
       brilho.style.opacity = Math.max(0, 1 - p * 1.4); cx.style.opacity = 1 - p * .85; corpo.classList.toggle('naloja', p > .45); if (p >= 1) entra(); return;
     }
     if (Math.abs(y - antes) > 6) { corpo.classList.toggle('semBusca', y > antes && y > 90 && document.activeElement !== $('#q')); antes = y; }

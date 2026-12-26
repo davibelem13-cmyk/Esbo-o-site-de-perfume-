@@ -1,0 +1,106 @@
+// Center Móveis: vídeo de abertura, palco para experimentar, loja, ficha e pedido.
+const $ = s => document.querySelector(s), M = window.PRODUTOS, C = window.CORES, L = window.LOJA, por = id => M.find(m => m.id === id);
+const reais = v => 'R$ ' + v.toLocaleString('pt-BR'), met = v => v.toFixed(2).replace('.', ',') + ' m', cm = v => Math.round(v * 100) + ' cm';
+const preco = (m, c) => (m.precos && m.precos[c]) || m.preco, foto = (id, c, mini) => `assets/fotos/${id}-${id === 'tv' ? 55 : c}${mini ? '-m' : ''}.webp`, zap = t => `https://wa.me/${L.whatsapp}?text=${encodeURIComponent(t)}`;
+const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const k in a) k in e && k !== 'style' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...f); return e; };
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tRec; const recado = t => { const r = $('#recado'); r.textContent = t; r.classList.add('vem'); clearTimeout(tRec); tRec = setTimeout(() => r.classList.remove('vem'), 2600); };
+/** botões de opção: bolinha para cor, texto para tamanho */
+function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c => el('button', { type: 'button', className: C[c][1] ? 'cor' : 'tam', 'aria-pressed': c === atual, ...(C[c][1] ? { style: `--c:${C[c][1]}` } : {}), onclick: e => { alvo.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); muda(c); } }, C[c][1] ? C[c][0] : c + '″'))); }
+
+// ---------- abertura
+{
+  const V = $('#filme'), sec = $('#inicio'), em = matchMedia('(max-aspect-ratio: 1/1)'); let vigia;
+  const fim = () => { clearTimeout(vigia); if (sec.classList.contains('pronto')) return; sec.classList.add('pronto'); document.body.classList.add('entrou'); V.pause(); };
+  const toca = () => {
+    sec.classList.remove('pronto'); document.body.classList.remove('entrou'); const a = em.matches ? 'cel' : 'pc'; V.poster = `assets/video/${a}-ini.webp`; if (!V.src.endsWith(a + '.mp4')) V.src = `assets/video/${a}.mp4`; V.currentTime = 0;
+    let andou = false; V.ontimeupdate = () => { if (V.currentTime > .05) andou = true; }; const p = V.play(); p && p.catch(e => { if (e.name !== 'AbortError') fim(); }); vigia = setTimeout(() => andou ? vigia = setTimeout(fim, 7000) : fim(), 5000);
+  };
+  V.onended = fim; V.onerror = fim; $('#pular').onclick = fim; $('#rever').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); toca(); };
+  em.addEventListener('change', fim); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#inicio' ? fim() : toca();
+  addEventListener('scroll', () => { $('#topo').classList.toggle('solido', scrollY > innerHeight - 90); if (scrollY > innerHeight * .6) fim(); }, { passive: true });
+}
+
+// ---------- palco: cada produto com o seu jeito de mexer
+const palco = $('#palco'), tela = $('#quadros'), cx = tela.getContext('2d'), camadas = $('#camadas'), toques = $('#toques'), ctr = $('#e-controles'), diz = t => { $('#e-diz').textContent = t; };
+const N = 20, Q = []; let atual = '', escolha = {}, aberta = 0, alvo = 0, rodando = false;
+const botao = (t, f, on) => el('button', { type: 'button', className: 'tam', 'aria-pressed': !!on, onclick: f }, t);
+function desenha() { let i = Math.round(aberta * N); while (i > 0 && !(Q[i] && Q[i].pronto)) i--; if (Q[i] && Q[i].pronto) cx.drawImage(Q[i], 0, 0, 960, 1160); }
+function anda() { if (rodando) return; rodando = true; const f = () => { const d = alvo - aberta; aberta += d * .12; if (Math.abs(d) < .004) { aberta = alvo; rodando = false; } desenha(); if (rodando) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function carregaPortas() { if (Q.length) return; for (let i = 0; i <= N; i++) { const im = new Image(); im.onload = () => im.decode().catch(() => {}).then(() => { im.pronto = true; if (atual === 'geladeira') desenha(); }); im.src = `assets/palco/g${String(i).padStart(2, '0')}.webp`; Q.push(im); } }
+const camada = (n, c = '') => el('img', { src: `assets/palco/${n}.webp`, alt: '', className: c, draggable: false });
+const BOCAS = [[.36, .395], [.656, .38], [.33, .33], [.605, .31], [.494, .353]];
+const CENA = {
+  geladeira() {
+    carregaPortas(); tela.hidden = false; aberta = alvo = 0; desenha(); $('#dica').textContent = 'Arraste para os lados para abrir';
+    const b = botao('Abrir as portas', () => { alvo = alvo > .5 ? 0 : 1; pinta(); anda(); }), pinta = () => { const a = alvo > .5; b.textContent = a ? 'Fechar as portas' : 'Abrir as portas'; diz(a ? 'Três prateleiras de vidro, duas gavetas e porta-garrafas dos dois lados.' : 'O que você usa todo dia fica na altura dos olhos. O freezer é o gavetão de baixo.'); };
+    ctr.append(b); pinta(); CENA.solta = pinta;
+  },
+  fogao() {
+    const on = new Set(); let forno = false; camadas.append(camada('f0')); const im = BOCAS.map((_, i) => camadas.appendChild(camada('b' + i, 'fogo'))), fo = camadas.appendChild(camada('b5', 'fogo')); $('#dica').textContent = 'Toque nas bocas para acender';
+    const bs = BOCAS.map(([x, y], i) => toques.appendChild(el('button', { type: 'button', style: `left:${x * 100}%;top:${y * 100}%`, 'aria-label': `Boca ${i + 1}`, 'aria-pressed': false, onclick: () => { on.has(i) ? on.delete(i) : on.add(i); pinta(); } })));
+    const t = botao('Acender tudo', () => { on.size ? on.clear() : BOCAS.forEach((_, i) => on.add(i)); pinta(); }), f = botao('Ligar o forno', () => { forno = !forno; pinta(); });
+    const pinta = () => { im.forEach((e, i) => e.classList.toggle('on', on.has(i))); bs.forEach((b, i) => b.setAttribute('aria-pressed', on.has(i))); fo.classList.toggle('on', forno); t.textContent = on.size ? 'Apagar as bocas' : 'Acender tudo'; f.textContent = forno ? 'Desligar o forno' : 'Ligar o forno'; t.setAttribute('aria-pressed', !!on.size); f.setAttribute('aria-pressed', forno); if (on.size) $('#dica').textContent = ''; diz(on.size ? `${on.size} de 5 bocas ${on.size === 1 ? 'acesa' : 'acesas'}. A do meio é a maior, para a panela de pressão.` : 'Cinco bocas em mesa de vidro, fácil de limpar.'); };
+    ctr.append(t, f); pinta();
+  },
+  tv() {
+    const ts = ['43', '50', '55', '65', '75'], im = Object.fromEntries(ts.map(t => [t, camadas.appendChild(camada('t' + t, 'troca'))]));
+    const vai = t => { escolha.tv = t; ts.forEach(x => im[x].classList.toggle('on', x === t)); const d = t * .0254; diz(`Fica boa com o sofá entre ${(d * 1.2).toFixed(1).replace('.', ',')} e ${(d * 1.9).toFixed(1).replace('.', ',')} m da tela. O rack da foto tem 1,80 m.`); valor(); };
+    const g = el('div', { className: 'opcoes' }); opcoes(g, ts, escolha.tv, vai); ctr.append(g); vai(escolha.tv);
+  },
+  sofa3() {
+    const cs = por('sofa3').cores, im = Object.fromEntries(cs.map(c => [c, camadas.appendChild(camada('s-' + c, 'troca'))]));
+    const vai = c => { escolha.sofa3 = c; cs.forEach(x => im[x].classList.toggle('on', x === c)); diz(`${C[c][0]}. 2,20 m de largura, três pessoas sem aperto.`); valor(); };
+    const g = el('div', { className: 'opcoes' }); opcoes(g, cs, escolha.sofa3, vai); ctr.append(g); vai(escolha.sofa3);
+  }
+};
+const valor = () => { $('#e-preco').textContent = reais(preco(por(atual), escolha[atual])); };
+function mexe(id) {
+  if (atual === id) return; atual = id; CENA.solta = null; escolha[id] ??= por(id).cores[0]; tela.hidden = true; camadas.replaceChildren(); toques.replaceChildren(); ctr.replaceChildren(); $('#dica').textContent = ''; palco.dataset.p = id;
+  $('#abas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); $('#e-nome').textContent = por(id).nome; CENA[id](); valor();
+}
+$('#abas').append(...[['geladeira', 'Geladeira'], ['fogao', 'Fogão'], ['tv', 'TV'], ['sofa3', 'Sofá']].map(([id, n]) => { const b = el('button', { type: 'button', onclick: () => mexe(id) }, n); b.dataset.id = id; return b; }));
+{ // arrastar abre a geladeira
+  let x0 = null, a0 = 0; palco.addEventListener('pointerdown', e => { if (atual !== 'geladeira') return; x0 = e.clientX; a0 = aberta; palco.setPointerCapture(e.pointerId); });
+  palco.addEventListener('pointermove', e => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 4) $('#dica').textContent = ''; alvo = Math.max(0, Math.min(1, a0 + (a0 > .5 ? -Math.abs(d) : Math.abs(d)) / (palco.clientWidth * .42))); anda(); });
+  const solta = e => { if (x0 === null) return; const parado = Math.abs(e.clientX - x0) < 5; x0 = null; alvo = parado && e.type === 'pointerup' ? (a0 > .5 ? 0 : 1) : alvo > .5 ? 1 : 0; anda(); CENA.solta && CENA.solta(); }; palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
+}
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (!atual) mexe('geladeira'); } }, { rootMargin: '600px' }).observe($('#experimente'));
+$('#e-pede').onclick = () => { poe(atual, escolha[atual]); recado('Adicionado ao pedido'); };
+
+// ---------- loja
+const cartao = m => el('button', { type: 'button', className: 'item', onclick: () => ficha(m.id) }, el('span', { className: 'q' }, el('img', { loading: 'lazy', decoding: 'async', width: 900, height: 900, alt: '', src: foto(m.id, m.cores[0]) })), el('strong', {}, m.nome), el('span', { className: 'v' }, (m.precos ? 'a partir de ' : '') + reais(m.precos ? Math.min(...Object.values(m.precos)) : m.preco)));
+function lista(f) { const g = f === 'ele' ? [['', 'Eletrodomésticos', M.filter(m => m.ele)]] : Object.entries(window.AMBIENTES).filter(([k]) => !f || k === f).map(([k, n]) => [k, n, M.filter(m => m.amb === k)]); $('#grupos').replaceChildren(...g.map(([, n, l]) => el('div', { className: 'grupo' }, el('h3', {}, n), el('div', { className: 'grade' }, ...l.map(cartao))))); }
+$('#filtro').append(...[['', 'Tudo'], ['sala', 'Sala'], ['cozinha', 'Cozinha'], ['quarto', 'Quarto'], ['ele', 'Eletros']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': !k, onclick: e => { $('#filtro').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); lista(k); } }, n))); lista('');
+
+// ---------- pedido (fica guardado no aparelho)
+let ped = []; try { ped = JSON.parse(localStorage.center || '[]').filter(i => por(i.id) && C[i.cor] && i.q > 0); } catch {}
+const soma = () => ped.reduce((s, i) => s + preco(por(i.id), i.cor) * i.q, 0);
+function guarda() { try { localStorage.center = JSON.stringify(ped); } catch {} const n = ped.reduce((s, i) => s + i.q, 0); $('#conta').textContent = n; $('#abre-pedido').setAttribute('aria-label', `Ver pedido, ${n} ${n === 1 ? 'item' : 'itens'}`); }
+function poe(id, cor) { const i = ped.find(i => i.id === id && i.cor === cor); i ? i.q++ : ped.push({ id, cor, q: 1 }); guarda(); }
+function mostra() {
+  const v = !ped.length; $('#p-lista').replaceChildren(...ped.map(i => { const m = por(i.id), n = d => () => { i.q += d; if (i.q < 1) ped = ped.filter(x => x !== i); guarda(); mostra(); }; return el('li', {}, el('img', { src: foto(i.id, i.cor, 1), alt: '' }), el('div', {}, m.nome, el('small', {}, C[i.cor][0]), el('small', {}, reais(preco(m, i.cor) * i.q))), el('div', { className: 'qtd' }, el('button', { type: 'button', 'aria-label': 'Tirar um', onclick: n(-1) }, '−'), String(i.q), el('button', { type: 'button', 'aria-label': 'Mais um', onclick: n(1) }, '+'))); }));
+  $('#p-total').textContent = v ? 'Nada aqui ainda. Escolha um produto na loja.' : 'Total ' + reais(soma()); $('#p-envia').hidden = $('#p-nota').hidden = v;
+}
+const abre = d => { if (!d.open) d.showModal(); document.body.classList.add('preso'); };
+document.querySelectorAll('dialog').forEach(d => { d.querySelector('.fecha').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } }); d.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) document.body.classList.remove('preso'); }); });
+$('#abre-pedido').onclick = () => { mostra(); abre($('#pedido')); };
+$('#p-envia').onclick = () => open(zap(`Olá! Montei este pedido no site da ${L.nome}:\n\n` + ped.map(i => `${i.q}x ${por(i.id).nome} (${C[i.cor][0]}), ${reais(preco(por(i.id), i.cor) * i.q)}`).join('\n') + `\n\nTotal no site: ${reais(soma())}\n\nPode confirmar preço, prazo e entrega?`), '_blank', 'noopener');
+guarda();
+
+// ---------- ficha
+let F = null;
+function passa() {
+  const m = F.m, w = +$('#f-porta').value / 100, p = $('#f-passa'); $('#v-porta').textContent = cm(w); const menor = a => Math.min(m.p, a, m.l), livre = w - .02, s = menor(m.a), s2 = Math.min(s, m.a - (m.pes || 0));
+  p.textContent = m.desmonta ? 'Sim. Vai desmontado e é montado no lugar.' : s <= livre ? `Sim, e ainda sobram ${cm(livre - s)}.` : s2 <= livre ? `Sim, tirando os pés. Sobram ${cm(livre - s2)}.` : `Não passa inteiro: faltam ${cm(s2 - livre)}. Fale com a loja antes de comprar.`;
+}
+const medida = (m, c) => m.precos ? [c * .0254 * .8716 + .012, .24, c * .0254 * .4903 + .09] : [m.l, m.p, m.a];
+function ficha(id) {
+  const m = por(id); F = { m, cor: m.cores[0] };
+  const pinta = () => { const c = F.cor; $('#f-img').src = foto(id, c); $('#f-img').alt = `${m.nome}, ${C[c][0]}`; $('#f-preco').textContent = reais(preco(m, c)); $('#f-med').replaceChildren(...['Largura', 'Profundidade', 'Altura'].map((n, i) => el('div', {}, el('dt', {}, n), el('dd', {}, met(medida(m, c)[i]))))); };
+  $('#f-nome').textContent = m.nome; $('#f-desc').textContent = m.texto; opcoes($('#f-cores'), m.precos ? ['43', '50', '55', '65', '75'] : m.cores, F.cor, c => { F.cor = c; pinta(); }); pinta();
+  $('#f-bloco-porta').hidden = !m.l || Math.min(m.l, m.p, m.a) < .45; if (!$('#f-bloco-porta').hidden) passa(); $('#f-palco').hidden = !m.palco; abre($('#ficha')); $('#ficha').scrollTop = 0;
+}
+$('#f-porta').oninput = passa; $('#f-pede').onclick = () => { poe(F.m.id, F.cor); recado('Adicionado ao pedido'); $('#ficha').close(); };
+$('#f-palco').onclick = () => { const { m, cor } = F; $('#ficha').close(); if (atual === m.id) atual = ''; escolha[m.id] = cor; mexe(m.id); $('#experimente').scrollIntoView(); };
+$('#fale').href = zap(L.recado); $('#aviso').textContent = L.exemplo ? 'Site em preparação: fotos ilustrativas, preços e medidas de exemplo.' : '';

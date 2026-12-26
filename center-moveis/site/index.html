@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Center Móveis | Móveis e eletrodomésticos</title>
+<meta name="description" content="Sofá, cama, geladeira, fogão e TV. Abra, acenda e experimente no site antes de pedir.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c2123">
+<meta property="og:title" content="Center Móveis">
+<meta property="og:description" content="Móveis e eletrodomésticos para a casa inteira.">
+<meta property="og:image" content="https://center-moveis.vercel.app/assets/previa.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fontes/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pula" href="#loja">Ir para a loja</a>
+<header id="topo">
+  <a class="logo" href="#inicio" aria-label="Center Móveis, início">Center <span>móveis</span></a>
+  <nav aria-label="Principal"><a href="#experimente">Experimente</a><a href="#loja">Loja</a><a href="#contato">Contato</a></nav>
+  <button id="abre-pedido" type="button">Pedido <b id="conta">0</b></button>
+</header>
+<main>
+<section id="inicio" aria-label="Apresentação">
+  <picture id="parede"><source media="(max-aspect-ratio: 1/1)" srcset="assets/video/cel-fim.webp"><img src="assets/video/pc-fim.webp" alt="Parede de uma sala com o nome Center Móveis aceso"></picture>
+  <video id="filme" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+  <button type="button" id="pular">Pular</button>
+  <div class="entrada"><h1>Móveis e eletros para a casa inteira</h1><div class="acoes"><a class="botao claro" href="#loja">Entrar na loja</a><button type="button" class="botao fio" id="rever">Rever a entrada</button></div></div>
+</section>
+
+<section id="experimente" aria-labelledby="t-exp">
+  <div class="exp-topo"><h2 id="t-exp">Experimente aqui mesmo</h2><div class="abas" id="abas" role="group" aria-label="Escolher o produto"></div></div>
+  <div class="palco" id="palco"><canvas id="quadros" width="960" height="1160"></canvas><div id="camadas"></div><div id="toques"></div><p id="dica"></p></div>
+  <div class="mesa-som">
+    <div><h3 id="e-nome"></h3><p id="e-diz" aria-live="polite"></p></div>
+    <div id="e-controles" role="group" aria-label="Controles"></div>
+    <div class="e-compra"><strong id="e-preco"></strong><button type="button" class="botao claro" id="e-pede">Adicionar ao pedido</button></div>
+  </div>
+</section>
+
+<section id="loja" aria-labelledby="t-loja">
+  <div class="cab"><h2 id="t-loja">A loja</h2><div class="filtro" id="filtro" role="group" aria-label="Filtrar produtos"></div></div>
+  <div id="grupos"></div>
+</section>
+
+<section id="contato" aria-labelledby="t-contato">
+  <img src="assets/mesa.webp" alt="Mesa de jantar de madeira diante de uma parede grafite iluminada" loading="lazy">
+  <div class="fala"><h2 id="t-contato">O que falta na sua casa?</h2><p>Mande o cômodo, a medida ou uma foto. A loja ajuda a escolher e combina preço e entrega com você.</p><a class="botao claro" id="fale" target="_blank" rel="noopener">Fale conosco</a></div>
+  <footer><span>Center Móveis</span><small id="aviso"></small></footer>
+</section>
+</main>
+
+<dialog id="ficha" aria-labelledby="f-nome">
+  <button type="button" class="fecha" aria-label="Fechar">×</button>
+  <div class="f-foto"><img id="f-img" alt=""></div>
+  <div class="f-texto">
+    <h2 id="f-nome"></h2><p class="preco" id="f-preco"></p><p id="f-desc"></p>
+    <div class="opcoes" id="f-cores" role="group" aria-label="Opções"></div>
+    <dl id="f-med"></dl>
+    <div class="porta" id="f-bloco-porta"><label for="f-porta">Passa na sua porta? <output id="v-porta"></output></label><input type="range" id="f-porta" min="60" max="100" step="1" value="80"><p id="f-passa" role="status"></p></div>
+    <div class="acoes"><button type="button" class="botao escuro" id="f-pede">Adicionar ao pedido</button><button type="button" class="botao linha" id="f-palco">Experimentar</button></div>
+  </div>
+</dialog>
+<dialog id="pedido" aria-labelledby="p-tit">
+  <button type="button" class="fecha" aria-label="Fechar">×</button>
+  <h2 id="p-tit">Seu pedido</h2><ul id="p-lista"></ul><p id="p-total"></p>
+  <button type="button" class="botao escuro" id="p-envia">Enviar pedido</button><p id="p-nota">A loja confirma preço, prazo e entrega na conversa.</p>
+</dialog>
+<p id="recado" role="status" aria-live="polite"></p>
+<script src="dados.js"></script><script src="app.js" defer></script>
+</body>
+</html>

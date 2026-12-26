@@ -1,0 +1,6 @@
+// Letreiro da parede em PNG transparente (aceso). node letreiro.js pasta-das-fontes saida.png tamanho largura
+const { chromium } = require('playwright'); const [, , fontes, saida, t = 138, k = 2] = process.argv;
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 420 }, deviceScaleFactor: +k });
+  const f = require('fs').readFileSync(fontes + '/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2').toString('base64');
+  await p.setContent(`<style>@font-face{font-family:U;src:url(data:font/woff2;base64,${f});font-weight:200 900}body{margin:0;background:none}div{padding-top:${t * .75}px;text-align:center;font-family:U;font-weight:400;line-height:1;color:transparent;background:linear-gradient(#fff6e4 30%,#e6cda6 62%,#b99a70);-webkit-background-clip:text;filter:drop-shadow(0 ${t / 16}px ${t / 28}px #000b) drop-shadow(0 0 ${t / 4}px #ffcf8a66)}b{display:block;font-weight:400;font-size:${t}px}span{display:block;font-weight:300;font-size:${t * .42}px;letter-spacing:.36em;margin:${t * .19}px 0 0 .36em;padding-bottom:20px}</style><div><b>Center</b><span>móveis</span></div>`);
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: saida, omitBackground: true }); await b.close(); })();

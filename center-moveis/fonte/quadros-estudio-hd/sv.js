@@ -1,0 +1,2 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1000,height:1000}});
+for(const [f,w,h] of [['emblema',2610,2610],['nome',3100,760],['logo',1550,1330]]){await p.setViewportSize({width:w,height:h});await p.setContent('<style>body{margin:0;background:none}svg{display:block;width:100vw;height:100vh}</style>'+fs.readFileSync('../'+f+'.svg','utf8'));await p.screenshot({path:'../'+f+'-v.png',omitBackground:true})}await b.close()})()

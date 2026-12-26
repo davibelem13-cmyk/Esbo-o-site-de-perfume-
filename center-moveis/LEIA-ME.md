@@ -9,3 +9,4 @@ Loja de móveis e eletrodomésticos. Site estático em `site/`.
 - **Experimente** (`site/assets/palco2`): geladeira em 21 quadros (arrastar abre), fogão com uma camada de luz por boca (`b0` a `b5`, `b5` é o forno), TV em 5 tamanhos reais, sofá em 4 cores. Tudo feito no Blender: `fonte/palco.py` + `fonte/eletros.py` + `fonte/pecas.py` (`pip install bpy`).
 - **Fotos da loja**: `fonte/fotos_eletros.py` (eletros); as dos móveis vêm de `../palmo-moveis/fonte/fotos.py`. `fonte/guarda.py` converte para o site.
 - Ao trocar uma imagem mantendo o nome, o navegador pode guardar a antiga por até 1 dia.
+- **Produtos enviados pelo David (26/12)**: os 7 primeiros de `dados.js`. Fotos originais em `fonte/produtos-david`, fundo da loja feito por `fonte/produtos_david.py`. Faltam preço e medidas: basta pôr `preco`, `l`, `p`, `a` em cada um.

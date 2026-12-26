@@ -8,10 +8,21 @@ window.LOJA = {
 window.CORES = {
   vinho: ['Vinho', '#561420'], noite: ['Azul-noite', '#26384c'], areia: ['Areia', '#c9bda9'], oliva: ['Verde-oliva', '#5b6040'], caramelo: ['Caramelo', '#7a4a2b'], nogueira: ['Nogueira', '#6e4329'], freijo: ['Freijó', '#c39a68'],
   inox: ['Inox', '#aeb2b5'], preto: ['Preto', '#17181a'], branco: ['Branco', '#f4f5f5'], grafite: ['Grafite', '#4a4d51'],
+  offwhite: ['Off-white e carvalho', '#ece7dd'], bege: ['Bege', '#c4b196'], carvalho: ['Carvalho', '#c48a4a'], musgo: ['Verde-musgo', '#52692c'],
   43: ['43 polegadas'], 50: ['50 polegadas'], 55: ['55 polegadas'], 65: ['65 polegadas'], 75: ['75 polegadas']
 };
 // medidas em metros: l = largura, p = profundidade, a = altura. pes = pés que saem. desmonta = vai desmontado. ele = eletro. palco = dá para mexer em "Experimente".
+// vistas = nomes das fotos (a 1ª é id-cor.webp, as outras id-cor-2, id-cor-3). Sem preco: mostra "Consultar preço". Sem l, p, a: não mostra medidas.
 window.PRODUTOS = [
+  // produtos enviados pela loja em 26/12: faltam preço e medidas
+  { id: 'sofaverde', nome: 'Sofá 3 lugares com pés de madeira', amb: 'sala', cores: ['musgo'], vistas: ['Frente', 'Lado', 'De cima'], texto: 'Três almofadas no assento e três no encosto, em tecido verde, com pés de madeira.' },
+  { id: 'geladeira2', nome: 'Geladeira 2 portas', amb: 'cozinha', ele: 1, cores: ['inox'], vistas: ['Frente', 'Lado', 'Por dentro'], texto: 'Freezer em cima, prateleiras de vidro, gavetão embaixo e porta-garrafas nas duas portas.' },
+  { id: 'fogao4', nome: 'Fogão 4 bocas', amb: 'cozinha', ele: 1, cores: ['inox'], vistas: ['Frente', 'Lado', 'Forno aberto'], texto: 'Mesa e painel de inox, grades firmes e forno com visor de vidro.' },
+  { id: 'roupeiro4', nome: 'Guarda-roupa 4 portas claro', amb: 'quarto', cores: ['offwhite'], vistas: ['Frente', 'Lado', 'Por dentro'], texto: 'Dois cabideiros no meio, prateleiras dos dois lados e puxadores de madeira.' },
+  { id: 'cama2', nome: 'Cama estofada', amb: 'quarto', cores: ['bege'], vistas: ['Frente', 'Lado', 'De cima'], texto: 'Cabeceira alta em gomos e base estofada no mesmo tecido.' },
+  { id: 'jantar2', nome: 'Mesa redonda com 4 cadeiras', amb: 'cozinha', cores: ['carvalho'], vistas: ['Frente', 'Lado', 'De cima'], texto: 'Tampo redondo sobre base ripada e quatro cadeiras de madeira com assento e encosto estofados.' },
+  { id: 'lavadora2', nome: 'Lavadora com porta frontal', amb: 'cozinha', ele: 1, cores: ['branco'], vistas: ['Frente', 'Lado'], texto: 'Porta grande de vidro, botão giratório e painel escuro.' },
+  // produtos de exemplo
   { id: 'sofa3', nome: 'Sofá 3 lugares', amb: 'sala', palco: 1, preco: 3490, l: 2.20, p: .94, a: .84, pes: .16, cores: ['vinho', 'noite', 'areia', 'oliva'], texto: 'Assento firme, encosto macio e braço fino, para sobrar lugar onde importa.' },
   { id: 'geladeira', nome: 'Geladeira 3 portas', amb: 'cozinha', ele: 1, palco: 1, preco: 6990, l: .84, p: .68, a: 1.83, cores: ['inox', 'preto', 'branco'], texto: 'Duas portas em cima, na altura dos olhos, e o gavetão do freezer embaixo.' },
   { id: 'fogao', nome: 'Fogão 5 bocas', amb: 'cozinha', ele: 1, palco: 1, preco: 2190, l: .76, p: .62, a: .90, cores: ['inox', 'preto', 'branco'], texto: 'Mesa de vidro, boca central maior para a panela grande e forno com visor largo.' },

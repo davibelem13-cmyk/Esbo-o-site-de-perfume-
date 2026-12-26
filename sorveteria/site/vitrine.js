@@ -14,9 +14,9 @@
     return { x: (W - w) / 2 + (larga ? W * .06 : 0), y: pe - h * S.PE[p], w: w, h: h };
   }
   function letreiro(g, W, H, v, dx) {
-    var larga = W > 820, t = v.titulo; g.font = '900 100px Montserrat'; if ('letterSpacing' in g) g.letterSpacing = '-5px';
+    var larga = W > 820, t = v.titulo; g.font = '900 100px Montserrat'; if ('letterSpacing' in g) g.letterSpacing = '-3px';
     var m = g.measureText(t).width, tam = Math.min((larga ? W * .86 : W * .92) / m * 100, H * (larga ? .42 : .2));
-    g.font = '900 ' + tam + 'px Montserrat'; if ('letterSpacing' in g) g.letterSpacing = -tam * .05 + 'px'; g.fillStyle = v.letra; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.font = '900 ' + tam + 'px Montserrat'; if ('letterSpacing' in g) g.letterSpacing = -tam * .03 + 'px'; g.fillStyle = v.letra; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillText(t, W / 2 + dx, larga ? H * .15 + tam * .72 : Math.max(H * .105, 72) + tam * .74);
   }
   function chao(g, b, cor, forca) {

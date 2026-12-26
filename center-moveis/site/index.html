@@ -16,21 +16,37 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<a class="pula" href="#loja">Ir para a loja</a>
-<header id="topo">
-  <a class="logo" href="#inicio" aria-label="Center Móveis, início"><img src="assets/icone2.svg" alt="" width="44" height="44"><img src="assets/nome.svg" alt="" width="151" height="22"></a>
-  <nav aria-label="Principal"><a href="#experimente">Experimente</a><a href="#loja">Loja</a><a href="#contato">Contato</a></nav>
-  <button id="abre-pedido" type="button">Pedido <b id="conta">0</b></button>
-</header>
-<main>
+<a class="pula" href="#produtos">Ir para os produtos</a>
 <section id="inicio" aria-label="Apresentação">
   <div id="fotos" role="img" aria-label="Sofá, geladeira, televisão e fogão diante do círculo amarelo da logo da Center Móveis"></div>
-  <button type="button" id="pular">Pular</button>
-  <div class="entrada"><h1>Móveis e eletros para a casa inteira</h1><div class="acoes"><a class="botao claro" href="#loja">Entrar na loja</a><button type="button" class="botao fio" id="rever">Rever as fotos</button></div></div>
+  <button type="button" id="pular">Entrar na loja</button>
 </section>
 
+<header id="topo">
+  <div class="linha1">
+    <a class="logo" href="#loja" aria-label="Center Móveis, início"><img src="assets/icone2.svg" alt="" width="44" height="44"><img src="assets/nome.svg" alt="" width="151" height="22"></a>
+    <form id="busca" role="search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="q" placeholder="Busque sofá, geladeira, TV" aria-label="Buscar produtos" autocomplete="off" enterkeyhint="search"></form>
+    <button class="abre-pedido" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/></svg><span>Pedido</span><b class="conta">0</b></button>
+  </div>
+  <nav aria-label="Departamentos" id="deps"></nav>
+</header>
+
+<main id="loja">
+<section class="vitrine" aria-label="Destaques">
+  <h1>Móveis e eletros para a casa inteira</h1>
+  <div class="vits">
+    <a class="vit larga" href="#produtos" data-tipo="sofas"><picture><source media="(max-width: 860px)" srcset="assets/estudio/cel-2.webp"><img src="assets/estudio/pc-2.webp" alt="Sofá vermelho de três lugares"></picture><span class="vt"><strong>Sofás e poltronas</strong><span>2 e 3 lugares, em quatro cores</span></span></a>
+    <a class="vit alta" href="#produtos" data-tipo="geladeira"><picture><source media="(max-width: 860px)" srcset="assets/estudio/cel-3.webp"><img src="assets/estudio/cel-3.webp" alt="Geladeira de inox"></picture><span class="vt"><strong>Geladeiras</strong><span>Inox, preta ou branca</span></span></a>
+    <a class="vit " href="#produtos" data-tipo="tv"><picture><source media="(max-width: 860px)" srcset="assets/estudio/cel-4.webp"><img src="assets/estudio/pc-4.webp" alt="Televisão ligada"></picture><span class="vt"><strong>TVs 4K</strong><span>De 43 a 75 polegadas</span></span></a>
+    <a class="vit " href="#produtos" data-tipo="fogao"><picture><source media="(max-width: 860px)" srcset="assets/estudio/cel-5.webp"><img src="assets/estudio/pc-5.webp" alt="Fogão de inox com o forno aceso"></picture><span class="vt"><strong>Fogões e micro-ondas</strong><span>Para a cozinha inteira</span></span></a>
+  </div>
+</section>
+
+<section class="cats" id="cats-topo" aria-labelledby="t-cats"><h2 id="t-cats">Compre por categoria</h2><div class="fila" id="cats"></div></section>
+
+<section class="prat" aria-labelledby="t-ele"><div class="cab"><h2 id="t-ele">Eletrodomésticos</h2><div class="setas"><button type="button" aria-label="Anteriores" data-d="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" aria-label="Próximos" data-d="1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div></div><div class="fila" id="p-ele"></div></section>
 <section id="experimente" aria-labelledby="t-exp">
-  <div class="exp-topo"><h2 id="t-exp">Experimente aqui mesmo</h2><div class="abas" id="abas" role="group" aria-label="Escolher o produto"></div></div>
+  <div class="exp-topo"><h2 id="t-exp">Experimente antes de pedir</h2><div class="abas" id="abas" role="group" aria-label="Escolher o produto"></div></div>
   <div class="palco" id="palco"><canvas id="quadros" width="960" height="1160"></canvas><div id="camadas"></div><div id="toques"></div><p id="dica"></p></div>
   <div class="mesa-som">
     <div><h3 id="e-nome"></h3><p id="e-diz" aria-live="polite"></p></div>
@@ -39,17 +55,22 @@
   </div>
 </section>
 
-<section id="loja" aria-labelledby="t-loja">
-  <div class="cab"><h2 id="t-loja">A loja</h2><div class="filtro" id="filtro" role="group" aria-label="Filtrar produtos"></div></div>
-  <div id="grupos"></div>
+<section id="produtos" aria-labelledby="t-prod">
+  <div class="cab"><h2 id="t-prod">Todos os produtos</h2><label class="ordem">Ordenar <select id="ordem"><option value="">Destaques</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label></div>
+  <div class="filtro" id="filtro" role="group" aria-label="Filtrar produtos"></div>
+  <p id="achados" role="status"></p>
+  <div class="grade" id="grade"></div>
 </section>
 
-<section id="contato" aria-labelledby="t-contato">
-  <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/estudio/cel-1.webp"><img src="assets/estudio/pc-1.webp" alt="" loading="lazy"></picture>
-  <div class="fala"><h2 id="t-contato">O que falta na sua casa?</h2><p>Mande o cômodo, a medida ou uma foto. A loja ajuda a escolher e combina preço e entrega com você.</p><a class="botao claro" id="fale" target="_blank" rel="noopener">Fale conosco</a></div>
-  <footer><img src="assets/nome.svg" alt="Center Móveis" width="151" height="22"><small id="aviso"></small></footer>
-</section>
+<section class="como" aria-labelledby="t-como"><h2 id="t-como">Como comprar</h2><ol><li><strong>Monte o pedido</strong><span>Escolha os produtos, as cores e as quantidades.</span></li><li><strong>Envie para a loja</strong><span>A lista chega pronta na conversa, com o total.</span></li><li><strong>Combine a entrega</strong><span>A loja confirma preço, prazo e pagamento com você.</span></li></ol></section>
 </main>
+
+<footer id="contato">
+  <div class="fala"><h2>O que falta na sua casa?</h2><p>Mande o cômodo, a medida ou uma foto. A loja ajuda a escolher.</p><a class="botao claro" id="fale" target="_blank" rel="noopener">Fale conosco</a></div>
+  <div class="base"><img src="assets/nome.svg" alt="Center Móveis" width="151" height="22"><button type="button" id="rever">Rever a apresentação</button><small id="aviso"></small></div>
+</footer>
+
+<nav id="barra" aria-label="Atalhos"><a href="#loja"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4v-9Z"/></svg>Início</a><a href="#cats-topo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Categorias</a><a href="#experimente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5.2 1.1a2 2 0 0 1 1.6 2.3L18 20h-7.5L6 14.6a1.5 1.5 0 0 1 2.2-2L9 13.3"/></svg>Experimentar</a><button type="button" class="abre-pedido"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/></svg><span>Pedido</span><b class="conta">0</b></button></nav>
 
 <dialog id="ficha" aria-labelledby="f-nome">
   <button type="button" class="fecha" aria-label="Fechar">×</button>

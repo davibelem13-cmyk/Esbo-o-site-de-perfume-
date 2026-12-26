@@ -8,18 +8,18 @@ let tRec; const recado = t => { const r = $('#recado'); r.textContent = t; r.cla
 /** botões de opção: bolinha para cor, texto para tamanho */
 function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c => el('button', { type: 'button', className: C[c][1] ? 'cor' : 'tam', 'aria-pressed': c === atual, ...(C[c][1] ? { style: `--c:${C[c][1]}` } : {}), onclick: e => { alvo.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); muda(c); } }, C[c][1] ? C[c][0] : c + '″'))); }
 
-// ---------- abertura: as fotos do estúdio se trocam e param na logo (tocar na tela passa para a próxima)
+// ---------- abertura: as fotos do estúdio se trocam, param na logo e a cortina sobe, mostrando a loja (tocar na tela passa para a próxima)
 {
-  const sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), N = 6, T = [1500, 1500, 1500, 1500, 1500]; let im = [], i = 0, relogio, vez = 0;
-  const fim = () => { clearTimeout(relogio); vez++; vai(N - 1); sec.classList.add('pronto'); document.body.classList.add('entrou'); };
+  const sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), N = 6, T = [1100, 1150, 1150, 1150, 1150, 1700]; let im = [], i = 0, relogio, vez = 0;
+  const fim = () => { clearTimeout(relogio); vez++; sec.classList.add('pronto'); sec.inert = true; document.body.classList.add('entrou'); document.body.classList.remove('preso'); };
   const vai = k => { i = k; im.forEach((e, j) => { e.classList.toggle('vista', j <= k); e.classList.toggle('viva', j === k); }); };
   const monta = () => { const a = em.matches ? 'cel' : 'pc'; im = Array.from({ length: N }, (_, k) => el('img', { alt: '', draggable: false, src: `assets/estudio/${a}-${k + 1}.webp` })); cx.replaceChildren(...im); };
   const certa = k => Promise.race([im[k].decode().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
-  const passa = () => { const v = vez, k = i + 1; clearTimeout(relogio); if (k >= N) return; certa(k).then(() => { if (v !== vez || k !== i + 1) return; if (k === N - 1) return fim(); vai(k); relogio = setTimeout(passa, T[k]); }); };
-  const toca = () => { vez++; sec.classList.remove('pronto'); document.body.classList.remove('entrou'); vai(-1); const v = vez; certa(0).then(() => { if (v !== vez) return; vai(0); relogio = setTimeout(passa, T[0]); }); };
+  const passa = () => { const v = vez, k = i + 1; clearTimeout(relogio); if (k >= N) return fim(); certa(k).then(() => { if (v !== vez || k !== i + 1) return; vai(k); relogio = setTimeout(passa, T[k]); }); };
+  const toca = () => { vez++; sec.classList.remove('pronto'); sec.inert = false; document.body.classList.remove('entrou'); document.body.classList.add('preso'); vai(-1); const v = vez; certa(0).then(() => { if (v !== vez) return; vai(0); relogio = setTimeout(passa, T[0]); }); };
   monta(); $('#pular').onclick = fim; $('#rever').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); toca(); }; cx.onclick = () => { if (!sec.classList.contains('pronto') && i >= 0) passa(); };
-  em.addEventListener('change', () => { monta(); fim(); }); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#inicio' ? fim() : toca();
-  addEventListener('scroll', () => { $('#topo').classList.toggle('solido', scrollY > innerHeight - 90); if (scrollY > innerHeight * .6 && !sec.classList.contains('pronto')) fim(); }, { passive: true });
+  em.addEventListener('change', () => { monta(); fim(); }); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#loja' ? fim() : toca();
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !sec.classList.contains('pronto')) fim(); });
 }
 
 // ---------- palco: cada produto com o seu jeito de mexer
@@ -69,23 +69,50 @@ $('#abas').append(...[['geladeira', 'Geladeira'], ['fogao', 'Fogão'], ['tv', 'T
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (!atual) mexe('geladeira'); } }, { rootMargin: '600px' }).observe($('#experimente'));
 $('#e-pede').onclick = () => { poe(atual, escolha[atual]); recado('Adicionado ao pedido'); };
 
-// ---------- loja
-const cartao = m => el('button', { type: 'button', className: 'item', onclick: () => ficha(m.id) }, el('span', { className: 'q' }, el('img', { loading: 'lazy', decoding: 'async', width: 900, height: 900, alt: '', src: foto(m.id, m.cores[0]) })), el('strong', {}, m.nome), el('span', { className: 'v' }, (m.precos ? 'a partir de ' : '') + reais(m.precos ? Math.min(...Object.values(m.precos)) : m.preco)));
-function lista(f) { const g = f === 'ele' ? [['', 'Eletrodomésticos', M.filter(m => m.ele)]] : Object.entries(window.AMBIENTES).filter(([k]) => !f || k === f).map(([k, n]) => [k, n, M.filter(m => m.amb === k)]); $('#grupos').replaceChildren(...g.map(([, n, l]) => el('div', { className: 'grupo' }, el('h3', {}, n), el('div', { className: 'grade' }, ...l.map(cartao))))); }
-$('#filtro').append(...[['', 'Tudo'], ['sala', 'Sala'], ['cozinha', 'Cozinha'], ['quarto', 'Quarto'], ['ele', 'Eletros']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': !k, onclick: e => { $('#filtro').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); lista(k); } }, n))); lista('');
+// ---------- loja: departamentos, categorias, prateleira, busca, filtro e ordem
+const TIPOS = { sofas: ['Sofás', 'sofa3', 'sofa2', 'poltrona'], tv: ['TVs', 'tv'], geladeira: ['Geladeiras', 'geladeira'], fogao: ['Fogões', 'fogao', 'microondas'], camas: ['Camas', 'cama', 'criado'], roupeiro: ['Guarda-roupas', 'guardaroupa'], mesas: ['Mesas e cadeiras', 'jantar', 'cadeira', 'centro', 'escrivaninha'], lavar: ['Lavadoras', 'lavadora'], ar: ['Ar-condicionado', 'ar'], estantes: ['Racks e estantes', 'rack', 'estante'] };
+const DEPS = { '': 'Tudo', sala: 'Sala', cozinha: 'Cozinha', quarto: 'Quarto', ele: 'Eletros' }, menor = m => m.precos ? Math.min(...Object.values(m.precos)) : m.preco;
+const limpo = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), V = { f: '', q: '', o: '' };
+const texto = (m, tudo) => ' ' + limpo([m.nome, tudo ? m.texto : '', window.AMBIENTES[m.amb], m.ele ? 'eletro eletrodomestico' : 'movel', m.id === 'tv' ? 'televisao televisor smart' : '', m.id === 'guardaroupa' ? 'roupeiro armario' : '', m.id === 'lavadora' ? 'maquina de lavar' : '', m.id === 'geladeira' ? 'refrigerador' : '', ...Object.entries(TIPOS).filter(([, t]) => t.includes(m.id)).map(([, t]) => t[0]), ...m.cores.map(c => C[c][0])].join(' ').replace(/-/g, ' '));
+const cartao = m => {
+  const bol = m.cores.filter(c => C[c][1]), abreF = () => ficha(m.id);
+  return el('article', { className: 'item' }, el('button', { type: 'button', className: 'q', 'aria-label': `Ver ${m.nome}`, onclick: abreF }, el('img', { loading: 'lazy', decoding: 'async', width: 900, height: 900, alt: '', src: foto(m.id, m.cores[0]) })),
+    el('div', { className: 'i-t' }, el('strong', {}, m.nome), el('span', { className: 'bol', 'aria-label': m.precos ? '5 tamanhos' : `${bol.length} ${bol.length === 1 ? 'cor' : 'cores'}` }, ...(m.precos ? ['43 a 75 polegadas'] : bol.map(c => el('i', { style: `--c:${C[c][1]}` })))), el('span', { className: 'v' }, m.precos ? el('small', {}, 'a partir de ') : '', reais(menor(m)))),
+    el('button', { type: 'button', className: 'mais', 'aria-label': m.precos ? `Escolher tamanho de ${m.nome}` : `Adicionar ${m.nome} ao pedido`, onclick: () => { if (m.precos) return abreF(); poe(m.id, m.cores[0]); recado(`${m.nome} no pedido`); } }, '+'));
+};
+function lista() {
+  const t = TIPOS[V.f], ps = limpo(V.q).split(/\s+/).filter(Boolean).map(p => p.length > 3 ? p.replace(/(oes|ao)$/, '').replace(/s$/, '').replace(/[ao]$/, '') : p);
+  let l = M.filter(m => (!V.f || (t ? t.includes(m.id) : V.f === 'ele' ? m.ele : m.amb === V.f)) && ps.every(p => texto(m).includes(' ' + p)));
+  if (!l.length && ps.length) l = M.filter(m => ps.every(p => texto(m, true).includes(' ' + p)));
+  if (V.o) l = [...l].sort((a, b) => (menor(a) - menor(b)) * (V.o === 'menor' ? 1 : -1));
+  $('#t-prod').textContent = V.q ? `Busca: ${V.q}` : t ? t[0] : V.f ? DEPS[V.f] : 'Todos os produtos';
+  $('#achados').textContent = l.length ? `${l.length} ${l.length === 1 ? 'produto' : 'produtos'}` : 'Nenhum produto com esse nome. Tente outra palavra ou fale com a loja.';
+  $('#grade').replaceChildren(...l.map(cartao)); document.querySelectorAll('#filtro button, #deps button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === V.f && !V.q));
+}
+const irProdutos = () => $('#produtos').scrollIntoView();
+function filtra(f, vai) { V.f = f; V.q = ''; $('#q').value = ''; lista(); if (vai) irProdutos(); }
+const chips = vai => Object.entries(DEPS).map(([k, n]) => { const b = el('button', { type: 'button', onclick: () => filtra(k, vai) }, n); b.dataset.f = k; return b; });
+$('#filtro').append(...chips(false)); $('#deps').append(...chips(true), el('a', { href: '#experimente' }, 'Experimente'), el('a', { href: '#contato' }, 'Contato'));
+$('#cats').append(...Object.entries(TIPOS).map(([k, t]) => el('button', { type: 'button', className: 'cat', onclick: () => filtra(k, true) }, el('img', { src: foto(t[1], por(t[1]).cores[0]), alt: '', width: 900, height: 900, loading: 'lazy', decoding: 'async' }), t[0])));
+$('#p-ele').append(...M.filter(m => m.ele).map(cartao));
+document.querySelectorAll('[data-tipo]').forEach(a => a.onclick = e => { e.preventDefault(); filtra(a.dataset.tipo, true); });
+document.querySelectorAll('.setas button').forEach(b => b.onclick = () => { const f = b.closest('section').querySelector('.fila'); f.scrollBy({ left: b.dataset.d * f.clientWidth * .8, behavior: calmo ? 'auto' : 'smooth' }); });
+$('#ordem').onchange = e => { V.o = e.target.value; lista(); };
+$('#q').oninput = e => { V.q = e.target.value.trim(); V.f = ''; lista(); if (V.q && Math.abs($('#produtos').getBoundingClientRect().top) > innerHeight * .5) $('#produtos').scrollIntoView({ behavior: 'instant' }); };
+$('#busca').onsubmit = e => { e.preventDefault(); $('#q').blur(); irProdutos(); }; lista();
 
 // ---------- pedido (fica guardado no aparelho)
 let ped = []; try { ped = JSON.parse(localStorage.center || '[]').filter(i => por(i.id) && C[i.cor] && i.q > 0); } catch {}
 const soma = () => ped.reduce((s, i) => s + preco(por(i.id), i.cor) * i.q, 0);
-function guarda() { try { localStorage.center = JSON.stringify(ped); } catch {} const n = ped.reduce((s, i) => s + i.q, 0); $('#conta').textContent = n; $('#abre-pedido').setAttribute('aria-label', `Ver pedido, ${n} ${n === 1 ? 'item' : 'itens'}`); }
+function guarda() { try { localStorage.center = JSON.stringify(ped); } catch {} const n = ped.reduce((s, i) => s + i.q, 0); document.querySelectorAll('.conta').forEach(e => { e.textContent = n; }); document.querySelectorAll('.abre-pedido').forEach(b => b.setAttribute('aria-label', `Ver pedido, ${n} ${n === 1 ? 'item' : 'itens'}`)); }
 function poe(id, cor) { const i = ped.find(i => i.id === id && i.cor === cor); i ? i.q++ : ped.push({ id, cor, q: 1 }); guarda(); }
 function mostra() {
   const v = !ped.length; $('#p-lista').replaceChildren(...ped.map(i => { const m = por(i.id), n = d => () => { i.q += d; if (i.q < 1) ped = ped.filter(x => x !== i); guarda(); mostra(); }; return el('li', {}, el('img', { src: foto(i.id, i.cor, 1), alt: '' }), el('div', {}, m.nome, el('small', {}, C[i.cor][0]), el('small', {}, reais(preco(m, i.cor) * i.q))), el('div', { className: 'qtd' }, el('button', { type: 'button', 'aria-label': 'Tirar um', onclick: n(-1) }, '−'), String(i.q), el('button', { type: 'button', 'aria-label': 'Mais um', onclick: n(1) }, '+'))); }));
-  $('#p-total').textContent = v ? 'Nada aqui ainda. Escolha um produto na loja.' : 'Total ' + reais(soma()); $('#p-envia').hidden = $('#p-nota').hidden = v;
+  $('#p-total').textContent = v ? 'Nada aqui ainda. Escolha um produto.' : 'Total ' + reais(soma()); $('#p-envia').hidden = $('#p-nota').hidden = v;
 }
 const abre = d => { if (!d.open) d.showModal(); document.body.classList.add('preso'); };
 document.querySelectorAll('dialog').forEach(d => { d.querySelector('.fecha').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } }); d.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) document.body.classList.remove('preso'); }); });
-$('#abre-pedido').onclick = () => { mostra(); abre($('#pedido')); };
+document.querySelectorAll('.abre-pedido').forEach(b => b.onclick = () => { mostra(); abre($('#pedido')); });
 $('#p-envia').onclick = () => open(zap(`Olá! Montei este pedido no site da ${L.nome}:\n\n` + ped.map(i => `${i.q}x ${por(i.id).nome} (${C[i.cor][0]}), ${reais(preco(por(i.id), i.cor) * i.q)}`).join('\n') + `\n\nTotal no site: ${reais(soma())}\n\nPode confirmar preço, prazo e entrega?`), '_blank', 'noopener');
 guarda();
 

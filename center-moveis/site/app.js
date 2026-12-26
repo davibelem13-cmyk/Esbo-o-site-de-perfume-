@@ -50,7 +50,6 @@ function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c 
   $('#pular').onclick = () => fim(500); cx.onclick = () => { if (!sec.classList.contains('pronto') && i >= 0) passa(); };
   em.addEventListener('change', () => { if (dentro) return; monta(); vai(i); mede(); }); addEventListener('scroll', rola, { passive: true }); addEventListener('resize', mede);
   if (location.hash.length > 1 && location.hash !== '#loja') { entra(); const e = document.getElementById(location.hash.slice(1)); e && e.scrollIntoView({ behavior: 'instant' }); } else { scrollTo({ top: 0, behavior: 'instant' }); monta(); mede(); alvo.decode().catch(() => {}).then(mede); calmo ? fim() : toca(); }
-  $('#lupa').onclick = () => { corpo.classList.remove('semBusca'); $('#q').focus({ preventScroll: true }); };
 }
 
 // ---------- palco: cada produto com o seu jeito de mexer

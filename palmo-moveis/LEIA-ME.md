@@ -1,0 +1,11 @@
+# Palmo Móveis (nome provisório)
+- `site/`: o que vai ao ar. Nome, WhatsApp, móveis, medidas, preços e cores em `site/dados.js` (tudo de exemplo).
+- `fonte/app.js` é a página; `fonte/sala3d.js` é a sala em 3D (three), que só carrega quando a pessoa chega perto dela.
+- Montar: nesta pasta `fonte`, `npm i three esbuild` e `sh monta.sh`.
+- Imagens feitas por código no Blender (`pip install bpy pillow numpy`), sem créditos:
+  - `pecas.py`: os 12 móveis, em metros. `fotos.py`: fotos de estúdio. `sala.py`: a sala da abertura (etapas e fotos finais, dia e noite). `filme.py`: junta as etapas no filme em que os móveis caem no lugar. `guarda.py`: converte para WebP.
+  - `exporta3d.py`: os mesmos móveis em GLB para a sala em 3D e para a realidade aumentada.
+- Móvel novo: função em `pecas.py` + `FAZ`, linha em `fotos.py` e em `site/dados.js`, depois fotos e GLB.
+- Regras do "cabe ou não cabe" (`julga` em `sala3d.js`): 40 cm entre sofá e mesa de centro, 60 cm ao redor da cama e na frente do guarda-roupa, 90 cm em volta da mesa de jantar.
+- Trocar imagem com o mesmo nome: o navegador guarda por 1 dia.
+- Antes de lançar: dados reais, tirar o `noindex` do `index.html` e pôr `exemplo: false` em `dados.js`.

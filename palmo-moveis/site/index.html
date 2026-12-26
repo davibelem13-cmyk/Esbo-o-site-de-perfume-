@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palmo Móveis | Móveis na medida da sua casa</title>
+<meta name="description" content="Diga o tamanho da sua sala, coloque os móveis em 3D e veja se cabem antes de comprar.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a9bcc6">
+<meta property="og:title" content="Palmo Móveis">
+<meta property="og:description" content="Monte a sua sala em 3D e veja se o móvel cabe antes de comprar.">
+<meta property="og:image" content="https://palmo-moveis.vercel.app/assets/previa.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="preload" href="assets/mona.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pula" href="#monte">Ir para a sala em 3D</a>
+<header id="topo">
+  <a class="logo" href="#inicio" aria-label="Palmo Móveis, início">palmo<i aria-hidden="true"></i></a>
+  <nav aria-label="Principal"><a href="#monte">Monte sua sala</a><a href="#moveis">Móveis</a><a href="#contato">Contato</a></nav>
+  <button id="abre-pedido" type="button">Pedido <b id="conta">0</b></button>
+</header>
+<main>
+<section id="inicio" aria-label="Apresentação">
+  <div class="palco" id="palco">
+    <img id="fundo-a" alt="Sala com sofá, mesa de centro, poltrona e luminária" decoding="async">
+    <img id="fundo-b" alt="" decoding="async" hidden>
+    <video id="filme" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <div id="pontos"></div>
+  </div>
+  <div class="frase"><h1>Móveis na medida da sua casa</h1><p>Diga o tamanho do cômodo, coloque os móveis e veja se cabem.</p></div>
+  <div class="mexe" id="mexe"><div class="tintas" role="group" aria-label="Cor do sofá" id="cor-sofa"></div><a class="botao" href="#monte">Montar minha sala</a><button type="button" id="luz" aria-pressed="false">Acender a luz</button></div>
+</section>
+
+<section id="monte" aria-labelledby="t-monte">
+  <div class="cab"><h2 id="t-monte">Monte a sua sala</h2><p>Arraste os móveis. As medidas são as de verdade.</p></div>
+  <div class="oficina">
+    <div class="cena" id="cena">
+      <canvas id="tela" tabindex="0" aria-label="Cômodo em 3D. Arraste os móveis para mudar de lugar."></canvas>
+      <div id="cotas" aria-hidden="true"></div>
+      <p id="espera">Abrindo a sala em 3D…</p>
+      <button type="button" id="entrar" class="vidro">Entrar na sala</button>
+      <div id="peca-sel" hidden><strong id="sel-nome"></strong><div class="tintas" id="sel-cores" role="group" aria-label="Cor do móvel"></div><button type="button" id="gira">Girar</button><button type="button" id="tira">Tirar</button></div>
+    </div>
+    <div class="painel">
+      <p id="veredito" role="status" aria-live="polite"></p>
+      <div class="medidas">
+        <label>Largura <output id="v-larg"></output><input type="range" id="larg" min="2.4" max="7" step=".1"></label>
+        <label>Comprimento <output id="v-comp"></output><input type="range" id="comp" min="2.4" max="7" step=".1"></label>
+      </div>
+      <div class="prontos" role="group" aria-label="Começar por um cômodo pronto" id="prontos"></div>
+      <h3>Colocar um móvel</h3>
+      <div class="bandeja" id="bandeja"></div>
+      <div class="soma"><span id="soma"></span><button type="button" class="botao" id="pede-sala">Pedir estes móveis</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="moveis" aria-labelledby="t-moveis">
+  <div class="cab"><h2 id="t-moveis">Os móveis</h2><div class="filtro" id="filtro" role="group" aria-label="Ambiente"></div></div>
+  <div class="grade" id="grade"></div>
+</section>
+
+<section id="contato" aria-labelledby="t-contato">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/sala/cel-vinho-noite.webp"><img src="assets/sala/pc-vinho-noite.webp" alt="A mesma sala à noite, só com a luminária acesa" loading="lazy"></picture>
+  <div class="fala"><h2 id="t-contato">Ficou com dúvida na medida?</h2><p>Mande o tamanho do cômodo e uma foto. A gente ajuda a escolher.</p><a class="botao claro" id="fale" target="_blank" rel="noopener">Fale conosco</a></div>
+  <footer><span>Palmo Móveis</span><small id="aviso"></small></footer>
+</section>
+</main>
+
+<dialog id="ficha" aria-labelledby="f-nome">
+  <button type="button" class="fecha" aria-label="Fechar">×</button>
+  <div class="f-foto"><img id="f-img" alt=""><canvas id="f-tela" hidden aria-label="Móvel em 3D, arraste para girar"></canvas><button type="button" class="vidro" id="f-gira">Girar em 3D</button></div>
+  <div class="f-texto">
+    <h2 id="f-nome"></h2><p class="preco" id="f-preco"></p><p id="f-desc"></p>
+    <div class="tintas grandes" id="f-cores" role="group" aria-label="Acabamento"></div><p id="f-cor"></p>
+    <dl id="f-med"></dl>
+    <div class="porta"><label for="f-porta">Passa na sua porta? <output id="v-porta"></output></label><input type="range" id="f-porta" min="60" max="100" step="1" value="80"><p id="f-passa" role="status"></p></div>
+    <div class="acoes"><button type="button" class="botao" id="f-pede">Adicionar ao pedido</button><button type="button" class="botao leve" id="f-sala">Testar na minha sala</button><button type="button" class="botao leve" id="f-ar" hidden>Ver na minha casa pela câmera</button></div>
+  </div>
+</dialog>
+<dialog id="pedido" aria-labelledby="p-tit">
+  <button type="button" class="fecha" aria-label="Fechar">×</button>
+  <h2 id="p-tit">Seu pedido</h2><ul id="p-lista"></ul><p id="p-total"></p>
+  <button type="button" class="botao" id="p-envia">Enviar pedido</button><p id="p-nota">A loja confirma preço, prazo e entrega na conversa.</p>
+</dialog>
+<p id="recado" role="status" aria-live="polite"></p>
+<script src="dados.js"></script><script src="app.js" defer></script>
+</body>
+</html>

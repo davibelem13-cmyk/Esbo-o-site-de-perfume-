@@ -19,8 +19,9 @@
     g.font = '900 ' + tam + 'px Montserrat'; if ('letterSpacing' in g) g.letterSpacing = -tam * .03 + 'px'; g.fillStyle = v.letra; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillText(t, W / 2 + dx, larga ? H * .15 + tam * .72 : Math.max(H * .105, 72) + tam * .74);
   }
-  function chao(g, b, cor, forca) {
-    g.save(); g.translate(b.x + b.w / 2, b.y + b.h * .885); g.scale(1, .13);
+  var CHAO = { taca: .902, shake: .885, pote: .757 };   // altura da base de cada produto na imagem
+  function chao(g, b, p, forca) {
+    g.save(); g.translate(b.x + b.w / 2, b.y + b.h * CHAO[p]); g.scale(1, .13);
     var r = b.w * .4, d = g.createRadialGradient(0, 0, r * .2, 0, 0, r); d.addColorStop(0, 'rgba(70,20,0,' + .34 * forca + ')'); d.addColorStop(1, 'rgba(70,20,0,0)');
     g.fillStyle = d; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore();
   }
@@ -41,7 +42,7 @@
     if (prontos[v.id]) {
       b = caixaDe(W, H, v.id); var pt = tt - (antes || tt < .4 ? .22 : .22), pu = null;
       if (pulo != null) { var d = t - pulo; if (d < .5) { pu = [99.5, -Math.sin(d / .5 * Math.PI) * H * .07]; mais = true; } else if (d < 1.4) { pu = [pt - (d - .5), 0]; mais = true; } else pulo = null; }
-      if (v.id !== 'picoles') chao(g, b, v.cor, Math.min(1, Math.max(0, pt / .4)));
+      if (v.id !== 'picoles') chao(g, b, v.id, Math.min(1, Math.max(0, pt / .4)));
       if (pt > 0) S.desenhar(g, v.id, pt, b.x + puxo, b.y, b.w, b.h, puxo / W * .35, pu);
       if (pt < S.duracao(v.id) + .4) mais = true;
     } else mais = true;

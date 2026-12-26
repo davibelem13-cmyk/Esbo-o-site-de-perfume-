@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Friozim Sorveteria: cardápio</title>
+<title>Qbombom Sorvetes: cardápio</title>
 <meta name="description" content="Sorvete na bola, picolé, milkshake e pote. Monte o seu e peça da mesa.">
-<meta property="og:title" content="Friozim Sorveteria">
+<meta property="og:title" content="Qbombom Sorvetes">
 <meta property="og:description" content="Sorvete na bola, picolé, milkshake e pote. Monte o seu e peça da mesa.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://friozim.vercel.app/assets/previa-2.jpg">
-<meta name="theme-color" content="#1746d1">
-<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fontes/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:image" content="https://qbombom.vercel.app/assets/previa-3.jpg">
+<meta name="theme-color" content="#ffcc01">
+<link rel="icon" href="/assets/logo/icone.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fontes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css">
 </head>
 <body class="abrindo">
 <a class="so-leitor" href="#cardapio">Ir para o cardápio</a>
 
 <header class="topo" id="topo">
-  <a class="topo-nome" id="topo-nome" href="#inicio">Friozim</a>
+  <a class="topo-nome" id="topo-nome" href="#inicio"><img src="/assets/logo/qbombom-reta.svg" alt="Qbombom Sorvetes, início" width="161" height="33"></a>
   <span class="topo-mesa" id="topo-mesa" hidden></span>
 </header>
 
@@ -57,19 +57,19 @@
 </section>
 
 <footer class="rodape">
-  <p class="rodape-nome" id="rodape-nome">Friozim</p>
+  <img src="/assets/logo/qbombom.svg" alt="Qbombom Sorvetes" width="190" height="65">
   <a href="/painel">Entrar no caixa</a>
 </footer>
 </div>
 
-<section class="tela monta t-azul" id="monte" aria-labelledby="monte-tit" hidden>
+<section class="tela monta t-sol" id="monte" aria-labelledby="monte-tit" hidden>
   <div class="monta-cab"><h2 id="monte-tit">Vai empilhando</h2><p class="monta-texto" aria-live="polite"></p></div>
   <div class="monta-palco"><canvas role="img"></canvas><button type="button" class="monta-limpa" hidden>Esvaziar</button></div>
   <div class="sabores"></div>
   <div class="monta-pe"><button type="button" class="btn monta-sorte">Sortear</button><button type="button" class="btn btn-vermelho monta-ok" disabled>Escolha um sabor</button></div>
 </section>
 
-<section class="tela monta t-ceu" id="pote" aria-labelledby="pote-tit" hidden>
+<section class="tela monta t-creme" id="pote" aria-labelledby="pote-tit" hidden>
   <div class="monta-cab"><h2 id="pote-tit">Encha o pote</h2><p class="monta-texto" aria-live="polite"></p></div>
   <div class="tamanhos" id="tamanhos" role="group" aria-label="Tamanho do pote"></div>
   <div class="monta-palco"><canvas role="img"></canvas><button type="button" class="monta-limpa" hidden>Esvaziar</button></div>
@@ -142,6 +142,7 @@
 
 <script src="/config.js"></script>
 <script src="/sorvete.js"></script>
+<script src="/logo.js"></script>
 <script src="/vitrine.js"></script>
 <script src="/app.js"></script>
 </body>

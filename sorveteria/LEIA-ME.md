@@ -1,4 +1,4 @@
-# Sorveteria (nome provisório: Friozim)
+# Qbombom Sorvetes
 
 Cardápio de mesa: o cliente lê o QR Code da mesa, pede pelo celular, o pedido aparece no painel do caixa com o número da mesa e o cliente paga e retira no caixa. Sem entrega e sem endereço.
 
@@ -8,7 +8,8 @@ Cardápio de mesa: o cliente lê o QR Code da mesa, pede pelo celular, o pedido 
   - `app.js`: telas (Início, Copinho, Picolés, Shakes, Potes) pelo menu fixo, filtros, ficha do produto, sacola, pedido e acompanhamento.
   - `painel/`: Pedidos, Caixa, Cardápio e Mesas (QR Codes e placas para imprimir).
 - `banco/sorveteria.sql`: tabelas `sorv_*` no Supabase `sites-lojas`. Preço é sempre calculado no banco.
-- `fonte/`: modelos e fotos dos produtos, feitos no Blender (`pip install bpy`). `cenas.py` e `fotos.py` geram, `guarda.py` converte para WebP (pastas `vitrine-2`, `monte-2` e `fotos-2`).
+  - `logo.js` e `assets/logo/`: a logo em vetor, sem fundo (gerada por `fonte/logo.py` a partir das imagens em `fonte/logo/`). Cores: vermelho #fe0000 e amarelo #ffcc01.
+- `fonte/`: modelos e fotos dos produtos, feitos no Blender (`pip install bpy`). `cenas.py` e `fotos.py` geram, `guarda.py` converte para WebP (pastas `vitrine-3`, `monte-3` e `fotos-3`).
 
-Exemplos a trocar: nome, preços, sabores, descrições, 12 mesas e o login provisório do painel.
+Exemplos a trocar: preços, sabores, descrições, 12 mesas e o login provisório do painel.
 Tirar o `noindex` do `index.html` quando virar cliente. Ao trocar imagem em `/assets`, mudar o nome do arquivo.

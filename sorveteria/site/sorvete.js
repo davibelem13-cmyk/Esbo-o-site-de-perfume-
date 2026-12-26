@@ -17,7 +17,7 @@
     i.pronta = new Promise(function (ok) { i.onload = function () { (i.decode ? i.decode().catch(function () {}) : Promise.resolve()).then(ok); }; i.onerror = ok; });
     i.src = src; imgs[src] = i; return i;
   }
-  function peca(p, tipo, k) { return img('/assets/vitrine-2/' + p + '-' + tipo + k + '.webp'); }
+  function peca(p, tipo, k) { return img('/assets/vitrine-3/' + p + '-' + tipo + k + '.webp'); }
   function carregar(p) {
     var l = PARTES[p].map(function (_, k) { return peca(p, 'e', k).pronta; });
     PARTES[p].forEach(function (x, k) { if (k && x[1] === 'cai') l.push(peca(p, 'p', k).pronta); });

@@ -14,14 +14,14 @@
     return { x: (W - w) / 2 + (larga ? W * .06 : 0), y: pe - h * S.PE[p], w: w, h: h };
   }
   function letreiro(g, W, H, v, dx) {
-    var larga = W > 820, t = v.titulo; g.font = '100px Shrikhand';
+    var larga = W > 820, t = v.titulo; g.font = '900 100px Montserrat'; if ('letterSpacing' in g) g.letterSpacing = '-5px';
     var m = g.measureText(t).width, tam = Math.min((larga ? W * .86 : W * .92) / m * 100, H * (larga ? .42 : .2));
-    g.font = tam + 'px Shrikhand'; g.fillStyle = v.tinta; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.fillText(t, W / 2 + dx, larga ? H * .15 + tam * .72 : H * .105 + tam * .74);
+    g.font = '900 ' + tam + 'px Montserrat'; if ('letterSpacing' in g) g.letterSpacing = -tam * .05 + 'px'; g.fillStyle = v.letra; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillText(t, W / 2 + dx, larga ? H * .15 + tam * .72 : Math.max(H * .105, 72) + tam * .74);
   }
   function chao(g, b, cor, forca) {
     g.save(); g.translate(b.x + b.w / 2, b.y + b.h * .885); g.scale(1, .13);
-    var r = b.w * .4, d = g.createRadialGradient(0, 0, r * .2, 0, 0, r); d.addColorStop(0, 'rgba(5,15,70,' + .34 * forca + ')'); d.addColorStop(1, 'rgba(5,15,70,0)');
+    var r = b.w * .4, d = g.createRadialGradient(0, 0, r * .2, 0, 0, r); d.addColorStop(0, 'rgba(70,20,0,' + .34 * forca + ')'); d.addColorStop(1, 'rgba(70,20,0,0)');
     g.fillStyle = d; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore();
   }
   function fundo(g, W, H, v, dx) { g.fillStyle = v.cor; g.fillRect(0, 0, W, H); if (fonte) letreiro(g, W, H, v, dx || 0); }
@@ -54,7 +54,7 @@
   // ---------- texto e bolinhas ----------
   function texto() {
     var v = V[atual];
-    sec.style.setProperty('--tinta', v.tinta); sec.style.setProperty('--cor', v.cor);
+    sec.style.setProperty('--tinta', v.tinta); sec.style.setProperty('--cor', v.cor); sec.style.setProperty('--bt', v.bt[0]); sec.style.setProperty('--btt', v.bt[1]);
     document.body.dataset.vit = v.id;
     $('#vit-nome').textContent = v.titulo; $('#vit-texto').textContent = v.texto;
     var b = $('#vit-botao'); b.textContent = v.botao; b.href = '#' + v.alvo;
@@ -89,12 +89,30 @@
   window.addEventListener('resize', pede);
 
   // ---------- abertura ----------
-  // três sorvetes se montam depressa, um escorrendo por cima do outro, e o nome aparece
-  var BOLAS = ['morango', 'creme', 'ceu-azul'].map(function (n) { return S.img('/assets/monte-2/' + n + '.webp'); });
+  // três sorvetes se montam depressa, um escorrendo por cima do outro, e a logo se monta no fim
+  var L = window.LOGO, LETRAS = L.p.filter(function (p) { return p.t === 'letra'; });
+  L.p.forEach(function (p) { p.d = new Path2D(p.d); });
+  function peca(g, p) { g.fillStyle = p.c; g.fill(p.d, 'evenodd'); }
+  function mola(a, f, q) { return a <= 0 ? 0 : 1 - Math.exp(-q * a) * Math.cos(f * a); }
+  // a logo se monta: o Q rola até o lugar, o palito espeta, as letras pulam e o arco amarelo corre em volta
+  function logo(g, W, H, t) {
+    var s = Math.min(W * .88 / L.W, H * .5 / L.H, 1), cx = L.W * .5, cy = L.H * .5;
+    g.save(); g.translate(W / 2, H * .48); g.scale(s, s); g.translate(-cx, -cy);
+    L.p.forEach(function (p) {
+      var mx = p.x + p.w / 2, my = p.y + p.h / 2, a, e;
+      g.save();
+      if (p.t === 'q') { e = 1 - Math.pow(1 - Math.min(1, t / .55), 3); g.translate(-(1 - e) * (W / s) * .8, 0); g.translate(mx, my); g.rotate(-(1 - e) * 7); g.translate(-mx, -my); peca(g, p); }
+      else if (p.t === 'palito') { a = t - .5; if (a > 0) { e = Math.min(1, a / .2); g.translate(-(1 - e * e) * 210, -(1 - e * e) * 230); g.translate(p.x, p.y); g.rotate(e < 1 ? 0 : Math.exp(-8 * (a - .2)) * Math.sin(30 * (a - .2)) * .16); g.translate(-p.x, -p.y); peca(g, p); } }
+      else if (p.t === 'letra') { a = t - .42 - LETRAS.indexOf(p) * .07; if (a > 0) { e = mola(a, 15, 8); g.translate(mx, p.y + p.h); g.scale(1, Math.max(.02, e)); g.translate(-mx, -(p.y + p.h)); peca(g, p); } }
+      else if (p.t === 'arco') { a = Math.min(1, Math.max(0, (t - .85) / .7)); if (a > 0) { e = a * a * (3 - 2 * a); g.beginPath(); g.moveTo(cx, cy); g.ellipse(cx, cy, L.W, L.H * 2, 0, -2.75, -2.75 + e * 5.6); g.closePath(); g.clip(); peca(g, p); } }
+      else { a = t - 1.25; if (a > 0) { g.globalAlpha = Math.min(1, a / .3); peca(g, p); } }
+      g.restore();
+    });
+    g.restore();
+  }
   function fazAbertura(rapidez, fim) {
-    var ini = agora(), cenas = [[0, 'taca', 0, 1.62], [1.72, 'shake', 1, 1.62], [3.42, 'picoles', 2, 1.62], [4.75, null, 0, 1]], NOME = 5.05, FIM = 7.1, acabou = false;
-    var az = V[0].cor;
-    function cor(i) { return i < 3 ? V[i].cor : az; }
+    var ini = agora(), cenas = [[0, 'taca', 0, 1.62], [1.72, 'shake', 1, 1.62], [3.42, 'picoles', 2, 1.62], [4.75, null, 0, 1]], NOME = 5.05, FIM = 7.75, acabou = false;
+    function cor(i) { return ['#ffcc01', '#e60a0e', '#ffe89a', '#ffffff'][i]; }
     var f = function (g, W, H, t) {
       t -= ini; var i = 0, k; for (k = 0; k < cenas.length; k++) if (t >= cenas[k][0]) i = k;
       g.fillStyle = cor(i ? i - 1 : 0); g.fillRect(0, 0, W, H);
@@ -106,21 +124,8 @@
       var u = i ? Math.min(1, (t - cenas[i][0]) / .55) : 1;
       g.save(); if (i) { S.calda(g, W, H, u * u * (3 - 2 * u), i + 3); g.clip(); g.fillStyle = cor(i); g.fillRect(0, 0, W, H); }
       produto(cenas[i], t - cenas[i][0]); g.restore();
-      if (t > NOME) {
-        // três bolas caem e o nome pula, letra por letra
-        var n = C.nome, tam; g.font = '100px Shrikhand'; tam = Math.min(W * .84 / g.measureText(n).width * 100, H * .34); g.font = tam + 'px Shrikhand';
-        var x = (W - g.measureText(n).width) / 2, y = H * .62; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-        for (k = 0; k < n.length; k++) {
-          var a = t - NOME - k * .055, larg = g.measureText(n.slice(0, k + 1)).width - g.measureText(n.slice(0, k)).width, e = 1 - Math.exp(-9 * Math.max(0, a)) * Math.cos(15 * Math.max(0, a));
-          if (a > 0) { g.save(); g.translate(x + larg / 2, y); g.scale(1, Math.max(.02, e)); g.fillStyle = '#fff'; g.fillText(n[k], -larg / 2, 0); g.restore(); }
-          x += larg;
-        }
-        [['morango', -.86, 0], ['creme', .86, .1], ['ceu-azul', 0, .26]].forEach(function (c, j) {
-          var a = t - NOME - .3 - c[2], im = BOLAS[j]; if (a < 0 || !im.naturalWidth) return;
-          var lb = Math.min(W * .3, H * .2), ab = lb * im.naturalHeight / im.naturalWidth, q = Math.min(1, a / .34), base = y - tam * .8 - (j === 2 ? ab * .7 : 0), am = S.amasso([[.34, .16]], a);
-          g.save(); g.translate(W / 2 + c[1] * lb * .5, base - (1 - q * q) * H * .8); g.scale(1 + am * .7, 1 - am); g.drawImage(im, -lb / 2, -ab, lb, ab); g.restore();
-        });
-      }
+      if (t > NOME) logo(g, W, H, t - NOME);
+      if (t > FIM - .5) { u = Math.min(1, (t - FIM + .5) / .48); g.save(); S.calda(g, W, H, u * u * (3 - 2 * u), 9); g.fillStyle = V[0].cor; g.fill(); g.restore(); }   // escorre para a primeira cena
       if (t >= FIM && !acabou) { acabou = true; fim(); }
       return t < FIM;
     };
@@ -131,7 +136,7 @@
   window.VITRINE = {
     iniciar: function (semAbertura) {
       texto();
-      var f = document.fonts && document.fonts.load ? document.fonts.load('100px Shrikhand', 'Friozim ãçé').then(function () { fonte = true; pede(); }) : Promise.resolve(fonte = true);
+      var f = document.fonts && document.fonts.load ? document.fonts.load('900 100px Montserrat', 'Picolé ãçé').then(function () { fonte = true; pede(); }) : Promise.resolve(fonte = true);
       if (semAbertura) { document.body.classList.remove('abrindo'); carrega(0).then(comeca); return; }
       var tudo = Promise.all([f, carrega(0), carrega(1), carrega(2)]), cansou = new Promise(function (ok) { setTimeout(ok, 6000, 'cansou'); });
       Promise.race([tudo, cansou]).then(function (r) {

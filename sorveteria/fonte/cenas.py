@@ -1,8 +1,8 @@
 """Vitrine: cada produto em partes. Gera, por parte k: etapa-k.png (tudo até k) e peca-k.png (só k, para cair).
 uso: python3 cenas.py PASTA [produto] [largura]"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pecas import *
-VM,BR,AZ='#e3182d','#ffffff','#1746d1'
-def conf(): return [plast(VM),plast(BR),plast(AZ)]
+VM,BR,AM='#ea0c10','#ffffff','#ffc800'   # vermelho e amarelo da logo
+def conf(): return [plast(VM),plast(BR),plast(AM)]
 CHOC=lambda: mat('choc','#4a1c0d',.2,verniz=.75,gran=.18,esc=1.6)
 def listrado(r1,r2,h,a,b,n=12,seg=96):
     return torno('copo',[(r1-.2,0),(r1,.06),(r2,h),(r2+.2,h+.05),(r2+.26,h+.24),(r2+.05,h+.34),(r2-.16,h+.2),(r1,.4)],a,seg,(n,b))
@@ -13,13 +13,13 @@ def taca():
     P.append([listrado(2.6,3.95,6,plast(VM),plast(BR))])
     A=bola('a',2.8,massa('#e8415a',('#a30d22',2.6,.35)),1); A.location=(-1.65,-.6,7.15); P.append([A])
     B=bola('b',2.8,massa('#fff0cf',('#5a3a1a',7,.04)),2); B.location=(1.75,-.35,7.25); P.append([B])
-    C=bola('c',2.8,massa('#45b1f0'),3); C.location=(0,.15,10.55); P.append([C])
+    C=bola('c',2.8,massa('#7a4024'),3); C.location=(0,.15,10.55); P.append([C])
     P.append([calda('cal',C,CHOC(),1.02)])
     P.append([confeitos('cf',C,conf(),70,phmax=.95,desl=1.085)])
     w=biscoito('w',.55,8.4,mat('bis','#d9953f',.6,gran=.5,esc=5,var=.2)); w.location=(2.3,1.7,7.2); w.rotation_euler=(-.12,.42,0)
     c=cereja('ce',1,mat('cer','#d3051f',.1,.15,verniz=1),mat('cabo','#6d8a2a',.5)); c.location=(0,0,13.75)
     P.append([w]); P.append([c]); return P
-def shake(cor='#ff8fb0',cald=None,topo=True,canu=(AZ,BR),conf_=True,extra=None):
+def shake(cor='#ff8fb0',cald=None,topo=True,canu=(AM,BR),conf_=True,extra=None):
     camera((0,0,9.6),66,17,92)
     P=[]; vid=mat('vidro','#ffffff',.02,trans=1,ior=1.2)
     perf=[(0,0),(2.5,0),(2.55,.2),(2.2,.5),(.75,.95),(.7,1.5),(1.5,2.3),(2.15,3.6),(2.55,6),(2.95,9.4),(3.1,10.6),(3.02,10.72),(2.9,10.6),(2.75,9.4),(2.35,6),(1.95,3.7),(1.3,2.55),(0,2.2)]
@@ -59,7 +59,7 @@ def banho(m,cob,z0=2.6,cast=None,inf=.16):
         if cast: r.append(castanhas_pic('cs',cast(),95,z0+.9,inf=inf+.05))
         return r
     return f
-def foguete(): return [pal(),pic_corpo('p1',gelo(AZ),0,3),pic_corpo('p2',gelo('#f4f8ff'),2.98,5.75),pic_corpo('p3',gelo(VM),5.73,PH)]
+def foguete(): return [pal(),pic_corpo('p1',gelo(AM),0,3),pic_corpo('p2',gelo('#f4f8ff'),2.98,5.75),pic_corpo('p3',gelo(VM),5.73,PH)]
 CAS=lambda: mat('cst','#e0a95c',.6); CB=lambda: mat('cbr','#fff3dd',.22,.2,verniz=.6,gran=.15,esc=1.6)
 PICOLES={'foguete':foguete,
  'morango':simples(lambda:gelo('#ee2b48',('#8d0a1e',3.2,.3))),'limao':simples(lambda:gelo('#b8e04a')),'uva':simples(lambda:gelo('#6b2a9c')),
@@ -74,14 +74,14 @@ def picoles():
 def rotulo(txt,tam,m,loc,rot=(math.pi/2,0,0)):
     pass
 def pote_vazio(k=1,a=None,b=None):
-    return torno('pt',[(3.7*k,0),(3.95*k,.08),(4.02*k,1.2*k),(4.55*k,5.4*k),(4.73*k,5.45*k),(4.78*k,5.75*k),(4.63*k,5.85*k),(4.48*k,5.7*k),(3.8*k,.4)],a or plast(BR),144,(12,b or plast(AZ)))
+    return torno('pt',[(3.7*k,0),(3.95*k,.08),(4.02*k,1.2*k),(4.55*k,5.4*k),(4.73*k,5.45*k),(4.78*k,5.75*k),(4.63*k,5.85*k),(4.48*k,5.7*k),(3.8*k,.4)],a or plast(VM),144,(12,b or plast(AM)))
 def pote():
     camera((0,0,5.7),64,24,94); P=[]
-    tampa=torno('tp',[(0,.5),(4.6,.5),(4.85,.42),(4.9,.2),(4.9,-.35),(4.75,-.4),(4.7,.2),(0,.3)],mat('tpm',VM,.35,verniz=.3),128); tampa.location=(3.6,3.9,4.7); tampa.rotation_euler=(1.2,-.3,0)
+    tampa=torno('tp',[(0,.5),(4.6,.5),(4.85,.42),(4.9,.2),(4.9,-.35),(4.75,-.4),(4.7,.2),(0,.3)],mat('tpm',AM,.35,verniz=.3),128); tampa.location=(3.6,3.9,4.7); tampa.rotation_euler=(1.2,-.3,0)
     P.append([tampa]); P.append([pote_vazio()])
-    for k,(c,p,x,y,z,s) in enumerate([('#6b3420',None,0,1.5,6.7,12),('#e8415a',('#a30d22',2.6,.35),-2.15,-.9,5.8,11),('#fff0cf',('#5a3a1a',7,.04),2.2,-.8,5.85,13)]):
+    for k,(c,p,x,y,z,s) in enumerate([('#6b3420',None,0,1.5,6.7,12),('#ffbf2e',('#2b1a10',3,.12),-2.15,-.9,5.8,11),('#fff0cf',('#5a3a1a',7,.04),2.2,-.8,5.85,13)]):
         o=bola('m%d'%k,3.0,massa(c,p),s); o.location=(x,y,z); P.append([o])
-    o=bola('top',2.5,massa('#45b1f0'),17); o.location=(0,-.3,9.0); P.append([o])
+    o=bola('top',2.5,massa('#e8415a',('#a30d22',2.6,.35)),17); o.location=(0,-.3,9.0); P.append([o])
     # casquinha espetada
     seg=72; vs=[]; nv=50
     for j in range(nv):

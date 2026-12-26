@@ -3,9 +3,8 @@
   var C = window.CONFIG, API = C.supabaseUrl, KEY = C.supabaseKey, BUCKET = 'sorv-fotos', $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function reais(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
-  function foto(u) { return /^(\/assets\/|https:\/\/)/.test(u || '') ? u : '/assets/icone.svg'; }
+  function foto(u) { return /^(\/assets\/|https:\/\/)/.test(u || '') ? u : '/assets/logo/icone.svg'; }
   var tA; function aviso(t, ruim) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('ruim', !!ruim); a.classList.add('ver'); clearTimeout(tA); tA = setTimeout(function () { a.classList.remove('ver'); }, 2800); }
-  $('#cab-nome').textContent = C.nome;
 
   // ---------- sessão ----------
   var sessao = null, renova = null;
@@ -99,7 +98,7 @@
   var prods = [], sabs = [], edita = null, fotoNova = null;
   function carregarCardapio() { return Promise.all([api('/rest/v1/sorv_produtos?select=*&order=ordem,nome'), api('/rest/v1/sorv_sabores?select=*&order=ordem')]).then(function (r) { prods = r[0]; sabs = r[1]; desenharCardapio(); }).catch(tratarErro); }
   function desenharCardapio() {
-    $('#sab').innerHTML = sabs.map(function (s) { return '<button type="button" data-sab="' + s.id + '" aria-pressed="' + s.disponivel + '"><img src="/assets/monte-2/' + s.id + '.webp" alt="" width="52" height="48">' + esc(s.nome) + '<small>' + (s.disponivel ? 'tem' : 'acabou') + '</small></button>'; }).join('');
+    $('#sab').innerHTML = sabs.map(function (s) { return '<button type="button" data-sab="' + s.id + '" aria-pressed="' + s.disponivel + '"><img src="/assets/monte-3/' + s.id + '.webp" alt="" width="52" height="48">' + esc(s.nome) + '<small>' + (s.disponivel ? 'tem' : 'acabou') + '</small></button>'; }).join('');
     var q = $('#busca').value.trim().toLowerCase(), cats = []; prods.forEach(function (p) { if (cats.indexOf(p.categoria) < 0) cats.push(p.categoria); });
     $('#lista').innerHTML = cats.map(function (c) {
       var l = prods.filter(function (p) { return p.categoria === c && (!q || (p.nome + ' ' + c + ' ' + (p.linha || '')).toLowerCase().indexOf(q) >= 0); }); if (!l.length) return '';
@@ -148,7 +147,7 @@
   function carregarMesas() { return api('/rest/v1/sorv_mesas?select=*&order=numero').then(function (l) { mesas = l; desenharMesas(); }).catch(tratarErro); }
   function desenharMesas() {
     $('#mesas').innerHTML = mesas.map(function (m) { return '<article data-m="' + m.numero + '" class="' + (m.ativa ? '' : 'fora') + '"><h3>Mesa ' + m.numero + '</h3><div class="qr">' + qr(m) + '</div><a class="btn-sec" href="' + link(m) + '" target="_blank" rel="noopener">Abrir como cliente</a><button type="button" class="btn-sec" data-novo>Trocar o QR</button><button type="button" class="btn-sec" data-liga>' + (m.ativa ? 'Desligar mesa' : 'Ligar mesa') + '</button></article>'; }).join('');
-    $('#placas').innerHTML = mesas.filter(function (m) { return m.ativa; }).map(function (m) { return '<div class="placa"><p class="pl-nome">' + esc(C.nome) + '</p><p class="pl-cha">Peça daqui mesmo</p><div class="qr">' + qr(m) + '</div><p class="pl-como">Aponte a câmera do celular</p><p class="pl-mesa">Mesa ' + m.numero + '</p></div>'; }).join('');
+    $('#placas').innerHTML = mesas.filter(function (m) { return m.ativa; }).map(function (m) { return '<div class="placa"><img class="pl-logo" src="/assets/logo/qbombom.svg" alt=""><p class="pl-cha">Peça daqui mesmo</p><div class="qr">' + qr(m) + '</div><p class="pl-como">Aponte a câmera do celular</p><p class="pl-mesa">Mesa ' + m.numero + '</p></div>'; }).join('');
   }
   function codigo() { var a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(8)); return [].map.call(r, function (x) { return a[x % a.length]; }).join(''); }
   $('#mesas').addEventListener('click', function (e) {

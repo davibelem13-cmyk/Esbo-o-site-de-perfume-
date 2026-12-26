@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Friozim Sorveteria: cardápio</title>
+<meta name="description" content="Sorvete na bola, picolé, milkshake e pote. Monte o seu e peça da mesa.">
+<meta property="og:title" content="Friozim Sorveteria">
+<meta property="og:description" content="Sorvete na bola, picolé, milkshake e pote. Monte o seu e peça da mesa.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://friozim.vercel.app/assets/previa-1.jpg">
+<meta name="theme-color" content="#1746d1">
+<link rel="icon" href="/assets/icone.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fontes/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body class="abrindo">
+<a class="so-leitor" href="#cardapio">Ir para o cardápio</a>
+
+<header class="topo" id="topo">
+  <a class="topo-nome" id="topo-nome" href="#vitrine">Friozim</a>
+  <span class="topo-mesa" id="topo-mesa" hidden></span>
+</header>
+
+<section class="vitrine" id="vitrine" tabindex="-1" aria-roledescription="carrossel" aria-label="Nossos sorvetes">
+  <canvas id="vit-tela" aria-hidden="true"></canvas>
+  <div class="vit-pe">
+    <div class="vit-copy" id="vit-copy" aria-live="polite">
+      <h1 class="so-leitor" id="vit-nome"></h1>
+      <p id="vit-texto"></p>
+      <a class="btn vit-btn" id="vit-botao" href="#monte"></a>
+    </div>
+    <div class="vit-passa">
+      <button type="button" class="seta" id="vit-ant" aria-label="Sorvete anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div class="pontos" id="vit-pontos"></div>
+      <button type="button" class="seta" id="vit-prox" aria-label="Próximo sorvete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <button type="button" class="pular" id="pular">Pular</button>
+</section>
+
+<nav class="trilho" id="trilho" aria-label="Partes do cardápio"></nav>
+
+<main id="cardapio">
+  <section class="monte" id="monte" aria-labelledby="monte-tit">
+    <div class="monte-palco">
+      <canvas id="monte-tela" role="img" aria-label="Seu copinho"></canvas>
+      <button type="button" class="monte-limpa" id="monte-limpa" hidden>Esvaziar</button>
+    </div>
+    <div class="monte-lado">
+      <h2 id="monte-tit">Vai empilhando</h2>
+      <p class="monte-texto" id="monte-texto">Toque nos sabores e veja o copinho crescer. Cabem até três bolas.</p>
+      <div class="sabores" id="sabores"></div>
+      <div class="monte-pe">
+        <button type="button" class="btn btn-sorte" id="monte-sorte">Escolhe por mim</button>
+        <button type="button" class="btn btn-vermelho" id="monte-add" disabled>Escolha um sabor</button>
+      </div>
+    </div>
+  </section>
+  <div id="categorias"><p class="carregando">Abrindo o freezer…</p></div>
+</main>
+
+<footer class="rodape">
+  <p class="rodape-nome" id="rodape-nome">Friozim</p>
+  <p id="rodape-frase">Peça da mesa, retire no caixa.</p>
+  <a href="/painel">Entrar no caixa</a>
+</footer>
+
+<button type="button" class="barra" id="barra" hidden><span class="barra-n" id="barra-n"></span><span id="barra-txt">Ver meu pedido</span><b id="barra-total"></b></button>
+<button type="button" class="barra acompanha" id="barra-status" hidden></button>
+
+<div class="fundo" id="fundo" hidden></div>
+
+<section class="folha" id="f-pedido" role="dialog" aria-modal="true" aria-labelledby="ped-tit" hidden>
+  <div class="folha-cab"><h2 id="ped-tit">Seu pedido</h2><button type="button" class="x" data-fecha aria-label="Fechar">✕</button></div>
+  <ul class="itens" id="itens"></ul>
+  <p class="soma"><span>Total</span><b id="soma"></b></p>
+  <form id="form" novalidate>
+    <div id="com-mesa">
+      <label>Seu nome<input name="nome" maxlength="40" autocomplete="given-name" placeholder="Pra gente te chamar"></label>
+      <label>Quer avisar alguma coisa?<input name="obs" maxlength="200" placeholder="Ex.: sem castanha, sou alérgico"></label>
+      <p class="erro" id="erro" role="alert"></p>
+      <button class="btn btn-vermelho largo" id="enviar" type="submit">Pedir</button>
+      <p class="nota" id="nota-paga"></p>
+    </div>
+    <div id="sem-mesa" class="sem-mesa">
+      <h3>Falta dizer a mesa</h3>
+      <p>Aponte a câmera do celular para o QR Code da sua mesa. O pedido continua guardado aqui.</p>
+      <p>Está de passagem? Mostre esta tela no caixa.</p>
+    </div>
+  </form>
+</section>
+
+<section class="folha" id="f-sabores" role="dialog" aria-modal="true" aria-labelledby="sab-tit" hidden>
+  <div class="folha-cab"><h2 id="sab-tit"></h2><button type="button" class="x" data-fecha aria-label="Fechar">✕</button></div>
+  <p class="sab-dica" id="sab-dica"></p>
+  <div class="sabores claro" id="sab-lista"></div>
+  <button type="button" class="btn btn-vermelho largo" id="sab-ok" disabled></button>
+</section>
+
+<section class="folha acomp" id="f-acomp" role="dialog" aria-modal="true" aria-labelledby="ac-tit" hidden>
+  <button type="button" class="x" data-fecha aria-label="Fechar">✕</button>
+  <p class="ac-senha">Pedido <b id="ac-num"></b><span id="ac-mesa"></span></p>
+  <div class="ac-bolas" id="ac-bolas" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h2 id="ac-tit" aria-live="assertive"></h2>
+  <p id="ac-txt"></p>
+  <p class="ac-total" id="ac-total"></p>
+  <button type="button" class="btn btn-branco largo" data-fecha id="ac-mais">Pedir mais alguma coisa</button>
+</section>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="/config.js"></script>
+<script src="/sorvete.js"></script>
+<script src="/vitrine.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

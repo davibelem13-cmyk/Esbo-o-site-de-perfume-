@@ -107,7 +107,7 @@ const texto = (m, tudo) => ' ' + limpo([m.nome, tudo ? m.texto : '', window.AMBI
 const cartao = m => {
   const bol = m.cores.filter(c => C[c][1]), abreF = () => ficha(m.id);
   return el('article', { className: 'item' }, el('button', { type: 'button', className: 'q', 'aria-label': `Ver ${m.nome}`, onclick: abreF }, el('img', { loading: 'lazy', decoding: 'async', width: 900, height: 900, alt: '', src: foto(m.id, m.cores[0]) })),
-    el('div', { className: 'i-t' }, el('strong', {}, m.nome), el('span', { className: 'bol', 'aria-label': m.precos ? '5 tamanhos' : `${bol.length} ${bol.length === 1 ? 'cor' : 'cores'}` }, ...(m.precos ? ['43 a 75 polegadas'] : bol.map(c => el('i', { style: `--c:${C[c][1]}` })))), el('span', { className: 'v' }, m.precos ? el('small', {}, 'a partir de ') : '', menor(m) ? reais(menor(m)) : el('em', {}, SEM))),
+    el('div', { className: 'i-t' }, el('strong', {}, m.nome), el('span', { className: 'bol', role: 'img', 'aria-label': m.precos ? '5 tamanhos' : `${bol.length} ${bol.length === 1 ? 'cor' : 'cores'}` }, ...(m.precos ? ['43 a 75 polegadas'] : bol.map(c => el('i', { style: `--c:${C[c][1]}` })))), el('span', { className: 'v' }, m.precos ? el('small', {}, 'a partir de ') : '', menor(m) ? reais(menor(m)) : el('em', {}, SEM))),
     el('button', { type: 'button', className: 'mais', 'aria-label': m.precos ? `Escolher tamanho de ${m.nome}` : `Adicionar ${m.nome} ao pedido`, onclick: () => { if (m.precos) return abreF(); poe(m.id, m.cores[0]); recado(`${m.nome} no pedido`); } }, '+'));
 };
 function lista() {

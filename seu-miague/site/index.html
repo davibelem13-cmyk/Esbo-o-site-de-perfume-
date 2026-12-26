@@ -22,7 +22,7 @@
 <a class="pular" href="#cardapio">Ir para o cardápio</a>
 <header class="topo" id="topo">
   <a class="logo" href="#inicio" aria-label="Seu Miague, início"><img src="assets/marca/selo-p.png" alt="" width="60" height="61"><img src="assets/marca/nome.webp" alt="" width="153" height="44"></a>
-  <nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#cardapio">Cardápio</a><button type="button" id="meu">Meu pedido<b id="meu-n" hidden></b></button></nav>
+  <nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#cardapio">Cardápio</a><a href="#combos">Combos</a><button type="button" id="meu">Meu pedido<b id="meu-n" hidden></b></button></nav>
 </header>
 <main>
 <section class="abre" id="inicio">
@@ -53,8 +53,15 @@
 </section>
 
 <section class="cardapio" id="cardapio">
-  <h2>Cardápio</h2>
+  <div class="cab"><h2>Cardápio</h2><a href="#combos">Ver combos</a></div>
+  <div class="filtro" id="filtro">
+    <div class="lados" id="lados" role="group" aria-label="Parte do cardápio"></div>
+    <div class="tipos" id="tipos" role="group" aria-label="Tipo de prato"></div>
+    <label class="busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="busca" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio" autocomplete="off" enterkeyhint="search"></label>
+  </div>
+  <p class="achou" id="achou" role="status"></p>
   <ul class="pratos" id="pratos"></ul>
+  <div id="lista"></div>
 </section>
 
 <section class="combos" id="combos">
@@ -70,6 +77,7 @@
 <footer>
   <img src="assets/marca/nome.webp" alt="Seu Miague" width="220" height="63" loading="lazy">
   <p>Tem alergia a peixe, camarão, soja, gergelim, leite ou glúten? Escreva na observação do pedido.</p>
+  <p>Bebida alcoólica só para maiores de 18 anos.</p>
   <p>Fotos ilustrativas. Os preços e os itens são confirmados pela casa no WhatsApp.</p>
 </footer>
 
@@ -79,7 +87,7 @@
 <dialog id="ficha" aria-labelledby="f-nome">
   <button type="button" class="fechar" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <div class="f-foto"><img id="f-foto" alt="" width="900" height="430"></div>
-  <div class="f-corpo"><h2 id="f-nome"></h2><p class="f-preco" id="f-preco"></p><p id="f-texto"></p><h3>Como é feito</h3><ol id="f-feito"></ol></div>
+  <div class="f-corpo"><h2 id="f-nome"></h2><p class="f-preco" id="f-preco"></p><p id="f-texto"></p><div id="f-op"></div><h3 id="f-h">Como é feito</h3><ol id="f-feito"></ol></div>
   <div class="f-pe" id="f-pe"></div>
 </dialog>
 
@@ -108,6 +116,7 @@
   </form>
 </dialog>
 <script src="config.js"></script>
+<script src="produtos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

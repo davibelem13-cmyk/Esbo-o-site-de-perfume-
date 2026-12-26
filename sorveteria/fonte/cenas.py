@@ -1,6 +1,6 @@
 """Vitrine: cada produto em partes. Gera, por parte k: etapa-k.png (tudo até k) e peca-k.png (só k, para cair).
 uso: python3 cenas.py PASTA [produto] [largura]"""
-import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pecas import *; import desenhos
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pecas import *; import desenhos, shake as S
 VM,BR,AM='#ea0c10','#ffffff','#ffc800'   # vermelho e amarelo da logo
 def conf(): return [plast(VM),plast(BR),plast(AM)]
 CHOC=lambda: mat('choc','#4a190a',.22,.08,verniz=.9,gran=.12,esc=1.3)
@@ -26,24 +26,15 @@ def taca():
     w=biscoito('w',.55,8.4,mat('bis','#d08a35',.55,.15,gran=.35,esc=6,var=.45)); w.location=(2.2,1.7,7.5); w.rotation_euler=(-.12,.42,0)
     c=cereja('ce',1,mat('cer','#c00018',.12,.35,var=.3,verniz=1,raio=.5),mat('cabo','#6d8a2a',.5)); c.location=(0,0,14.05)
     P.append([w]); P.append([c]); return P
-def shake(cor='#ff8fb0',cald=None,topo=True,canu=(AM,BR),conf_=True,extra=None):
-    camera((0,0,9.6),66,17,92)
-    P=[]; vid=mat('vidro','#ffffff',.02,trans=1,ior=1.2)
-    perf=[(0,0),(2.5,0),(2.55,.2),(2.2,.5),(.75,.95),(.7,1.5),(1.5,2.3),(2.15,3.6),(2.55,6),(2.95,9.4),(3.1,10.6),(3.02,10.72),(2.9,10.6),(2.75,9.4),(2.35,6),(1.95,3.7),(1.3,2.55),(0,2.2)]
-    P.append([torno('vidro',suave(perf),vid,192)])
-    li=[(0,2.35),(1.2,2.62),(1.88,3.75),(2.28,6),(2.67,9.4),(2.76,10.2),(2.3,10.42),(0,10.5)]
-    li=suave(li); zz=[max(0,min(1,(z-2.35)/8.1)) for _,z in li]; P.append([torno('liq',li,mat('shake',cor,.35,.35,img=desenhos.pingado(cor[1:]+(cald or 'x')[1:],cor,cald or '#4a1c0d'),gran=.12,esc=5),192,mapa=zz)])
-    ch=chantilly('ch',3.05,5.0,mat('nata','#fff8ea',.38,.6,gran=.12,esc=5,fino=.12,verniz=.15,raio=.4)); ch.location=(0,0,10.0); P.append([ch])
-    r=canudo('can',.36,12.5,plast(canu[0]),plast(canu[1])); r.location=(1.1,.7,8); r.rotation_euler=(-.05,.2,0); P.append([r])
-    # calda sobre a nata
-    m=CHOC() if cald is None else mat('cald'+cald,cald,.12,.15,verniz=1)
-    f=calda_nata('fio',3.05,5.0,m); f.location=ch.location; P.append([f])
-    if conf_:
-        rnd=random.Random(3); base=[]
-        fake=bola('tmp',1,m,sub=(4,4)); fake['R']=1; vs=[]
-        cf=confeitos('cf',fake,conf(),46,phmax=1.3,tam=(.11,.5),desl=3.0); bpy.data.objects.remove(fake)
-        cf.scale=(.72,.72,.95); cf.location=(0,0,11.7); P.append([cf])
-    c=cereja('ce',.98,mat('cer','#c00018',.12,.35,var=.3,verniz=1,raio=.5),mat('cabo','#6d8a2a',.5)); c.location=(.3,-.1,15.5); P.append([c]); return P
+def shake(cor='#ff8fb0',cald=None,canu=(AM,BR),cobre=None,fruta='cereja',grao=None):
+    """partes: copo, bebida, chantilly, canudo, calda, crocante (cobre=cor; sem cor, confeitos) e fruta"""
+    camera((0,0,9.3),66,17,92); q=cald or '#4a1c0d'
+    v=S.copo_vidro(); g=S.suor(); g.parent=v; P=[[v],[S.bebida(cor[1:]+q[1:],cor,q,grao)]]
+    n=S.corda('nata',mat('nata','#fffaf1',.42,.6,gran=.1,esc=6,fino=.18,verniz=.1,raio=.35)); P.append([n])
+    r=S.canudo_papel(*canu); r.location=(1.25,.9,8.4); r.rotation_euler=(-.05,.2,0); P.append([r])
+    P.append([S.fio('fio',n,CHOC() if cald is None else mat('cald'+cald,cald,.12,.2,verniz=1,raio=.2))])
+    P.append([S.crocante('cr',n,mat('croc',cobre,.5,.1,var=.4,verniz=.15),95) if cobre else S.crocante('cf',n,conf(),75,conf=True)])
+    P.append([S.morango_fruta((.15,-.25,14.75)) if fruta=='morango' else S.cereja_calda((.1,-.15,14.75))]); return P
 def picole(tipo,x=0,rot=0,z=0,y=0):
     """devolve um pivô com o picolé pronto"""
     e=bpy.data.objects.new('pv',None); bpy.context.scene.collection.objects.link(e); os_=PICOLES[tipo]()
@@ -112,7 +103,7 @@ def todos(o): return [o]+list(o.children_recursive)
 if __name__=='__main__':
     pasta=sys.argv[1]; L=int(sys.argv[3]) if len(sys.argv)>3 else 720
     for n in ([sys.argv[2]] if len(sys.argv)>2 and sys.argv[2]!='-' else CENAS):
-        cena(L,L*4//3,24); P=CENAS[n](); os.makedirs(f'{pasta}/{n}',exist_ok=True)
+        cena(L,L*4//3,80 if n=='shake' else 24); P=CENAS[n](); os.makedirs(f'{pasta}/{n}',exist_ok=True)
         if '--fim' in sys.argv: render(f'{pasta}/{n}/fim.png'); continue
         def so(ks):
             for k,g in enumerate(P):

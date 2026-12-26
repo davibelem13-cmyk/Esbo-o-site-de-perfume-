@@ -63,7 +63,7 @@ body[data-tela=branco] .topo{box-shadow:0 1px 0 #f3e6bd}
 .bt-txt{position:relative;z-index:1;display:grid;gap:3px;font-size:15px;line-height:1.25;font-weight:500}.bt b{font:900 23px/1.02 var(--tit);letter-spacing:-.045em;margin-bottom:3px}
 .bt img{position:absolute;object-fit:contain;transition:transform .5s var(--sai)}@media (hover:hover){.bt:hover img{transform:translateY(-6px) rotate(-2deg)}}
 .bt-copinho{grid-row:span 2;min-height:380px}.bt-copinho img{width:104%;left:-2%;bottom:-4%;max-width:none;height:66%}
-.bt-picole img{width:92%;left:4%;top:96px}.bt-shake img{height:170px;width:auto;right:4px;bottom:-34px;transform:rotate(8deg)}.bt-shake .bt-txt{max-width:70%}
+.bt-picole img{width:92%;left:4%;top:96px}.bt-shake img{height:182px;width:auto;right:12px;bottom:-40px;transform:rotate(5deg)}.bt-shake .bt-txt{max-width:70%}
 .bt-pote{grid-column:1/-1;min-height:170px}.bt-pote img{height:190px;width:auto;right:10px;bottom:-26px}.bt-pote .bt-txt{max-width:50%}
 
 .passos{background:var(--gelo);padding:42px 16px 46px}.passos h2{color:var(--marca)}
@@ -99,7 +99,7 @@ body[data-tela=branco] .topo{box-shadow:0 1px 0 #f3e6bd}
 .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 10px;list-style:none;padding:0;margin:0}.de-shake .grade{grid-template-columns:1fr 1fr;gap:20px 12px}
 .prod{position:relative;display:flex;flex-direction:column}
 .prod-foto{border:0;padding:0;display:block;overflow:hidden;border-radius:20px;background:var(--gelo);aspect-ratio:3/4.1}.t-vermelho .prod-foto{background:#c20509;aspect-ratio:1/1.12}
-.prod-foto img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--sai)}.de-shake .prod-foto img{object-fit:contain;padding:8px 0 4px}
+.prod-foto img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--sai)}.de-shake .prod-foto img{object-fit:contain;object-position:50% 100%;scale:1.27;transform-origin:50% 95%}
 .prod-foto:active img,.prod.foi img{transform:translateY(-8px) rotate(-4deg) scale(1.05)}@media (hover:hover){.prod-foto:hover img{transform:translateY(-6px) rotate(-3deg)}}
 .prod h4{margin:9px 0 1px;font:700 16px/1.18 var(--txt);order:2}.prod>b{font-size:16px;font-weight:500;order:3;font-variant-numeric:tabular-nums}
 .prod-acao{order:1;position:relative;height:0;display:flex;justify-content:flex-end}.prod-acao>*{position:absolute;right:5px;bottom:5px}

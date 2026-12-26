@@ -5,7 +5,7 @@
   // cai = despenca de cima | sobe = enche de baixo para cima | escorre = desce de cima para baixo
   var PARTES = {
     taca: [[0, 'cai'], [.38, 'cai', -.5], [.62, 'cai', .5], [.92, 'cai'], [1.36, 'escorre', .16, .38], [1.62, 'cai'], [1.82, 'cai', .9], [2.12, 'cai']],
-    shake: [[0, 'cai'], [.42, 'sobe', .86, .42], [.98, 'sobe', .54, .24], [1.42, 'cai', .5], [1.62, 'escorre', .2, .48], [1.92, 'cai'], [2.14, 'cai']],
+    shake: [[0, 'cai'], [.42, 'sobe', .8, .43], [.98, 'sobe', .5, .28], [1.42, 'cai', .5], [1.62, 'escorre', .28, .48], [1.92, 'cai'], [2.14, 'cai']],
     picoles: [[0, 'cai', -1.2], [.16, 'cai', 1.2], [.34, 'cai', -.7], [.5, 'cai', .7], [.72, 'cai']],
     pote: [[0, 'cai', .8], [.2, 'cai'], [.56, 'cai'], [.76, 'cai', -.5], [.96, 'cai', .5], [1.24, 'cai'], [1.62, 'cai']]
   };
@@ -17,7 +17,7 @@
     i.pronta = new Promise(function (ok) { i.onload = function () { (i.decode ? i.decode().catch(function () {}) : Promise.resolve()).then(ok); }; i.onerror = ok; });
     i.src = src; imgs[src] = i; return i;
   }
-  function peca(p, tipo, k) { return img('/assets/vitrine-4/' + p + '-' + tipo + k + '.webp'); }
+  function peca(p, tipo, k) { return img('/assets/vitrine-5/' + p + '-' + tipo + k + '.webp'); }
   function carregar(p) {
     var l = PARTES[p].map(function (_, k) { return peca(p, 'e', k).pronta; });
     PARTES[p].forEach(function (x, k) { if (k && x[1] === 'cai') l.push(peca(p, 'p', k).pronta); });

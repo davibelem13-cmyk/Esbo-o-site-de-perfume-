@@ -3,8 +3,10 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); fr
 SAB={'creme':('#ffe9c6',('#5a3a1a',7,.05)),'chocolate':('#6b3420',None),'morango':('#e8415a',('#b01028',3.4,.4)),'ceu-azul':('#45b1f0',None),
 'flocos':('#fff8ea',('#3a1a0e',3.4,.32)),'coco':('#fffdf8',('#e6d8bd',4,.5)),'acai':('#4d1a4f',None),'maracuja':('#ffbf2e',('#2b1a10',3,.12)),
 'limao':('#cfe57a',('#8fb02f',5,.15)),'doce-de-leite':('#d08a3f',None),'romeu-e-julieta':('#fff3df',('#b3142b',1.7,.33)),'avela':('#c39a70',('#4a2412',2.2,.3))}
-SHA={'morango':('#ff8fb0','#d3132f'),'chocolate':('#8a4a2c',None),'maracuja':('#ffcf52','#f08a00'),'malte':('#c98f58',None),
-'avela':('#e9cfa8',None),'pistache':('#bcd488','#7f9e3c'),'biscoito':('#d9d3cf',None),'ceu-azul':('#7cc8f7','#1a6fd6')}
+#      sabor: bebida, calda (None = chocolate), crocante, fruta, farelo na bebida
+SHA={'morango':('#ff8fb0','#d3132f','#ffd3da','morango',None),'chocolate':('#8a4a2c',None,'#2a0d05','cereja',None),'maracuja':('#ffcf52','#f08a00','#fff0c8','cereja','#2b1a10'),
+'malte':('#c98f58',None,'#c98a45','cereja','#7a4524'),'avela':('#e9cfa8',None,'#b87a3c','cereja',None),'pistache':('#bcd488','#7f9e3c','#7d9a3a','cereja','#6f8a35'),
+'biscoito':('#e6dfd8',None,'#1d1210','cereja','#2a1b17'),'ceu-azul':('#7cc8f7','#1a6fd6',None,'cereja',None)}
 pasta=sys.argv[1]; g=sys.argv[2:] or ['picoles','shakes','potes','bolas','pote4']
 def limpa():
     for o in list(bpy.data.objects):
@@ -24,8 +26,11 @@ if 'picoles' in g:
     for n in (['foguete'] if 'so-foguete' in g else PICOLES):
         limpa(); quad(); camera((0,0,2.2),62,10,150); picole(n,0,.2); render(f'{pasta}/picole-{n}.png')
 if 'shakes' in g:
-    for i,(n,(c,k)) in enumerate(SHA.items()):
-        limpa(); shake(c,k,canu=[(AM,BR),(VM,BR)][i%2],conf_=i%3==0); quad(); camera((0,0,9.8),66,17,98); render(f'{pasta}/shake-{n}.png')
+    c_=bpy.context.scene.cycles; c_.samples=80; c_.adaptive_threshold=.02   # o vidro precisa de mais amostras
+    for i,(n,(c,k,cr,fr,gr)) in enumerate(SHA.items()):
+        if len(g)>1 and n not in g: continue
+        limpa(); shake(c,k,[(AM,BR),(VM,BR)][i%2],cr,fr,gr); quad(); camera((0,0,9.3),66,17,98); render(f'{pasta}/shake-{n}.png')
+    c_.samples=24; c_.adaptive_threshold=.08
 if 'potes' in g:
     for n,k in (('p',.72),('m',.88),('g',1.04)):
         limpa(); quad(); camera((0,0,4.6),62,20,118); pote_vazio(k)

@@ -13,7 +13,7 @@ def cena(w=720,h=960,amostras=64):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s=bpy.context.scene; r=s.render
     r.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=amostras
-    s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.08
+    s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.02 if amostras>40 else .08
     s.cycles.use_denoising=True; s.cycles.max_bounces=7; s.cycles.transparent_max_bounces=8
     s.cycles.film_transparent_glass=True
     r.resolution_x=w; r.resolution_y=h; r.film_transparent=True; r.use_persistent_data=True

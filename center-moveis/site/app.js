@@ -21,7 +21,7 @@ function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c 
   const entra = () => {
     if (dentro) return; const y = scrollY - sec.clientHeight; dentro = true; clearTimeout(relogio); vez++;
     ['touchmove', 'wheel'].forEach(n => removeEventListener(n, trava, { passive: false })); removeEventListener('keydown', teclas);
-    corpo.classList.add('entrou', 'naloja', 'chegou'); scrollTo({ top: Math.max(0, y), behavior: 'instant' }); antes = scrollY; cx.replaceChildren();
+    corpo.classList.add('entrou', 'naloja', 'chegou'); $('meta[name=theme-color]').content = '#ffffff'; scrollTo({ top: Math.max(0, y), behavior: 'instant' }); antes = scrollY; cx.replaceChildren();
   };
   const sobe = () => {
     const a = scrollY, t0 = performance.now(), dura = calmo ? 1 : SUBIDA;
@@ -116,8 +116,8 @@ function lista() {
   let l = M.filter(m => (!V.f || (t ? t.includes(m.id) : V.f === 'ele' ? m.ele : m.amb === V.f)) && ps.every(p => texto(m).includes(' ' + p)));
   if (!l.length && ps.length) l = M.filter(m => ps.every(p => texto(m, true).includes(' ' + p)));
   if (V.o) l = [...l].sort((a, b) => !menor(a) - !menor(b) || (menor(a) - menor(b)) * (V.o === 'menor' ? 1 : -1)); // sem preço vai para o fim
-  $('#t-prod').textContent = V.q ? `Busca: ${V.q}` : t ? t[0] : V.f ? DEPS[V.f] : 'Todos os produtos';
-  $('#achados').textContent = l.length ? `${l.length} ${l.length === 1 ? 'produto' : 'produtos'}` : 'Nenhum produto com esse nome. Tente outra palavra ou fale com a loja.';
+  $('#t-prod').textContent = V.q ? `Busca: ${V.q}` : t ? t[0] : V.f ? { sala: 'Para a sala', cozinha: 'Para a cozinha e a lavanderia', quarto: 'Para o quarto', ele: 'Eletros' }[V.f] : 'Tudo para a sua casa';
+  $('#achados').textContent = l.length ? `${l.length} ${l.length === 1 ? 'produto' : 'produtos'}` : 'Não achamos com esse nome. Tente uma palavra só, como sofá ou geladeira, ou fale com a gente.';
   $('#grade').replaceChildren(...l.map(cartao)); document.querySelectorAll('#filtro button, #deps button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === V.f && !V.q));
 }
 const irProdutos = () => $('#produtos').scrollIntoView();
@@ -127,8 +127,8 @@ $('#filtro').append(...chips(false)); $('#deps').append(...chips(true), el('a', 
 $('#cats').append(...Object.entries(TIPOS).map(([k, t]) => el('button', { type: 'button', className: 'cat', onclick: () => filtra(k, true) }, el('img', { src: foto(t[1], por(t[1]).cores[0]), alt: '', width: 900, height: 900, loading: 'lazy', decoding: 'async' }), t[0])));
 // carrossel: anda um cartão por vez, sem fim; para com o dedo, com o mouse em cima, no botão e fora da tela
 {
-  const R = $('#roda'), B = $('#pausa'), G = [['sofas', 'Sofás', 'sofa', '#ffcc10', 1], ['geladeira', 'Geladeiras', 'geladeira', '#d3131f'], ['tv', 'TVs', 'tv', '#f3e4dd', 1], ['fogao', 'Fogões', 'fogao', '#ffcc10', 1], ['camas', 'Camas', 'cama', '#780812'], ['roupeiro', 'Guarda-roupas', 'roupeiro', '#f3e4dd', 1], ['lavar', 'Lavadoras', 'lavadora', '#d3131f']];
-  const faz = extra => G.map(([f, n, im, cor, esc]) => { const b = el('button', { type: 'button', className: 'cd' + (esc ? ' esc' : ''), style: `--f:${cor}`, onclick: () => filtra(f, true) }, el('strong', {}, n), el('img', { src: `assets/carrossel/${im}.webp`, alt: '', draggable: false, decoding: 'async' })); if (extra) { b.tabIndex = -1; b.setAttribute('aria-hidden', true); } return b; });
+  const R = $('#roda'), B = $('#pausa'), G = [['sofas', 'Sofás', 'sofa', '#ffcc10', 1, 'Cabe todo mundo'], ['geladeira', 'Geladeiras', 'geladeira', '#d3131f', 0, 'Espaço para a feira'], ['tv', 'TVs', 'tv', '#f3e4dd', 1, 'Cinema em casa'], ['fogao', 'Fogões', 'fogao', '#ffcc10', 1, 'Almoço de domingo'], ['camas', 'Camas', 'cama', '#780812', 0, 'Descanso de verdade'], ['roupeiro', 'Guarda-roupas', 'roupeiro', '#f3e4dd', 1, 'Tudo no lugar'], ['lavar', 'Lavadoras', 'lavadora', '#d3131f', 0, 'Adeus, tanque']];
+  const faz = extra => G.map(([f, n, im, cor, esc, frase]) => { const b = el('button', { type: 'button', className: 'cd' + (esc ? ' esc' : ''), style: `--f:${cor}`, onclick: () => filtra(f, true) }, el('strong', {}, n, el('small', {}, frase)), el('img', { src: `assets/carrossel/${im}.webp`, alt: '', draggable: false, decoding: 'async' })); if (extra) { b.tabIndex = -1; b.setAttribute('aria-hidden', true); } return b; });
   R.append(...faz(1), ...faz(0), ...faz(1)); let para = calmo, dedo = false, visto = false, anim = 0, solto = 0;
   const passo = () => R.children[1].offsetLeft - R.children[0].offsetLeft, volta = () => passo() * G.length;
   const arruma = () => { const v = volta(); if (R.scrollLeft < v * .5) R.scrollLeft += v; else if (R.scrollLeft >= v * 1.5) R.scrollLeft -= v; };
@@ -155,7 +155,7 @@ function guarda() { try { localStorage.center = JSON.stringify(ped); } catch {} 
 function poe(id, cor) { const i = ped.find(i => i.id === id && i.cor === cor); i ? i.q++ : ped.push({ id, cor, q: 1 }); guarda(); }
 function mostra() {
   const v = !ped.length; $('#p-lista').replaceChildren(...ped.map(i => { const m = por(i.id), n = d => () => { i.q += d; if (i.q < 1) ped = ped.filter(x => x !== i); guarda(); mostra(); }; return el('li', {}, el('img', { src: foto(i.id, i.cor, 1), alt: '' }), el('div', {}, m.nome, el('small', {}, C[i.cor][0]), el('small', {}, valorDe(preco(m, i.cor) * i.q))), el('div', { className: 'qtd' }, el('button', { type: 'button', 'aria-label': 'Tirar um', onclick: n(-1) }, '−'), String(i.q), el('button', { type: 'button', 'aria-label': 'Mais um', onclick: n(1) }, '+'))); }));
-  $('#p-total').textContent = v ? 'Nada aqui ainda. Escolha um produto.' : textoTotal(); $('#p-envia').hidden = $('#p-nota').hidden = v;
+  $('#p-total').textContent = v ? 'Seu pedido está vazio. Toque no + de um produto para começar.' : textoTotal(); $('#p-envia').hidden = $('#p-nota').hidden = v;
 }
 const abre = d => { if (!d.open) d.showModal(); document.body.classList.add('preso'); };
 document.querySelectorAll('dialog').forEach(d => { d.querySelector('.fecha').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } }); d.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) document.body.classList.remove('preso'); }); });

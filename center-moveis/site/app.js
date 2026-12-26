@@ -11,7 +11,7 @@ function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c 
 // ---------- abertura: as fotos do estúdio se trocam e param no símbolo da logo; depois de uma pausa ele sobe para o topo, a loja entra por baixo
 // e a abertura sai da página (não dá para voltar a ela rolando). O nome só aparece no topo, saindo de trás do símbolo (ver .logo no estilo.css).
 {
-  const PAUSA = 1000, SUBIDA = 2100, VOLTAS = 2, T = [1100, 1150, 1150, 1150, 1150], N = 6;
+  const PAUSA = 700, SUBIDA = 1300, VOLTAS = 2, T = [1100, 1150, 1150, 1150, 1150], N = 6;
   const corpo = document.body, sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), voa = $('#voa'), brilho = voa.children[0], simbolo = voa.children[1], cab = $('#topo'), alvo = $('#topo .logo img');
   let im = [], i = 0, relogio, vez = 0, dentro = false, de, para, antes = 0;
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

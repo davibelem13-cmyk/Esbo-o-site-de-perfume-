@@ -13,14 +13,28 @@ function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c 
   const sec = $('#inicio'), cx = $('#fotos'), em = matchMedia('(max-aspect-ratio: 1/1)'), N = 6, T = [1100, 1150, 1150, 1150, 1150]; let im = [], i = 0, relogio, vez = 0;
   const fim = () => { clearTimeout(relogio); vez++; vai(N - 1); sec.classList.add('pronto'); document.body.classList.add('entrou'); };
   const vai = k => { i = k; im.forEach((e, j) => { e.classList.toggle('vista', j <= k); e.classList.toggle('viva', j === k); }); };
-  const monta = () => { const a = em.matches ? 'cel' : 'pc'; im = Array.from({ length: N }, (_, k) => el('img', { alt: '', draggable: false, src: `assets/estudio/${a}-${k + 1}.webp` })); cx.replaceChildren(...im); };
+  const monta = () => { const a = em.matches ? 'cel' : 'pc'; im = Array.from({ length: N }, (_, k) => el('img', { alt: '', draggable: false, src: `assets/estudio/${a}-${k === N - 1 ? 7 : k + 1}.webp` })); cx.replaceChildren(...im); };
   const certa = k => Promise.race([im[k].decode().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
   const passa = () => { const v = vez, k = i + 1; clearTimeout(relogio); if (k >= N) return fim(); certa(k).then(() => { if (v !== vez || k !== i + 1) return; if (k === N - 1) return fim(); vai(k); relogio = setTimeout(passa, T[k]); }); };
   const toca = () => { vez++; sec.classList.remove('pronto'); document.body.classList.remove('entrou'); vai(-1); const v = vez; certa(0).then(() => { if (v !== vez) return; vai(0); relogio = setTimeout(passa, T[0]); }); };
   monta(); $('#pular').onclick = fim; $('#rever').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); toca(); }; cx.onclick = () => { if (!sec.classList.contains('pronto') && i >= 0) passa(); };
-  em.addEventListener('change', () => { monta(); fim(); }); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#loja' ? fim() : toca();
-  const rola = () => { const p = Math.min(1, scrollY / innerHeight); cx.style.transform = calmo ? '' : `translateY(${-p * 12}%)`; cx.style.opacity = 1 - p * .75; document.body.classList.toggle('naloja', p > .45); if (p > .04 && !sec.classList.contains('pronto')) fim(); };
-  addEventListener('scroll', rola, { passive: true }); rola();
+  em.addEventListener('change', () => { monta(); fim(); mede(); }); calmo || scrollY > 200 || location.hash.length > 1 && location.hash !== '#loja' ? fim() : toca();
+  // a logo é um desenho por cima da última foto: conforme a tela é puxada, ela encolhe e encaixa no topo da loja
+  const voa = $('#voa'), brilho = voa.children[0], pecas = [...voa.children].slice(1), cab = $('#topo'), alvo = [...document.querySelectorAll('#topo .logo img')]; let de, para, antes = scrollY;
+  const mede = () => {
+    const m = em.matches, [W, H, cx0, ey, D, ny, nw] = m ? [1170, 2532, 585, 944.6, 677, 1398, 860] : [2560, 1440, 1280, 478.8, 720, 961, 914], w = sec.clientWidth, h = sec.clientHeight, k = Math.max(w / W, h / H), X = x => (x - W / 2) * k + w / 2, Y = y => (y - H / 2) * k + h / 2, u = nw / 775, t = ny - 95 * u;
+    de = [[X(cx0 - D / 2), Y(ey - D / 2), D * k], [X(cx0 - nw / 2 + 4 * u), Y(t + 3 * u), 768 * u * k], [X(cx0 - nw / 2 + 4 * u), Y(t + 115 * u), 768 * u * k]];
+    const c = cab.getBoundingClientRect(), r = alvo.map(a => a.getBoundingClientRect()).map(a => [a.left, a.top - c.top, a.width]); para = [r[0], r[1], [r[1][0], r[1][1] + r[1][2] * .146, r[1][2]]];
+    pecas.forEach((e, j) => { e.style.width = de[j][2] + 'px'; }); brilho.style.cssText = `width:${de[0][2]}px;height:${de[0][2]}px;--b:${de[0][2] / 100}px`; rola();
+  };
+  const rola = () => {
+    const y = scrollY, p = Math.max(0, Math.min(1, y / sec.clientHeight)), e = 1 - (1 - p) ** 1.7; if (p > .04 && !sec.classList.contains('pronto')) fim();
+    if (p < 1) pecas.forEach((el, j) => { const [a, b] = [de[j], para[j]], g = n => a[n] + (b[n] - a[n]) * (n === 2 && !j ? 1 - (1 - e) ** 1.7 : e); el.style.transform = `translate(${g(0)}px,${g(1)}px) scale(${g(2) / a[2]})`; }); brilho.style.transform = pecas[0].style.transform; brilho.style.opacity = Math.max(0, 1 - p * 1.8); pecas[2].style.opacity = Math.max(0, 1 - p * 5);
+    cx.style.opacity = 1 - p * .85; document.body.classList.toggle('naloja', p > .45); document.body.classList.toggle('chegou', p >= .999);
+    if (Math.abs(y - antes) > 6) { document.body.classList.toggle('semBusca', y > antes && y > sec.clientHeight + 90 && document.activeElement !== $('#q')); antes = y; }
+  };
+  addEventListener('scroll', rola, { passive: true }); addEventListener('resize', mede); mede(); Promise.all(alvo.map(a => a.decode().catch(() => {}))).then(mede);
+  $('#lupa').onclick = () => { document.body.classList.remove('semBusca'); $('#q').focus({ preventScroll: true }); };
 }
 
 // ---------- palco: cada produto com o seu jeito de mexer

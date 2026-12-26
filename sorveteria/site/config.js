@@ -4,6 +4,7 @@ window.CONFIG = {
   supabaseUrl: 'https://txwdnzwedtmgbrkkllwz.supabase.co',
   supabaseKey: 'sb_publishable_dXltVGAJVkThz8HwrGDOCA_kZ5Dgtjl',
   endereco: 'https://qbombom.vercel.app',   // endereço do cardápio: é para onde os QR Codes das mesas levam
+  apresentacaoHoras: 2,               // depois de quantas horas a apresentação passa de novo no mesmo celular
   retirada: 'caixa',                  // 'caixa' = o cliente busca no caixa | 'mesa' = levam até a mesa
   // vitrine de abertura: cada sorvete, na ordem em que aparece
   // cor = fundo | tinta = frase | letra = nome gigante | bt = botão e letra do botão

@@ -318,8 +318,9 @@
     }).catch(function () { if (!produtos.length) $('#bento').innerHTML = '<p class="vazio">Não deu para abrir o cardápio. Confira a internet e recarregue a página.</p>'; });
   }
   var g = ler('pedido', null); if (g && Date.now() - g.em > 6 * 36e5) { gravar('pedido', null); g = null; }
-  // a apresentação passa uma vez só em cada celular; o link com ?abertura mostra de novo
+  // a apresentação passa de novo só depois de C.apresentacaoHoras em cada celular; o link com ?abertura mostra sempre
   var rever = /[?&]abertura\b/.test(location.search);
-  window.VITRINE.iniciar(!rever && (ler('viu', false) || !!g) || /^#(?!inicio$)./.test(location.hash), function () { gravar('viu', true); });
+  var passou = Date.now() - ler('viu', 0), viu = passou >= 0 && passou < (C.apresentacaoHoras || 0) * 36e5;
+  window.VITRINE.iniciar(!rever && (viu || !!g) || /^#(?!inicio$)./.test(location.hash), function () { gravar('viu', Date.now()); });
   carregar(); acharMesa(); if (g) { olha(); vigia(); }
 })();

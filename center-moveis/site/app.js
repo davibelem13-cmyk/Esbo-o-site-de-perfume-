@@ -51,7 +51,7 @@ function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c 
   em.addEventListener('change', () => { if (dentro) return; monta(); vai(i); mede(); }); addEventListener('scroll', rola, { passive: true }); addEventListener('resize', mede);
   // abre sempre no topo, com a abertura, mesmo que o endereço traga #produtos ou outra parte
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  scrollTo({ top: 0, behavior: 'instant' }); monta(); mede(); alvo.decode().catch(() => {}).then(mede); calmo ? fim() : toca();
+  scrollTo({ top: 0, behavior: 'instant' }); monta(); mede(); alvo.decode().catch(() => {}).then(mede); toca(); // com as animações do sistema desligadas as fotos também passam, só sem zoom nem giro
 }
 
 // ---------- palco: cada produto com o seu jeito de mexer
@@ -126,21 +126,19 @@ function filtra(f, vai) { V.f = f; V.q = ''; $('#q').value = ''; lista(); if (va
 const chips = vai => Object.entries(DEPS).map(([k, n]) => { const b = el('button', { type: 'button', onclick: () => filtra(k, vai) }, n); b.dataset.f = k; return b; });
 $('#filtro').append(...chips(false)); $('#deps').append(...chips(true), el('a', { href: '#experimente' }, 'Experimente'), el('a', { href: '#contato' }, 'Contato'));
 $('#cats').append(...Object.entries(TIPOS).map(([k, t]) => el('button', { type: 'button', className: 'cat', onclick: () => filtra(k, true) }, el('img', { src: foto(t[1], por(t[1]).cores[0]), alt: '', width: 900, height: 900, loading: 'lazy', decoding: 'async' }), t[0])));
-// carrossel: anda um cartão por vez, sem fim; para com o dedo, com o mouse em cima, no botão e fora da tela
+// carrossel: anda um cartão por vez, sem fim; passa sempre sozinho; só espera enquanto a pessoa desliza com o dedo ou navega pelo teclado, e fora da tela
 {
-  const R = $('#roda'), B = $('#pausa'), G = [['sofas', 'Sofás', 'sofa', '#ffcc10', 1, 'Cabe todo mundo'], ['geladeira', 'Geladeiras', 'geladeira', '#d3131f', 0, 'Espaço para a feira'], ['tv', 'TVs', 'tv', '#f3e4dd', 1, 'Cinema em casa'], ['fogao', 'Fogões', 'fogao', '#ffcc10', 1, 'Almoço de domingo'], ['camas', 'Camas', 'cama', '#780812', 0, 'Descanso de verdade'], ['roupeiro', 'Guarda-roupas', 'roupeiro', '#f3e4dd', 1, 'Tudo no lugar'], ['lavar', 'Lavadoras', 'lavadora', '#d3131f', 0, 'Adeus, tanque']];
+  const R = $('#roda'), G = [['sofas', 'Sofás', 'sofa', '#ffcc10', 1, 'Cabe todo mundo'], ['geladeira', 'Geladeiras', 'geladeira', '#d3131f', 0, 'Espaço para a feira'], ['tv', 'TVs', 'tv', '#f3e4dd', 1, 'Cinema em casa'], ['fogao', 'Fogões', 'fogao', '#ffcc10', 1, 'Almoço de domingo'], ['camas', 'Camas', 'cama', '#780812', 0, 'Descanso de verdade'], ['roupeiro', 'Guarda-roupas', 'roupeiro', '#f3e4dd', 1, 'Tudo no lugar'], ['lavar', 'Lavadoras', 'lavadora', '#d3131f', 0, 'Adeus, tanque']];
   const faz = extra => G.map(([f, n, im, cor, esc, frase]) => { const b = el('button', { type: 'button', className: 'cd' + (esc ? ' esc' : ''), style: `--f:${cor}`, onclick: () => filtra(f, true) }, el('strong', {}, n, el('small', {}, frase)), el('img', { src: `assets/carrossel/${im}.webp`, alt: '', draggable: false, decoding: 'async' })); if (extra) { b.tabIndex = -1; b.setAttribute('aria-hidden', true); } return b; });
-  R.append(...faz(1), ...faz(0), ...faz(1)); let para = calmo, dedo = false, visto = false, anim = 0, solto = 0;
+  R.append(...faz(1), ...faz(0), ...faz(1)); let dedo = false, visto = false, anim = 0, solto = 0;
   const passo = () => R.children[1].offsetLeft - R.children[0].offsetLeft, volta = () => passo() * G.length;
   const arruma = () => { const v = volta(); if (R.scrollLeft < v * .5) R.scrollLeft += v; else if (R.scrollLeft >= v * 1.5) R.scrollLeft -= v; };
   const anda = () => { arruma(); const a = R.scrollLeft, p = passo(), z = Math.round(a / p + 1) * p, t0 = performance.now(); R.style.scrollSnapType = 'none'; cancelAnimationFrame(anim); const f = t => { const k = Math.min(1, (t - t0) / 800), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; R.scrollLeft = a + (z - a) * e; if (k < 1) anim = requestAnimationFrame(f); else { anim = 0; R.style.scrollSnapType = ''; } }; anim = requestAnimationFrame(f); };
   const segura = () => { dedo = true; cancelAnimationFrame(anim); anim = 0; R.style.scrollSnapType = ''; }, solta = () => { dedo = false; solto = Date.now(); };
   R.addEventListener('touchstart', segura, { passive: true }); R.addEventListener('touchend', solta); R.addEventListener('touchcancel', solta); R.addEventListener('wheel', () => { segura(); solta(); }, { passive: true });
-  let mouse = false; R.addEventListener('pointerenter', e => { mouse = e.pointerType === 'mouse'; }); R.addEventListener('pointerleave', () => { mouse = false; });
-  const pinta = () => { B.classList.toggle('parado', para); B.setAttribute('aria-label', para ? 'Passar o carrossel' : 'Parar o carrossel'); }; B.onclick = () => { para = !para; pinta(); if (!para) anda(); }; pinta();
   new IntersectionObserver(e => { visto = e[0].isIntersecting; }, { threshold: .3 }).observe(R);
   const inicio = () => { R.scrollLeft = volta(); }; inicio(); addEventListener('resize', inicio);
-  setInterval(() => { if (!para && !dedo && !mouse && visto && !document.hidden && !R.querySelector(':focus-visible') && Date.now() - solto > 2500) anda(); }, 2600);
+  setInterval(() => { if (!dedo && visto && !document.hidden && !R.querySelector(':focus-visible') && Date.now() - solto > 2500) anda(); }, 2600);
 }
 $('#p-ele').append(...M.filter(m => m.ele).map(cartao));
 document.querySelectorAll('.setas button').forEach(b => b.onclick = () => { const f = b.closest('section').querySelector('.fila'); f.scrollBy({ left: b.dataset.d * f.clientWidth * .8, behavior: calmo ? 'auto' : 'smooth' }); });

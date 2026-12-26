@@ -72,10 +72,10 @@
     var ordem = Object.keys(C.categorias); cats.sort(function (x, y) { return (ordem.indexOf(x) + 1 || 99) - (ordem.indexOf(y) + 1 || 99); });
     cats = cats.filter(function (c) { return !conf(c).montar || daCat(c).some(function (p) { return p.sabores_max; }) && sabores.length; });
     telas = cats.map(function (c) { var k = conf(c); return { id: k.montar || slug(c), cat: c, k: k }; });
-    $('#dock').innerHTML = '<a href="#inicio">' + CASA + 'Início</a>' + telas.map(function (t) { return '<a href="#' + t.id + '"><img src="/assets/fotos-3/i-' + t.k.icone + '.webp" alt="" width="34" height="34">' + esc(t.k.aba) + '</a>'; }).join('');
+    $('#dock').innerHTML = '<a href="#inicio">' + CASA + 'Início</a>' + telas.map(function (t) { return '<a href="#' + t.id + '"><img src="/assets/fotos-4/i-' + t.k.icone + '.webp" alt="" width="34" height="34">' + esc(t.k.aba) + '</a>'; }).join('');
     $('#bento').innerHTML = telas.map(function (t) {
       var l = daCat(t.cat), txt = t.k.montar ? sabores.length + ' sabores' : l.length + (l.length === 1 ? ' tipo' : ' tipos');
-      return '<a class="bt t-' + t.k.tema + ' bt-' + t.k.icone + '" href="#' + t.id + '"><span class="bt-txt"><b>' + esc(t.k.chamada || t.cat) + '</b><span>' + txt + '</span><span>' + desde(l) + '</span></span><img src="/assets/fotos-3/b-' + t.k.icone + '.webp" alt="" loading="lazy"></a>';
+      return '<a class="bt t-' + t.k.tema + ' bt-' + t.k.icone + '" href="#' + t.id + '"><span class="bt-txt"><b>' + esc(t.k.chamada || t.cat) + '</b><span>' + txt + '</span><span>' + desde(l) + '</span></span><img src="/assets/fotos-4/b-' + t.k.icone + '.webp" alt="" loading="lazy"></a>';
     }).join('') || '<p class="vazio">O freezer está sendo abastecido. Pergunte no caixa o que tem hoje.</p>';
     $('#categorias').innerHTML = telas.filter(function (t) { return !t.k.montar; }).map(function (t) {
       var its = daCat(t.cat), linhas = []; its.forEach(function (p) { if (linhas.indexOf(p.linha || '') < 0) linhas.push(p.linha || ''); });
@@ -89,7 +89,7 @@
     }).join('');
     mostraTela(true);
   }
-  function grande(u) { return u.indexOf('/assets/fotos-3/') === 0 ? u.replace('.webp', '-g.webp') : u; }
+  function grande(u) { return u.indexOf('/assets/fotos-4/') === 0 ? u.replace('.webp', '-g.webp') : u; }
   function cartao(p) {
     return '<li class="prod" data-prod="' + p.id + '"><button type="button" class="prod-foto" data-ver="' + p.id + '" aria-label="Ver ' + esc(p.nome) + '"><img src="' + esc(foto(p.foto_url)) + '" alt="" loading="lazy" width="480" height="480"></button>' +
       '<div class="prod-acao">' + acao(p) + '</div><h4>' + esc(p.nome) + '</h4><b>' + reais(p.preco) + '</b></li>';
@@ -127,17 +127,17 @@
 
   // ---------- montar: copinho e pote ----------
   function marca(onde, lista) { onde.querySelectorAll('.sabor').forEach(function (b) { var n = lista.filter(function (s) { return s === b.dataset.sabor; }).length; if (n) b.dataset.n = n; else delete b.dataset.n; b.setAttribute('aria-pressed', !!n); }); }
-  function listaSabores() { return sabores.map(function (s) { return '<button type="button" class="sabor" data-sabor="' + s.id + '"><img src="/assets/monte-3/' + s.id + '.webp" alt="" width="68" height="62"><span>' + esc(s.nome) + '</span></button>'; }).join(''); }
+  function listaSabores() { return sabores.map(function (s) { return '<button type="button" class="sabor" data-sabor="' + s.id + '"><img src="/assets/monte-4/' + s.id + '.webp" alt="" width="68" height="62"><span>' + esc(s.nome) + '</span></button>'; }).join(''); }
   function nomes(l) { return l.map(function (s) { return sab(s).nome; }).join(' + '); }
   // o: base e pre (imagens), pe (altura do pé), max(), produto(), lugares(lista) = [[lugar, sabor]], dica(), repete, cheio(), escala()
   function montador(id, o) {
     var sec = $('#' + id), cv = sec.querySelector('canvas'), ok = sec.querySelector('.monta-ok'), lista = [], caem = {}, antes = {}, raf = 0;
-    function im(l, s) { return S.img('/assets/monte-3/' + o.pre + s + '-' + l + '.webp'); }
+    function im(l, s) { return S.img('/assets/monte-4/' + o.pre + s + '-' + l + '.webp'); }
     function pinta() {
       raf = 0; if (!cv.clientWidth) return; var q = S.tela(cv), g = q.g, W = q.W, H = q.H, t = performance.now() / 1000, mais = false, ch = [], L = o.lugares(lista), k = o.escala ? o.escala() : 1;
       g.clearRect(0, 0, W, H); L.forEach(function (x) { if (caem[x[0]] != null) ch.push([caem[x[0]] + .36, .055]); });
       var a = S.amasso(ch, t); g.save(); g.translate(W / 2, H * o.pe); g.scale(k * (1 + a * .7), k * (1 - a)); g.translate(-W / 2, -H * o.pe);
-      var c = S.img('/assets/monte-3/' + o.base + '.webp'); if (c.complete && c.naturalWidth) g.drawImage(c, 0, 0, W, H); else if (!c.complete) mais = true;
+      var c = S.img('/assets/monte-4/' + o.base + '.webp'); if (c.complete && c.naturalWidth) g.drawImage(c, 0, 0, W, H); else if (!c.complete) mais = true;
       L.forEach(function (x) {
         var l = x[0], i = im(l, x[1]); if (!i.complete) { caem[l] = Math.max(t, caem[l] || 0); mais = true; return; } if (!i.naturalWidth) return;
         var u = caem[l] == null ? 1 : (t - caem[l]) / .36; if (u < 0) { mais = true; return; } if (caem[l] != null && t - caem[l] < 1.4) mais = true; u = Math.min(1, u);

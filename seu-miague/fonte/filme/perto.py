@@ -37,17 +37,24 @@ def foto(k,arq,u,v,meio=0):
         d=k.n('ShaderNodeVectorMath',operation='DOT_PRODUCT'); d.inputs[1].default_value=w; k.liga(k.co,d.inputs[0]); m=k.n('ShaderNodeMath',operation='ADD'); m.inputs[1].default_value=meio; k.liga(d.outputs['Value'],m.inputs[0]); pt.append(m.outputs[0])
     c=k.n('ShaderNodeCombineXYZ'); k.liga(pt[0],c.inputs[0]); k.liga(pt[1],c.inputs[1]); t=k.n('ShaderNodeTexImage',extension='MIRROR',interpolation='Cubic')
     t.image=bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tex',arq),check_existing=True); k.liga(c.outputs[0],t.inputs[0]); return t.outputs[0]
-def cor_foto(k,t,ganho,sat):
-    h=k.n('ShaderNodeHueSaturation'); h.inputs['Value'].default_value=ganho; h.inputs['Saturation'].default_value=sat; k.liga(t,h.inputs['Color']); k.cor=h.outputs[0]; k.liga(k.cor,k.p.inputs['Base Color'])
+def cor_foto(k,t,ganho,sat,tom=.5):
+    h=k.n('ShaderNodeHueSaturation'); h.inputs['Value'].default_value=ganho; h.inputs['Hue'].default_value=tom; h.inputs['Saturation'].default_value=sat; k.liga(t,h.inputs['Color']); k.cor=h.outputs[0]; k.liga(k.cor,k.p.inputs['Base Color'])
 def m_nori():
     k=rest(No('nori','#0b1a0d',.38,0,.1,.3)); t=foto(k,'nori2.png',(1/7.3,.02,0),(-.02,1/7.3,0),.37); cor_foto(k,t,.85,.9)
     return k.relevo(t,1,.16).relevo(k.ruido(2.4,5),.5,.12).m
 def m_arroz():
     k=No('arroz','#fff6e2',.3,.7,.26,.6); k.p.inputs['Subsurface Radius'].default_value=(1,.9,.8); k.p.inputs['Coat Roughness'].default_value=.14; q=k.n('ShaderNodeNewGeometry')
     k.pinta(k.faixa(q.outputs['Random Per Island'],0,1,0,.7),'#eadcc0'); k.pinta(k.faixa(k.ruido(1.9,3),.45,.75,0,.5),'#fffdf6'); return k.relevo(k.ruido(4.5,4),.45,.05).m
-def m_salmao():
-    k=rest(No('salmao','#f2561a',.24,.35,.35,1.0)); t=foto(k,'salmao2.png',(1/10,.09,.03),(.03,1/5.6,1/5.6),.7); cor_foto(k,t,.95,1.08)
-    return k.relevo(t,.8,.1).relevo(k.ruido(4,5,k.mapa((.6,2,2))),.5,.07).relevo(k.ruido(1.2,4),.5,.2).m
+def caixa(k,arq,esc,desl=(.13,.42,.31)):
+    """foto projetada pelos tres lados, sem esticar nas faces de lado nem no corte"""
+    v=k.n('ShaderNodeMapping'); v.inputs['Scale'].default_value=(1/esc,)*3; v.inputs['Location'].default_value=desl; k.liga(k.co,v.inputs[0])
+    t=k.n('ShaderNodeTexImage',projection='BOX',projection_blend=.22,extension='MIRROR',interpolation='Cubic')
+    t.image=bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tex',arq),check_existing=True); k.liga(v.outputs[0],t.inputs[0]); return t.outputs[0]
+def m_salmao(arq='peixe1.png',esc=9.4,ganho=1.09,sat=.97):
+    k=rest(No('salmao','#f2561a',.3,.5,.42,.75)); t=caixa(k,arq,esc); cor_foto(k,t,ganho,sat,.506)
+    k.p.inputs['Subsurface Radius'].default_value=(1,.36,.16); k.p.inputs['Coat Roughness'].default_value=.16
+    k.liga(k.faixa(k.ruido(1.1,4),.35,.7,.2,.42),k.p.inputs['Roughness'])
+    return k.relevo(t,.55,.05).relevo(k.ruido(9,4,k.mapa((.25,1.6,1.6))),.35,.025).relevo(k.ruido(.9,3),.5,.16).m
 def m_creme():
     k=rest(No('creme','#fdf5e2',.28,.45,.3,.5)); return k.relevo(k.ruido(1.6,4),.25,.08).m
 def m_verde():
@@ -103,14 +110,20 @@ class Cena:
     # recheio: barras; secao final dentro do rolo (y,z) e secao inicial sobre o arroz
     def recheio(s):
         s.B=[]; S0=5.2
-        def barra(nome,m,w,h,fim,ini,ang0,ang1,jx,q=.35,t0=0):
+        def barra(nome,m,w,h,fim,ini,ang0,ang1,jx,q=.35,t0=0,peixe=0):
             nx,na=46,28; a=np.arange(na)*2*math.pi/na; e=lambda v:np.sign(v)*np.abs(v)**q; sec=np.c_[e(np.cos(a))*w/2,e(np.sin(a))*h/2]
             x=np.linspace(-LX/2+jx[0],LX/2+jx[1],nx); vs=[]
             for i,xx in enumerate(x):
-                k=1 if 0<i<nx-1 else .86; vs.append(np.c_[np.full(na,xx),sec*k*np.array([1+.05*math.sin(xx*1.1+w*9),1+.07*math.sin(xx*.8+w*5)])])
+                k=1 if 0<i<nx-1 else .86; 
+                if peixe:
+                    d=min(xx-x[0],x[-1]-xx); pt=min(1,.92+.08*math.sin(min(1,d/.55)*math.pi/2)) if 0<i<nx-1 else .86; z=sec[:,1]/h
+                    lar=1+.09*math.sin(xx*.62+peixe*2)+.045*math.sin(xx*1.7+peixe*5); alt=1+.10*math.sin(xx*.48+peixe*3.1)+.04*math.sin(xx*1.9+peixe)
+                    lado=sec[:,0]*lar*(1-.13*z)+.10*z*w+.05*np.sin(xx*1.3+z*4+peixe); topo=sec[:,1]*alt*(1+.07*sec[:,0]/w*math.sin(xx*.7+peixe))+.03*np.sin(xx*2.3+sec[:,0]*3)
+                    vs.append(np.c_[xx+.55*z*(1 if peixe==1 else -1)*max(0,1-d/3.2)+.12*np.sin(sec[:,0]*2.2+peixe),lado*pt,topo*pt])
+                else: vs.append(np.c_[np.full(na,xx),sec*k*np.array([1+.05*math.sin(xx*1.1+w*9),1+.07*math.sin(xx*.8+w*5)])])
             vs=np.concatenate(vs); F=[tuple(f) for f in grade(na,nx)]+[tuple(range(na))[::-1],tuple(range(na*(nx-1),na*nx))]
             o=obj(nome,vs,F,m); grava(o,'rest',vs+np.array([w*3,h*7,fim[0]*5])); s.B.append(dict(o=o,v=vs,fim=np.array(fim),ini=np.array(ini),a0=ang0,a1=ang1,sec=sec,m=m,t0=t0,onda=rng.uniform(0,6),nome=nome,w=w,h=h,q=q))
-        barra('sal1',MS,1.55,1.5,(-.78,.42),(-1.75,.78),.12,.35,(.1,-.5),t0=0); barra('sal2',MS,1.6,1.35,(.72,-.55),(1.75,.72),-.1,.2,(-.4,.2),t0=3)
+        barra('sal1',MS,1.55,1.5,(-.78,.42),(-1.75,.78),.12,.35,(.1,-.5),.52,t0=0,peixe=1); barra('sal2',MS2,1.6,1.35,(.72,-.55),(1.75,.72),-.1,.2,(-.4,.2),.52,t0=3,peixe=2)
         barra('creme',MC,.95,1.35,(.62,.75),(.0,.72),.05,-.5,(.3,-.2),.38,t0=8)
         for i,(p,r) in enumerate((((-.62,-.72),.26),((-.2,-1.0),.22),((-1.0,-1.05),.2),((-.4,-.32),.17),((-.08,-.55),.2))): barra('ceb%d'%i,MV,r*2,r*2,p,(-.62+.36*i,1.62+.12*(i%2)),0,0,(-.5+.35*(i%3),.7-.4*(i%2)),1,t0=14+i*1.3)
         s.S0=S0
@@ -285,13 +298,13 @@ def camera(o,f,fmt):
     A=Vector((x,y,z)); o.location=A+dist*Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); o.rotation_euler=(A-o.location).to_track_quat('-Z','Y').to_euler()
 
 def monta(fmt,am,esc):
-    global MN,MA,MA2,MS,MC,MV
+    global MN,MA,MA2,MS,MS2,MC,MV
     bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; r=s.render; r.engine='CYCLES'; c=s.cycles; c.device='CPU'; c.samples=am; c.use_adaptive_sampling=True; c.adaptive_threshold=.06; c.use_denoising=True
     c.denoising_quality='FAST'; c.denoising_prefilter='FAST'; c.max_bounces=4; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=1; c.caustics_reflective=False; c.caustics_refractive=False; r.use_persistent_data=True
     r.resolution_x,r.resolution_y=(810,1665) if fmt=='cel' else (1760,990); r.resolution_percentage=esc; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=15
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.look='None'
     W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.09
-    MN,MA,MS,MC,MV=m_nori(),m_arroz(),m_salmao(),m_creme(),m_verde(); MA2=No('miolo','#d8cfc0',.6,.2,.2,0).m
+    MN,MA,MS,MC,MV=m_nori(),m_arroz(),m_salmao(),m_creme(),m_verde(); MS2=m_salmao('peixe3.png',9.8); MA2=No('miolo','#d8cfc0',.6,.2,.2,0).m
     # mesa e parede, com a curva entre elas
     pf=[(-90,-.58),(26,-.58)]+[(26+14*math.sin(a),-.58+14*(1-math.cos(a))) for a in np.linspace(.15,math.pi/2,10)]+[(40,90)]; vs=[(x,y,z) for y,z in pf for x in (-120,120)]
     obj('mesa',vs,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(pf)-1)],m_verm()); bpy.data.objects['mesa'].visible_shadow=False

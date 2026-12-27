@@ -52,7 +52,7 @@ def m_bambu():
     return k.relevo(t,.4,.03).m
 def m_corda(): return No('corda','#f7f2e6',.7,.1,.1,0).m
 def m_verm():
-    k=No('verm','#c9060f',.75,0,.1,0); k.p.inputs['Specular IOR Level'].default_value=.12; k.pinta(k.faixa(k.ruido(.05,5),.35,.7,0,.35),'#a5040c'); lp=k.n('ShaderNodeLightPath'); k.pinta(lp.outputs['Is Diffuse Ray'],'#8d5a50'); return k.relevo(k.ruido(1.4,8,rug=.7),.16,.05).m
+    k=No('verm','#c9060f',.75,0,.1,0); k.p.inputs['Specular IOR Level'].default_value=0; k.p.inputs['Coat Weight'].default_value=0; k.pinta(k.faixa(k.ruido(.05,5),.35,.7,0,.35),'#a5040c'); lp=k.n('ShaderNodeLightPath'); k.pinta(lp.outputs['Is Diffuse Ray'],'#8d5a50'); return k.relevo(k.ruido(1.4,8,rug=.7),.16,.05).m
 
 # ---------- malha com posicao de repouso ----------
 def grava(o,nome,v,tipo='FLOAT_VECTOR'):
@@ -282,13 +282,13 @@ def monta(fmt,am,esc):
     c.denoising_quality='FAST'; c.denoising_prefilter='FAST'; c.max_bounces=4; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=1; c.caustics_reflective=False; c.caustics_refractive=False; r.use_persistent_data=True
     r.resolution_x,r.resolution_y=(810,1665) if fmt=='cel' else (1760,990); r.resolution_percentage=esc; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=15
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.look='None'
-    W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.36
+    W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.17
     MN,MA,MS,MC,MV=m_nori(),m_arroz(),m_salmao(),m_creme(),m_verde(); MA2=No('miolo','#d8cfc0',.6,.2,.2,0).m
     # mesa e parede, com a curva entre elas
     pf=[(-90,-.58),(26,-.58)]+[(26+14*math.sin(a),-.58+14*(1-math.cos(a))) for a in np.linspace(.15,math.pi/2,10)]+[(40,90)]; vs=[(x,y,z) for y,z in pf for x in (-120,120)]
     obj('mesa',vs,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(pf)-1)],m_verm()); bpy.data.objects['mesa'].visible_shadow=False
-    d=bpy.data.lights.new('sol','SUN'); d.energy=5.0; d.angle=math.radians(1.3); d.color=(1,.95,.86); o=bpy.data.objects.new('sol',d); s.collection.objects.link(o); L=Vector((-.8,.34,.85)); o.rotation_euler=(-L).to_track_quat('-Z','Y').to_euler()
-    P.luz('frente',(10,-40,20),26,6000,(1,.98,.96)); P.luz('brilho',(-6,50,34),1,9000,(1,.98,.95)); d=bpy.data.lights['brilho']; d.shape='RECTANGLE'; d.size=46; d.size_y=12; bpy.data.objects['brilho'].visible_diffuse=False
+    d=bpy.data.lights.new('sol','SUN'); d.energy=5.0; d.angle=math.radians(2.2); d.color=(1,.92,.80); o=bpy.data.objects.new('sol',d); s.collection.objects.link(o); L=Vector((-.8,.34,.85)); o.rotation_euler=(-L).to_track_quat('-Z','Y').to_euler()
+    P.luz('frente',(16,-34,18),16,4300,(1,.98,.96)); P.luz('brilho',(-6,50,34),1,9000,(1,.98,.95)); d=bpy.data.lights['brilho']; d.shape='RECTANGLE'; d.size=46; d.size_y=12; P.luz('borda',(26,22,16),(6,26),5200,(1,.90,.80)); P.luz('topo',(-6,4,38),(26,10),3300,(1,.97,.93))
     k=bpy.data.materials.new('p'); q=obj('janela',[(-110,46,40),(60,85,40),(60,220,40),(-110,220,40)],[(0,1,2,3)],k); q.visible_camera=q.visible_diffuse=q.visible_glossy=q.visible_transmission=False
     cd=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cd); s.collection.objects.link(co); s.camera=co
     return s,co

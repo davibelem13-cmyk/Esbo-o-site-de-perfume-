@@ -70,16 +70,16 @@ function achega(x){const c=Math.round(x);for(let d=0;d<=PERTO&&abrindo.size<6;d+
 function mostraQ(x){let m=-1,dm=1e9;for(const i of vivos.keys()){const d=Math.abs(i-x);if(d<dm){dm=d;m=i}}if(m<0)return;
   if(luz)return pintaLuz(x,m);
   if(feito===pasta+m)return;feito=pasta+m;lapis.drawImage(vivos.get(m),0,0,tela.width,tela.height);tela.classList.add('on')}
-/* ponto de luz: segue o dedo ou o mouse; parado, passeia devagar sozinho */
+/* ponto de luz: segue o mouse; parado, passeia devagar sozinho */
 const dedo={x:.5,y:.3,t:-1e9},foco=[.5,.3];let relogio=0,vel=0,posAnt=0,dtLuz=0,manso=false;
 function naImagem(cx,cy){const r=tela.getBoundingClientRect(),[w,h]=pasta==='pc'?[1760,990]:[810,1665],[ox,oy]=pasta==='pc'?[.78,.5]:[.5,.25],e=Math.max(r.width/w,r.height/h);return[(cx-r.left-(r.width-w*e)*ox)/(w*e),(cy-r.top-(r.height-h*e)*oy)/(h*e)]}
 function pintaLuz(x,m){const dt=Math.min(.064,dtLuz);relogio+=dt;let ia=Math.floor(x),k=x-ia;if(!vivos.has(ia)||(k>.01&&!vivos.has(ia+1))){ia=m;k=0}
   const jan=.12+.88*Math.min(1,vel*1.4);k=Math.max(0,Math.min(1,(k-.5)/jan+.5));   /* parado mostra um quadro só, nítido; andando, funde os vizinhos */
   vel+=(Math.min(3,Math.abs(x-posAnt)/Math.max(.008,dt)/22)-vel)*(1-Math.exp(-dt/.07));posAnt=x;
   const solto=performance.now()-dedo.t>2600,ax=solto?.5+.30*Math.sin(relogio*.55):dedo.x,ay=solto?(pasta==='pc'?.45:.30)+.13*Math.sin(relogio*.83+1):dedo.y,s=1-Math.exp(-dt*(solto?1.6:9));foco[0]+=(ax-foco[0])*s;foco[1]+=(ay-foco[1])*s;
-  luz.pinta({ia:pasta+ia,a:vivos.get(ia),ib:pasta+(ia+1),b:k>.01?vivos.get(ia+1):null,mx:k,t:relogio%600,dt,vel,luz:foco,forca:1});tela.classList.add('on')}
-if(luz){const segue=(e,toque)=>{const[x,y]=naImagem(e.clientX,e.clientY);dedo.x=x;dedo.y=y;dedo.t=performance.now();if(toque)luz.toca(x,y);acorda()},T=$('#tela');
-  T.addEventListener('pointerdown',e=>segue(e,true),{passive:true});T.addEventListener('pointermove',e=>segue(e),{passive:true});T.addEventListener('touchmove',e=>segue(e.touches[0]),{passive:true})}
+  luz.pinta({ia:pasta+ia,a:vivos.get(ia),ib:pasta+(ia+1),b:k>.01?vivos.get(ia+1):null,mx:k,t:relogio%600,vel,luz:foco,forca:1});tela.classList.add('on')}
+/* so o mouse passando move a luz; tocar ou clicar nao faz efeito nenhum */
+if(luz)$('#tela').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const[x,y]=naImagem(e.clientX,e.clientY);dedo.x=x;dedo.y=y;dedo.t=performance.now();acorda()},{passive:true});
 /* celular lento: primeiro diminui a tela do shader, depois deixa a luz andar só junto com a rolagem */
 let lentos=0,vistos=0;function vigia(dt){vistos++;if(dt>.034)lentos++;if(vistos<50)return;if(lentos>28){if(corte===1){corte=.66;ajusta()}else manso=true}vistos=lentos=0}
 function mede(){const r=P.getBoundingClientRect(),curso=r.height-$('#tela').offsetHeight;return Math.max(0,Math.min(1,-r.top/curso))*(NQ-1)}
@@ -93,7 +93,7 @@ function roda(t){const dt=Math.min(64,t-antes||16);antes=t;dtLuz=dt/1000;alvo=me
   const r=P.getBoundingClientRect();topo.classList.toggle('vidro',r.top<=8&&r.bottom>innerHeight*.6);
   achega(pos);mostraQ(pos);conta3(pos);$('#desce').classList.toggle('foi',pos>3);
   const naVista=luz&&r.top<innerHeight&&r.bottom>0&&!document.hidden;if(naVista&&vivos.size)vigia((t-ultimo)/1000);ultimo=t;
-  anda=perto&&(pos!==alvo||abrindo.size||(naVista&&(!manso||luz.mexendo())))?requestAnimationFrame(roda):0}
+  anda=perto&&(pos!==alvo||abrindo.size||(naVista&&!manso))?requestAnimationFrame(roda):0}
 function acorda(){if(!anda&&perto){antes=performance.now();anda=requestAnimationFrame(roda)}}
 new IntersectionObserver(([e])=>{perto=e.isIntersecting;if(perto){if(scrollY>4)comeca();acorda()}},{rootMargin:'60% 0px'}).observe(P);
 addEventListener('scroll',acorda,{passive:true});addEventListener('resize',acorda);largo.addEventListener('change',()=>{if(comecou){baixa();acorda()}});

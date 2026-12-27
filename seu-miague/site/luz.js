@@ -1,17 +1,15 @@
-/* Shader do filme do preparo (WebGL): raios de luz, brilho que segue o dedo, ondulação ao toque e mistura entre quadros.
+/* Shader do filme do preparo (WebGL): raios de luz, luz que passeia pela comida (e segue o mouse) e mistura entre quadros.
    Sem placa de vídeo, ou com os efeitos diminuídos, o app.js desenha o quadro puro. */
 window.criaLuz=function(tela){
   const g=tela.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true});if(!g)return null;
   const V='attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-  const F=`precision highp float;varying vec2 u;uniform sampler2D A,B;uniform float mx,t,vel,asp,forca;uniform vec2 luz,px;uniform vec3 onda[3];
+  const F=`precision highp float;varying vec2 u;uniform sampler2D A,B;uniform float mx,t,vel,asp,forca;uniform vec2 luz,px;
   float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
   float r1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
   vec3 q(vec2 w){vec3 a=texture2D(A,w).rgb;return mx>.01?mix(a,texture2D(B,w).rgb,mx):a;}
   float alt(vec2 w){return dot(texture2D(A,w).rgb,vec3(.25,.6,.15));}
   void main(){
     vec2 k=vec2(1.,asp),w=u;
-    for(int i=0;i<3;i++){float id=onda[i].z;if(id<2.2){vec2 d=(u-onda[i].xy)*k;float l=length(d)+1e-4,fr=id*.75;
-      float a=sin((l-fr)*46.)*exp(-pow((l-fr)*7.,2.))*exp(-id*1.9);w+=d/l/k*a*.016*forca;}}
     vec2 c=(u-.5)*vel*.010*forca;
     vec3 m=q(w);vec3 cor=vec3(q(w+c).r,m.g,q(w-c).b);
     /* relevo tirado da propria imagem: a luz do dedo acende o que tem volume */
@@ -27,7 +25,7 @@ window.criaLuz=function(tela){
     vec3 br=vec3(1.,.72,.50)*raio*.34*forca;cor=1.-(1.-cor)*(1.-br);
     cor+=(fract(sin(dot(gl_FragCoord.xy+fract(t)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022*forca;
     gl_FragColor=vec4(cor,1.);}`;
-  let pr,U,tx,lt=false;const naTela=[-1,-1],ondas=[[0,0,9],[0,0,9],[0,0,9]];let vz=0;
+  let pr,U,tx,lt=false;const naTela=[-1,-1];
   function liga(){
     const s=(y,c)=>{const x=g.createShader(y);g.shaderSource(x,c);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x)||'shader');return x};
     pr=g.createProgram();g.attachShader(pr,s(g.VERTEX_SHADER,V));g.attachShader(pr,s(g.FRAGMENT_SHADER,F));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error('link');g.useProgram(pr);
@@ -39,13 +37,11 @@ window.criaLuz=function(tela){
   tela.addEventListener('webglcontextlost',e=>{e.preventDefault();lt=true});tela.addEventListener('webglcontextrestored',()=>{try{liga();lt=false}catch{}});
   const poe=(i,id,b)=>{if(naTela[i]===id)return;g.activeTexture(g.TEXTURE0+i);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,b);naTela[i]=id};
   return{
-    toca(x,y){ondas[vz=(vz+1)%3]=[x,y,0]},
-    mexendo:()=>ondas.some(o=>o[2]<2.2),
     zera(){naTela[0]=naTela[1]=-1},
-    pinta({ia,a,ib,b,mx,t,dt,vel,luz,forca}){if(lt)return;
+    pinta({ia,a,ib,b,mx,t,vel,luz,forca}){if(lt)return;
       /* se o quadro de baixo ja esta na outra textura, troca as unidades em vez de enviar de novo */
       if(naTela[0]!==ia&&naTela[1]===ia){naTela.reverse();tx.reverse();tx.forEach((x,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x)})}
       poe(0,ia,a);if(b)poe(1,ib,b);
       g.viewport(0,0,tela.width,tela.height);g.uniform1f(U('mx'),b?mx:0);g.uniform1f(U('t'),t);g.uniform1f(U('vel'),vel);g.uniform1f(U('asp'),a.height/a.width);g.uniform1f(U('forca'),forca);
-      g.uniform2f(U('luz'),luz[0],luz[1]);g.uniform2f(U('px'),2.2/a.width,2.2/a.height);for(const o of ondas)o[2]+=dt;g.uniform3fv(U('onda[0]'),ondas.flat());
+      g.uniform2f(U('luz'),luz[0],luz[1]);g.uniform2f(U('px'),2.2/a.width,2.2/a.height);
       g.drawArrays(g.TRIANGLES,0,3)}}};

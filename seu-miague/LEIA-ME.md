@@ -24,7 +24,7 @@ Letras: Potta One e Zen Kaku Gothic New (licença OFL).
 ## Filme do preparo
 - Feito no Blender por código: `fonte/filme/perto.py` (usa `pecas.py`), câmera perto da comida. Uma tomada só: alga, arroz, recheio, esteira enrolando, corte e prato. As texturas em `fonte/filme/tex` são fotos geradas no ElevenLabs (424 créditos no total). `preparo3d.py` é a versão anterior, com a câmera longe.
 - Bloom, contraste e vinheta entram depois do desenho, em `acaba.py`; `poe.py` aplica e grava os WebP.
-- Shader ao vivo em `site/luz.js` (WebGL): mistura quadros vizinhos, raios de luz, brilho que segue o dedo e ondulação ao toque. Sem WebGL, ou com "Diminuir os efeitos", o app.js desenha o quadro puro. Em aparelho lento, a tela do shader diminui e depois a luz só anda junto com a rolagem.
+- Shader ao vivo em `site/luz.js` (WebGL): mistura quadros vizinhos, raios de luz, uma luz que passeia sozinha pela comida e segue o mouse no computador. Tocar ou clicar não faz efeito (o David mandou tirar em 27/12). Sem WebGL, ou com "Diminuir os efeitos", o app.js desenha o quadro puro. Em aparelho lento, a tela do shader diminui e depois a luz só anda junto com a rolagem.
 - 160 quadros em WebP por formato: `site/assets/video-4/cel` (810x1665) e `pc` (1760x990). A rolagem escolhe o quadro; só os vizinhos ficam abertos na memória.
 - Os quadros só baixam no primeiro toque ou rolagem. Baixar junto com a abertura derruba a nota do celular de 100 para 75.
 - Etapas (quadro em que cada uma começa) em `config.js`, `preparo`. Altura da rolagem: `.preparo` em estilo.css.

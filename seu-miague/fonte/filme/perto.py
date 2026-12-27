@@ -18,6 +18,12 @@ def grao_real():
             a=2*math.pi*i/nu; V.append((.150*rr*math.cos(a)+.03*w*w,.132*rr*math.sin(a),.320*w))
     F=grade(nu,nv); return np.array(V),np.array([f for f in F])
 _G=grao_real(); P.grao=lambda:_G
+def varia(n,g):
+    """n graos diferentes: gordos, finos, tortos, achatados e com quinas"""
+    V=_G[0]; w=V[:,2]/.32; a=np.arctan2(V[:,1],V[:,0]-.03*w*w); u=lambda lo,hi:g.uniform(lo,hi,(n,1))
+    k=(1+u(-.26,.26)*w)*(1+u(.03,.13)*np.cos(2*a+u(0,6.3)+u(-1.6,1.6)*w)+u(.02,.08)*np.cos(3*a+u(0,6.3))+u(0,.07)*np.cos(5*w+u(0,6.3)))
+    b,c=u(-.07,.07),u(-.05,.05); return np.stack([V[:,0]*k*u(.86,1.2)+b*w*w,V[:,1]*k*u(.78,1.1)+c*w*w+.02*np.sin(3*w+u(0,6.3)),V[:,2]*u(.68,1.1)],2)
+P.varia=varia
 # ---------- tempos (em quadros) ----------
 T=dict(alga=(2,20),arroz=(18,64),rech=(62,90),rola=(94,134),troca=136,abre=(138,152),sobe=(143,168),corta=(168,186),voa=(188,226))
 
@@ -37,8 +43,8 @@ def m_nori():
     k=rest(No('nori','#0b1a0d',.38,0,.1,.3)); t=foto(k,'nori2.png',(1/7.3,.02,0),(-.02,1/7.3,0),.37); cor_foto(k,t,.85,.9)
     return k.relevo(t,1,.16).relevo(k.ruido(2.4,5),.5,.12).m
 def m_arroz():
-    k=No('arroz','#fdf5e4',.26,.6,.2,.4); k.p.inputs['Subsurface Radius'].default_value=(1,.92,.84); k.p.inputs['Coat Roughness'].default_value=.18; q=k.n('ShaderNodeNewGeometry')
-    k.pinta(k.faixa(q.outputs['Random Per Island'],0,1,0,.5),'#f0e2c4'); return k.relevo(k.ruido(4,3),.35,.05).m
+    k=No('arroz','#fff6e2',.3,.7,.26,.6); k.p.inputs['Subsurface Radius'].default_value=(1,.9,.8); k.p.inputs['Coat Roughness'].default_value=.14; q=k.n('ShaderNodeNewGeometry')
+    k.pinta(k.faixa(q.outputs['Random Per Island'],0,1,0,.7),'#eadcc0'); k.pinta(k.faixa(k.ruido(1.9,3),.45,.75,0,.5),'#fffdf6'); return k.relevo(k.ruido(4.5,4),.45,.05).m
 def m_salmao():
     k=rest(No('salmao','#f2561a',.24,.35,.35,1.0)); t=foto(k,'salmao2.png',(1/10,.09,.03),(.03,1/5.6,1/5.6),.7); cor_foto(k,t,.95,1.08)
     return k.relevo(t,.8,.1).relevo(k.ruido(4,5,k.mapa((.6,2,2))),.5,.07).relevo(k.ruido(1.2,4),.5,.2).m
@@ -52,7 +58,7 @@ def m_bambu():
     return k.relevo(t,.4,.03).m
 def m_corda(): return No('corda','#f7f2e6',.7,.1,.1,0).m
 def m_verm():
-    k=No('verm','#c9060f',.75,0,.1,0); k.p.inputs['Specular IOR Level'].default_value=0; k.p.inputs['Coat Weight'].default_value=0; k.pinta(k.faixa(k.ruido(.05,5),.35,.7,0,.35),'#a5040c'); lp=k.n('ShaderNodeLightPath'); k.pinta(lp.outputs['Is Diffuse Ray'],'#8d5a50'); return k.relevo(k.ruido(1.4,8,rug=.7),.16,.05).m
+    k=No('verm','#b8040d',.75,0,.1,0); k.p.inputs['Specular IOR Level'].default_value=0; k.p.inputs['Coat Weight'].default_value=0; k.pinta(k.faixa(k.ruido(.05,5),.35,.7,0,.35),'#a5040c'); lp=k.n('ShaderNodeLightPath'); k.pinta(lp.outputs['Is Diffuse Ray'],'#8d5a50'); return k.relevo(k.ruido(1.4,8,rug=.7),.16,.05).m
 
 # ---------- malha com posicao de repouso ----------
 def grava(o,nome,v,tipo='FLOAT_VECTOR'):
@@ -89,9 +95,9 @@ class Cena:
             for i in range(len(c)):
                 if vivo[i]: ok.append(i); vivo[viz[i]]=False
                 if len(ok)>=n: break
-            q=c[ok]; pts.append(np.c_[q,h+rng.normal(0,.07,len(q))+.12*np.sin(q[:,0]*1.3)*np.sin(q[:,1]*1.1),np.full(len(q),cam)])
-        s.g=np.concatenate(pts); n=len(s.g); V,F=P.grao(); s.gV=V*1.12
-        s.gA=rng.uniform(0,2*math.pi,n); s.gT=rng.normal(0,.28,n); s.gE=rng.uniform(.86,1.12,n)
+            q=c[ok]; pts.append(np.c_[q,h+rng.normal(0,.07,len(q))+.16*np.sin(q[:,0]*1.3)*np.sin(q[:,1]*1.1)+.09*np.sin(q[:,0]*2.9+1)*np.sin(q[:,1]*2.6),np.full(len(q),cam)])
+        s.g=np.concatenate(pts); n=len(s.g); V,F=P.grao(); s.gV=varia(n,rng)*1.13
+        s.gA=rng.uniform(0,2*math.pi,n); s.gT=rng.normal(0,.42,n); s.gE=rng.uniform(.86,1.12,n)
         a,b=T['arroz']; d=np.hypot(s.g[:,0]/9,(s.g[:,1]-8)/9); s.gt=a+7+(b-a-9)*np.clip(s.g[:,3]/3+.33*rng.uniform(0,1,n)**.8*(.6+.5*d),0,1); s.gq=rng.uniform(-6,6,(n,3)); s.gx=rng.normal(0,1.2,(n,2))
         s.oG=obj('arroz',np.zeros((n*len(V),3)),np.concatenate([F+i*len(V) for i in range(n)]),MA)
     # recheio: barras; secao final dentro do rolo (y,z) e secao inicial sobre o arroz
@@ -176,7 +182,7 @@ class Cena:
             md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.06; o.location=(-3.3,-5.7,.25); os.append(o)
         s.P=os; s.P0=[o.location.x for o in os]
     def soltos(s):
-        n=90; V,F=P.grao(); s.sV=V*1.12; s.sp=np.c_[rng.uniform(-6.5,6.5,n),rng.normal(0,1.6,(n,2))]; s.sv=rng.normal(0,1,(n,3))*np.array([5,5,5]); s.sr=rng.uniform(-5,5,(n,3)); s.st=rng.uniform(0,12,n)
+        n=90; V,F=P.grao(); s.sV=varia(n,rng)*1.13; s.sp=np.c_[rng.uniform(-6.5,6.5,n),rng.normal(0,1.6,(n,2))]; s.sv=rng.normal(0,1,(n,3))*np.array([5,5,5]); s.sr=rng.uniform(-5,5,(n,3)); s.st=rng.uniform(0,12,n)
         s.oS=obj('soltos',np.zeros((n*len(V),3)),np.concatenate([F+i*len(V) for i in range(n)]),MA)
 
     # ---------- estado no quadro f ----------
@@ -190,9 +196,10 @@ class Cena:
             a,b=T['alga']; u=np.clip((f-a)/(b-a),0,1); q=1-u
             if q>0: # cai como folha, balancando
                 pt=np.stack([s.nX,y,z],1); ce=np.array([0,Y0-LS/2,0]); w=sua(0,.25,q)
-                M=(Matrix.Rotation(.75*math.sin(q*5.2)*w,3,'X')@Matrix.Rotation(.55*math.sin(q*4+.6)*w,3,'Y')@Matrix.Rotation(.5*q,3,'Z')); pt=pt-ce; pt[:,2]+=w*1.1*np.cos(pt[:,1]*.22+q*6)*(1-(pt[:,0]/9)**2*.4)
+                M=(Matrix.Rotation(.75*math.sin(q*5.2)*w,3,'X')@Matrix.Rotation(.55*math.sin(q*4+.6)*w,3,'Y')@Matrix.Rotation(.5*q,3,'Z')); pt=pt-ce; pt[:,2]+=w*(1.9*np.cos(pt[:,1]*.34+q*8)+.8*np.sin(pt[:,0]*.42-q*9)+.35*np.sin(pt[:,0]*.9+pt[:,1]*.5+q*12))
                 pt=pt@np.array(M).T+ce+np.array([1.5*math.sin(q*4)*q,2*q,24*q**1.35]); pt[:,2]+=max(0,.02-pt[:,2].min()); move(s.oN,pt)
-            else: move(s.oN,np.stack([s.nX,y,z+.0],1))
+            else: # assenta: as pontas batem e param
+                k=f-b; e=.95*math.exp(-k*.3)*abs(math.sin(k*.75)); move(s.oN,np.stack([s.nX,y,z+e*((s.nX/7)**2*.6+((s.nS-LS/2)/8.5)**2*.6)*(.8+.4*np.sin(s.nX*.8+s.nS*.5))],1))
             # graos
             g=s.g; y,z,th=folha(g[:,1],g[:,2]*(1 if c==0 else 1),c); n=len(g); ca,sa=np.cos(s.gA),np.sin(s.gA)
             ct,st=np.cos(-th),np.sin(-th); ex=np.tile([1.,0,0],(n,1)); es=np.c_[0*ct,-ct*1.,st*1.]; en=np.c_[0*ct,st,ct]  # base local girada
@@ -204,7 +211,7 @@ class Cena:
                 k=q[cai]; pos[cai]+=np.c_[s.gx[cai]*k[:,None],22*k**1.0*np.minimum(1,.35+k*.65)]
                 an=s.gq[cai]*np.minimum(k,1.5)[:,None]; Rm[cai]=rot(an)@Rm[cai]
             vis=(q<1.7)[:,None,None]
-            v=np.einsum('nij,kj->nki',Rm,s.gV)*s.gE[:,None,None]*vis+pos[:,None,:]; move(s.oG,v)
+            v=np.einsum('nij,nkj->nki',Rm,s.gV)*s.gE[:,None,None]*vis+pos[:,None,:]; move(s.oG,v)
             # recheio
             for b in s.B:
                 a0,b0=T['rech']; t=np.clip((f-(a0+b['t0']))/9.5,0,1); q=1-t; alt=20*q**1.5; giro=q*(.9 if b['nome'][0]!='c' else 1.6)
@@ -212,7 +219,7 @@ class Cena:
                 fi=max(0,(c-s.S0+2.6))/R*-1.*m*0+ -m*max(0,c-s.S0)/R
                 cf,sf=math.cos(-fi),math.sin(-fi); p1=np.array([b['fim'][0]*cf-b['fim'][1]*sf+yc,b['fim'][0]*sf+b['fim'][1]*cf+zc]); p0=np.array([Y0-s.S0+b['ini'][0],.95+b['ini'][1]])
                 pc=p0*(1-m)+p1*m; an=b['a0']*(1-m)+(b['a1']-fi)*m; ca,sa=math.cos(an),math.sin(an); v=b['v']; on=(1-m)*(.12*np.sin(v[:,0]*.55+b['onda']))
-                yy=v[:,1]*ca-v[:,2]*sa; zz=v[:,1]*sa+v[:,2]*ca; pt=np.c_[v[:,0],yy+on+.08*(1-m)*np.sin(v[:,0]*.8),zz-abs(on)*.4]
+                A=dict(sal=1.15,cre=.7,ceb=2.3)[b['nome'][:3]]; tl=f-(a0+b['t0'])-9.5; fx=A*min(1,(1-q)*3+.35) if tl<=0 else A*math.exp(-tl*.42)*abs(math.cos(tl*.95)); fx*=1-m; dob=fx*((v[:,0]/7)**2-.12*(tl<=0))+q*A*.28*np.sin(v[:,0]*.75+f*.55+b['onda']); yy=v[:,1]*ca-v[:,2]*sa; zz=v[:,1]*sa+v[:,2]*ca; pt=np.c_[v[:,0],yy+on+.08*(1-m)*np.sin(v[:,0]*.8),zz-abs(on)*.4+dob]
                 if q>0:
                     M=np.array(Matrix.Rotation(giro*(1 if b['onda']>3 else -1),3,'Y')@Matrix.Rotation(giro*.5*math.cos(b['onda']),3,'Z')); pt=pt@M.T
                 pt+=np.array([2.5*q*math.sin(b['onda']*2),pc[0],pc[1]+alt]); move(b['o'],pt); ver(b['o'],t>0)
@@ -227,7 +234,7 @@ class Cena:
         ver(s.oT,depois and f<T['corta'][0]); s.oT.matrix_world=s.base(f)
         if T['corta'][0]<=f:
             t=np.clip((f-T['corta'][0]-s.st*.5)/24,0,None); M=np.array(s.base(f)); p=(s.sp@M[:3,:3].T+M[:3,3])+s.sv*(t**.6)[:,None]*1.6; p[:,2]-=26*t**2; k=(t>0)*(t<2)
-            move(s.oS,np.einsum('nij,kj->nki',rot(s.sr*t[:,None]),s.sV)*k[:,None,None]+p[:,None,:])
+            move(s.oS,np.einsum('nij,nkj->nki',rot(s.sr*t[:,None]),s.sV)*k[:,None,None]+p[:,None,:])
     def base(s,f):
         """rolo inteiro: da esteira para o ar"""
         u=float(sua(*T['sobe'],f)); q0=Quaternion((1,0,0),0); d=Vector((.60,.62,.50)).normalized(); q1=Vector((1,0,0)).rotation_difference(d)@Quaternion((1,0,0),-.9)
@@ -236,7 +243,7 @@ class Cena:
     def peca(s,i,xc,f):
         B=s.base(f); a,b=T['corta']; k=NS-1-i; t=float(sua(a+i*.9,a+i*.9+9,f)); g=(i-3.5)*1.05*t
         gi=Matrix.Rotation(.16*t*math.sin(i*2.1),4,'Y')@Matrix.Rotation(.14*t*math.cos(i*1.7),4,'Z')
-        M0=B@Matrix.Translation((xc+g,0,0))@gi
+        M0=B@Matrix.Translation((xc+g,.45*t*math.sin(i*.9+f*.10),.75*t*math.sin(i*.72+f*.13)))@gi
         # lugar no prato
         if i==0: # a da frente, virada para quem olha
             d=Vector((.12,.82,-.55)).normalized(); fim=Vector((2.9,-6.1,2.35))
@@ -248,8 +255,9 @@ class Cena:
         e=t*t*(3-2*t); z=1-(1-t)**1 ; p=p0.lerp(fim,e); p.z=p0.z+(fim.z-p0.z)*(t**2.2)+2.0*math.sin(math.pi*t)*(1-t)
         q=q0.slerp(q1,float(sua(0,.85,t))); 
         w=f-(t0+15)
-        if w>0: p.z+=.35*abs(math.sin(w*.75))*math.exp(-w*.5)
-        return Matrix.Translation(p)@q.to_matrix().to_4x4()@Matrix.Translation((-xc,0,0))
+        am=0 if w<=0 else .13*math.exp(-w*.38)*math.cos(w*1.05)
+        if w>0: p.z+=.45*abs(math.sin(w*.75))*math.exp(-w*.5)-R*am*.7
+        return Matrix.Translation(p)@Matrix.Diagonal((1+am*.5,1+am*.5,1-am,1))@q.to_matrix().to_4x4()@Matrix.Translation((-xc,0,0))
 def rot(a):
     an=np.linalg.norm(a,axis=1)+1e-9; k=a/an[:,None]; K=np.zeros((len(a),3,3)); K[:,0,1]=-k[:,2];K[:,0,2]=k[:,1];K[:,1,0]=k[:,2];K[:,1,2]=-k[:,0];K[:,2,0]=-k[:,1];K[:,2,1]=k[:,0]
     return np.eye(3)+np.sin(an)[:,None,None]*K+(1-np.cos(an))[:,None,None]*(K@K)
@@ -282,13 +290,13 @@ def monta(fmt,am,esc):
     c.denoising_quality='FAST'; c.denoising_prefilter='FAST'; c.max_bounces=4; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=1; c.caustics_reflective=False; c.caustics_refractive=False; r.use_persistent_data=True
     r.resolution_x,r.resolution_y=(810,1665) if fmt=='cel' else (1760,990); r.resolution_percentage=esc; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=15
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.look='None'
-    W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.17
+    W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.09
     MN,MA,MS,MC,MV=m_nori(),m_arroz(),m_salmao(),m_creme(),m_verde(); MA2=No('miolo','#d8cfc0',.6,.2,.2,0).m
     # mesa e parede, com a curva entre elas
     pf=[(-90,-.58),(26,-.58)]+[(26+14*math.sin(a),-.58+14*(1-math.cos(a))) for a in np.linspace(.15,math.pi/2,10)]+[(40,90)]; vs=[(x,y,z) for y,z in pf for x in (-120,120)]
     obj('mesa',vs,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(pf)-1)],m_verm()); bpy.data.objects['mesa'].visible_shadow=False
-    d=bpy.data.lights.new('sol','SUN'); d.energy=5.0; d.angle=math.radians(2.2); d.color=(1,.92,.80); o=bpy.data.objects.new('sol',d); s.collection.objects.link(o); L=Vector((-.8,.34,.85)); o.rotation_euler=(-L).to_track_quat('-Z','Y').to_euler()
-    P.luz('frente',(16,-34,18),16,4300,(1,.98,.96)); P.luz('brilho',(-6,50,34),1,9000,(1,.98,.95)); d=bpy.data.lights['brilho']; d.shape='RECTANGLE'; d.size=46; d.size_y=12; P.luz('borda',(26,22,16),(6,26),5200,(1,.90,.80)); P.luz('topo',(-6,4,38),(26,10),3300,(1,.97,.93))
+    d=bpy.data.lights.new('sol','SUN'); d.energy=4.6; d.angle=math.radians(2.2); d.color=(1,.92,.80); o=bpy.data.objects.new('sol',d); s.collection.objects.link(o); L=Vector((-.8,.34,.85)); o.rotation_euler=(-L).to_track_quat('-Z','Y').to_euler()
+    P.luz('frente',(16,-34,18),14,3300,(1,.98,.96)); P.luz('brilho',(-6,50,34),1,9000,(1,.98,.95)); d=bpy.data.lights['brilho']; d.shape='RECTANGLE'; d.size=46; d.size_y=12; P.luz('rosto',(-20,-26,10),8,1900,(1,.95,.9)); P.luz('borda',(26,22,16),(6,26),5200,(1,.90,.80)); P.luz('topo',(-6,4,38),(26,10),3300,(1,.97,.93))
     k=bpy.data.materials.new('p'); q=obj('janela',[(-110,46,40),(60,85,40),(60,220,40),(-110,220,40)],[(0,1,2,3)],k); q.visible_camera=q.visible_diffuse=q.visible_glossy=q.visible_transmission=False
     cd=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cd); s.collection.objects.link(co); s.camera=co
     return s,co

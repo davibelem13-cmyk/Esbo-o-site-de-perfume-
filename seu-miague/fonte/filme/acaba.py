@@ -9,7 +9,7 @@ def acaba(i,bloom=.42):
     p=Image.fromarray(np.uint8(claro*255)).resize((w//4,h//4),Image.BOX); g=0; k=min(w,h)/4/100
     for r,f in ((1.2,.45),(4,.33),(11,.30)): g=g+f*np.asarray(p.filter(ImageFilter.GaussianBlur(r*k)).resize((w,h),Image.BILINEAR),'f4')/255
     a=1-(1-a)*(1-np.clip(g*bloom*np.array([1.05,1,.9],'f4'),0,1))
-    s=a*a*(3-2*a); a=a*.72+s*.28                     # contraste suave
+    s=a*a*(3-2*a); a=a*.45+s*.55                     # contraste suave
     if (w,h) not in _v:
-        y,x=np.mgrid[-1:1:h*1j,-1:1:w*1j]; _v[w,h]=(1-.30*np.clip((x*x*.75+y*y*.55)-.25,0,1))[:,:,None].astype('f4')
+        y,x=np.mgrid[-1:1:h*1j,-1:1:w*1j]; _v[w,h]=(1-.42*np.clip((x*x*.75+y*y*.55)-.25,0,1))[:,:,None].astype('f4')
     return Image.fromarray(np.uint8(np.clip(a*_v[w,h],0,1)*255+.5))

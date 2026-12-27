@@ -96,6 +96,7 @@ def bloco(nome,dim,m,q=.18,ruido=0,sem=0,n=26):
             vs.append(p)
     return obj(nome,vs,grade(n*2,n),m)
 _g=None
+varia=None
 def grao():
     global _g
     if _g is None:
@@ -107,10 +108,10 @@ def grao():
     return _g
 def graos(nome,pn,m,sem=1,k=1.0,fundo=.02):
     """grãos de arroz deitados sobre os pontos [(posição, normal)]"""
-    r=np.random.default_rng(sem); V,F=grao(); Vs=[];Fs=[]
+    r=np.random.default_rng(sem); V,F=grao(); VV=varia(len(pn),r) if varia else [V]*len(pn); Vs=[];Fs=[]
     for i,(p,n) in enumerate(pn):
         n=np.array(n,float); n/=np.linalg.norm(n); t=np.cross(n,r.normal(size=3)); t/=np.linalg.norm(t); t=t+n*r.normal(0,.16); t/=np.linalg.norm(t); b=np.cross(n,t); b/=np.linalg.norm(b); c=np.cross(t,b)
-        R=np.stack([b,c,t],1); Vs.append((V*k*r.uniform(.88,1.1))@R.T+np.array(p)-n*(fundo-r.uniform(-.03,.05))); Fs.append(F+i*len(V))
+        R=np.stack([b,c,t],1); Vs.append((VV[i]*k*r.uniform(.88,1.1))@R.T+np.array(p)-n*(fundo-r.uniform(-.03,.05))); Fs.append(F+i*len(V))
     return obj(nome,np.concatenate(Vs),np.concatenate(Fs),m)
 def espalha(cand,dist,n):
     """escolhe pontos sem amontoar"""

@@ -17,3 +17,8 @@ Letras: Potta One e Zen Kaku Gothic New (licença OFL).
 - Fotos quadradas em `site/assets/produtos-1` (`-p` é a menor), feitas por `fonte/fotos_produtos.py`. Ao trocar uma foto, mude o nome da pasta (cache de 1 dia).
 - `fonte/produtos.py` gerou a primeira lista; daqui em diante edite `produtos.js` direto, porque rodar de novo apaga os ajustes.
 - 215 das 250 fotos do zip vieram da internet: trocar por fotos da casa antes de entregar.
+
+## Efeitos e velocidade
+- Os efeitos tocam sempre, mesmo com as animações do Windows desligadas (pedido do David). Quem quer menos movimento usa "Diminuir os efeitos do site", no rodapé.
+- As pastas letras, pratos-1, preparo-1 e produtos-1 ficam guardadas por 1 ano no aparelho: ao trocar uma imagem, mude o nome da pasta.
+- As fotos do preparo só baixam depois que a abertura carregou, ou assim que a pessoa rola.

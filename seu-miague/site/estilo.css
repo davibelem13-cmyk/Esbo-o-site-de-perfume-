@@ -131,6 +131,10 @@ a{color:inherit}img{display:block;max-width:100%}
 .item>.pega{position:relative;z-index:2}
 .selo-t{position:absolute;left:8px;top:8px;background:#fff;color:var(--nori);font-weight:700;font-size:.92rem;line-height:1;padding:7px 9px;border-radius:5px}
 
+/* cada foto do cardápio é servida da direita para a esquerda, uma depois da outra */
+.cardapio .item .ver{transition:transform .65s var(--sai) var(--t),opacity .35s var(--t)}
+.item.fora .ver{transform:translateX(64px) rotate(3deg);opacity:0}
+
 /* combos */
 .combos{overflow:hidden;background:#fff;color:var(--nori);padding:calc(var(--topo) + 22px) 0 64px}
 .combos ul{padding:0 var(--lado);margin-top:22px;display:grid;gap:44px}
@@ -147,6 +151,7 @@ a{color:inherit}img{display:block;max-width:100%}
 .fecha{padding:64px 20px;display:grid;justify-items:center;gap:24px;text-align:center}
 .fecha h2{font-size:clamp(2rem,6vw,3.6rem)}.fecha h2 span{display:inline-block}.fecha .botao{width:min(100%,360px)}
 footer{background:var(--nori);padding:44px var(--lado) 124px;display:grid;gap:14px;color:#f3dcd8}
+#calmo{justify-self:start;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 footer img{width:190px;height:auto}footer p{max-width:60ch;font-size:1rem}
 
 /* pedido */
@@ -266,13 +271,14 @@ fieldset{border:0;padding:0;min-width:0}legend,.campo{font-weight:700}
 @media(min-width:1440px){.filtro{padding-inline:calc(50vw - 720px + var(--lado))}}
 @media(min-width:1080px){.combos ul{grid-template-columns:repeat(3,1fr)}.combo{grid-template-rows:auto auto auto 1fr auto}.combo .vem{align-self:start}}
 @media(max-height:480px) and (min-width:560px){.d-pe{position:static}}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .foto,.selo,.nome,.fala,.ponto,.etiqueta,.troca,.f-foto img,#f-feito li,dialog[open],.barra button,.faca{animation-name:surge;animation-duration:.5s}
-  .selo{animation:some 1.4s both}.foto{animation-delay:.9s}
-  .faca i{animation:none}
-  .prato img,.combo .pilha img,.prato.fora:nth-child(n) img,.combo.fora .pilha img{transform:none;transition:opacity .5s}
-  .prato.fora:nth-child(n) img,.combo.fora .pilha img{opacity:0}
-}
+/* quem escolhe "Diminuir os efeitos" no rodapé */
+html.calmo{scroll-behavior:auto}
+html.calmo .foto,html.calmo .selo,html.calmo .nome,html.calmo .fala,html.calmo .ponto,html.calmo .etiqueta,html.calmo .troca,html.calmo .f-foto img,html.calmo #f-feito li,html.calmo dialog[open],html.calmo .barra button,html.calmo .faca{animation-name:surge;animation-duration:.5s}
+html.calmo .selo{animation:some 1.4s both}
+html.calmo .foto{animation-delay:.9s}
+html.calmo .faca i{animation:none}
+html.calmo .prato img,html.calmo .combo .pilha img,html.calmo .prato.fora:nth-child(n) img,html.calmo .combo.fora .pilha img{transform:none;transition:opacity .5s}
+html.calmo .prato.fora:nth-child(n) img,html.calmo .combo.fora .pilha img{opacity:0}
+html.calmo .item.fora .ver{transform:none}
 @keyframes surge{from{opacity:0}}
 @keyframes some{0%{opacity:0}30%,60%{opacity:1}100%{opacity:0}}

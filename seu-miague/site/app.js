@@ -1,7 +1,10 @@
 (()=>{'use strict';
-const C=window.CASA,$=s=>document.querySelector(s),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,PT='assets/pratos-1/',PP='assets/preparo-1/',PF='assets/produtos-1/';
+const C=window.CASA,$=s=>document.querySelector(s),calmo=(()=>{try{return localStorage.getItem('seu-miague-calmo')==='1'}catch{return false}})(),PT='assets/pratos-1/',PP='assets/preparo-1/',PF='assets/produtos-1/';
 const real=v=>'R$ '+(Number.isInteger(v)?v:v.toFixed(2).replace('.',','));
 const el=(t,a={},...f)=>{const e=document.createElement(t);for(const k in a){if(k==='style')for(const p in a.style)e.style.setProperty(p,a.style[p]);else if(k.startsWith('on'))e.addEventListener(k.slice(2),a[k]);else if(k in e&&k!=='width'&&k!=='height')e[k]=a[k];else e.setAttribute(k,a[k])}e.append(...f.filter(x=>x!=null));return e};
+/* os efeitos tocam em todo aparelho, mesmo com as animações do Windows desligadas. Quem prefere menos movimento escolhe no rodapé. */
+document.documentElement.classList.toggle('calmo',calmo);
+{const b=$('#calmo');b.textContent=calmo?'Ligar os efeitos do site':'Diminuir os efeitos do site';b.onclick=()=>{try{localStorage.setItem('seu-miague-calmo',calmo?'0':'1')}catch{}location.reload()}}
 const TUDO={};C.pratos.forEach(p=>TUDO[p.id]={...p,foto:p.id,g:PT+p.id+'.webp',p:PT+p.id+'-p.webp'});
 PRODUTOS.forEach(p=>{const f={g:PF+p.foto+'.webp',p:PF+p.foto+'-p.webp',quad:true};TUDO[p.id]={...p,...f};(p.op||[]).forEach(o=>TUDO[o.id]={...p,...f,op:null,id:o.id,nome:`${p.nome} (${o.rot})`,preco:o.preco})});
 C.combos.forEach(c=>TUDO[c.id]={...c,p:PT+c.fotos[0]+'-p.webp'});
@@ -70,7 +73,8 @@ function segue(){if(!atual)vai(1);else if(tocando&&!rel)espera(resta)}
 const P=$('#preparo');
 new IntersectionObserver(([e])=>{const v=e.intersectionRatio>=.45;if(v===visto)return;visto=v;v?segue():para()},{threshold:[0,.45,.9]}).observe(P);
 document.addEventListener('visibilitychange',()=>{if(visto)document.hidden?para():segue()});
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){carrega();o.disconnect()}},{rootMargin:'60% 0px'}).observe(P);
+/* as fotos do preparo só baixam depois que a abertura está pronta */
+const cedo=()=>setTimeout(carrega,1500);document.readyState==='complete'?cedo():addEventListener('load',cedo);addEventListener('scroll',carrega,{once:true,passive:true});
 /* o corte: um risco com o dedo, um toque, a tecla Enter ou sozinho depois de 5 segundos */
 const lin=$('#risco line');let ini=null;
 const pt=e=>{const r=cena.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -88,7 +92,7 @@ const img=(n,sizes)=>el('img',{srcset:`${PT}${n}-p.webp 480w, ${PT}${n}.webp 900
 const cartao=(p,i)=>el('li',{className:'prato fora',style:{'--t':i%3*.09+'s'}},
   el('button',{type:'button',className:'ver',ariaLabel:p.nome+', ver preparo',onclick:()=>abreFicha(p.id)},img(p.id,'(min-width:800px) 30vw, 78vw')),
   el('div',{className:'diz'},el('h3',{},p.nome),el('p',{className:'pr'},p.preco==null?'Ver preparo':precoDe(p)),controle(p.id)));
-const ficou=(p,selo)=>el('li',{className:'item'},
+const ficou=(p,selo,i)=>el('li',{className:'item fora',style:{'--t':i%6*.06+'s'}},
   el('button',{type:'button',className:'ver',ariaLabel:p.nome+', ver detalhes',onclick:()=>abreFicha(p.id)},el('img',{src:p.p,alt:'',width:420,height:p.quad?420:201,loading:'lazy',decoding:'async',className:p.quad?'':'solto'}),selo?el('span',{className:'selo-t'},selo):null),
   el('h4',{},p.nome),el('p',{className:'pr'},precoDe(p)),
   p.op?el('button',{type:'button',className:'pega',ariaLabel:'Escolher: '+p.nome,onclick:()=>abreFicha(p.id)},'Escolher'):controle(p.id));
@@ -107,8 +111,8 @@ function desenha(){const q=limpo(busca.value.trim()),meus=q?TODOS.filter(p=>q.sp
   $('#tipos').replaceChildren(...['',...cats].map(c=>el('button',{type:'button',ariaPressed:String(c===tipo),onclick:e=>{tipo=c;const x=$('#tipos').scrollLeft;desenha();$('#tipos').scrollLeft=x;$('#tipos [aria-pressed=true]').focus({preventScroll:true});sobe()}},c||'Tudo')));
   const vis=meus.filter(p=>q||!tipo||p.cat===tipo),dest=q?[]:vis.filter(p=>!p.quad),resto=vis.filter(p=>q||p.quad);
   $('#pratos').hidden=!dest.length;$('#pratos').replaceChildren(...dest.map(cartao));
-  $('#lista').replaceChildren(...(q?[['',resto]]:cats.map(c=>[c,resto.filter(p=>p.cat===c)])).filter(g=>g[1].length).map(([c,ps])=>el('section',{className:'grupo'},c?el('h3',{},c):null,el('ul',{},...ps.map(p=>ficou(p,q&&p.tipo!=='bebida'?(p.tipo==='frito'?'Frito':'Não frito'):''))))));
-  $('#pratos').querySelectorAll('.fora').forEach(e=>io.observe(e))}
+  $('#lista').replaceChildren(...(q?[['',resto]]:cats.map(c=>[c,resto.filter(p=>p.cat===c)])).filter(g=>g[1].length).map(([c,ps])=>el('section',{className:'grupo'},c?el('h3',{},c):null,el('ul',{},...ps.map((p,i)=>ficou(p,q&&p.tipo!=='bebida'?(p.tipo==='frito'?'Frito':'Não frito'):'',i))))));
+  $('#cardapio').querySelectorAll('.fora').forEach(e=>io.observe(e))}
 let tB;busca.addEventListener('input',()=>{clearTimeout(tB);tB=setTimeout(()=>{desenha();sobe()},140)});busca.addEventListener('keydown',e=>{if(e.key==='Enter')busca.blur()});
 /* com o filtro preso no alto da tela, o topo sai do caminho */
 const preso=()=>{const r=$('#cardapio').getBoundingClientRect(),f=filtro.getBoundingClientRect();topo.classList.toggle('recolhe',f.top<=parseFloat(getComputedStyle(topo).height)&&r.bottom>140)};addEventListener('scroll',preso,{passive:true});

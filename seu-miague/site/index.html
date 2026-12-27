@@ -15,20 +15,21 @@
 <link rel="icon" href="assets/marca/selo-p.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/marca/selo-p.png">
 <link rel="preload" href="assets/letras/potta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/pratos-1/travessa.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="preload" href="assets/marca/nome-p.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width:799px)">
+<link rel="preload" href="assets/marca/selo.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <a class="pular" href="#cardapio">Ir para o cardápio</a>
 <header class="topo" id="topo">
-  <a class="logo" href="#inicio" aria-label="Seu Miague, início"><img src="assets/marca/selo-p.png" alt="" width="60" height="61"><img src="assets/marca/nome.webp" alt="" width="153" height="44"></a>
+  <a class="logo" href="#inicio" aria-label="Seu Miague, início"><img src="assets/marca/selo-p.webp" alt="" width="60" height="61"><img src="assets/marca/nome-p.webp" alt="" width="153" height="44"></a>
   <nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#cardapio">Cardápio</a><a href="#combos">Combos</a><button type="button" id="meu">Meu pedido<b id="meu-n" hidden></b></button></nav>
 </header>
 <main>
 <section class="abre" id="inicio">
-  <img class="nome" src="assets/marca/nome.webp" alt="Seu Miague, restaurante e sushi bar" width="900" height="259">
+  <img class="nome" src="assets/marca/nome-p.webp" fetchpriority="high" alt="Seu Miague, restaurante e sushi bar" width="900" height="259">
   <div class="travessa">
-    <img class="foto" src="assets/pratos-1/travessa.webp" alt="Travessa preta com sushis variados, vista de cima" width="1008" height="988" fetchpriority="high">
+    <img class="foto" src="assets/pratos-1/travessa.webp" srcset="assets/pratos-1/travessa-p.webp 840w, assets/pratos-1/travessa.webp 1008w" sizes="(min-width:800px) 56vw, min(118vw,58svh)" alt="Travessa preta com sushis variados, vista de cima" width="1008" height="988" fetchpriority="high">
     <img class="selo" src="assets/marca/selo.webp" alt="" width="560" height="568">
     <div id="pontos"></div>
   </div>
@@ -75,10 +76,11 @@
 </section>
 </main>
 <footer>
-  <img src="assets/marca/nome.webp" alt="Seu Miague" width="220" height="63" loading="lazy">
+  <img src="assets/marca/nome-p.webp" alt="Seu Miague" width="220" height="63" loading="lazy">
   <p>Tem alergia a peixe, camarão, soja, gergelim, leite ou glúten? Escreva na observação do pedido.</p>
   <p>Bebida alcoólica só para maiores de 18 anos.</p>
   <p>Fotos ilustrativas. Os preços e os itens são confirmados pela casa no WhatsApp.</p>
+  <button type="button" id="calmo"></button>
 </footer>
 
 <div class="barra" id="barra" hidden><button type="button" id="abrir"><span><b id="b-n"></b><small id="b-total"></small></span><i>Ver pedido</i></button></div>

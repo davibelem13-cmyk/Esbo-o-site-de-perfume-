@@ -61,7 +61,7 @@ class No:
     def relevo(s,f,forca,d=.08):
         x=s.n('ShaderNodeBump'); x.inputs['Strength'].default_value=forca; x.inputs['Distance'].default_value=d; s.liga(f,x.inputs['Height'])
         if s.nrm: s.liga(s.nrm,x.inputs['Normal'])
-        s.nrm=x.outputs[0]; s.liga(s.nrm,s.p.inputs['Normal']); return s
+        s.nrm=x.outputs[0]; s.liga(s.nrm,s.p.inputs['Normal']); s.liga(s.nrm,s.p.inputs['Coat Normal']); return s
 def m_arroz():  return No('arroz','#fbf8f0',.38,.55,.18,.12).m
 def m_salmao(ang=.75,esc=.62):
     k=No('salmao','#ff7038',.3,.45,.35,.45); w=k.onda(esc,2.2,(0,0,ang)); k.pinta(k.faixa(w,.80,.97),'#ffd2b4'); k.pinta(k.faixa(k.ruido(.7,3),.45,.75,0,.5),'#f2541f'); return k.relevo(w,.18).m

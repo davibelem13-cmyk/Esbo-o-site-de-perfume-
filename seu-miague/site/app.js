@@ -122,6 +122,15 @@ C.combos.forEach(c=>$('#lista-combos').append(el('li',{className:'combo fora'},
   el('h3',{},c.nome),el('p',{className:'pr'},real(c.preco)),c.dia?el('p',{className:'dia'},c.dia):null,el('p',{className:'vem'},c.vem.slice(0,-1).join(', ')+' e '+c.vem.at(-1)+'.'),controle(c.id,'Pedir combo'))));
 document.querySelectorAll('.fora').forEach(e=>io.observe(e));desenha();
 
+/* ---------- horário da casa, sempre pela hora de Pernambuco ---------- */
+const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+function horario(){const z=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Recife',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+  const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(z.weekday),h=z.hour+':'+z.minute,H=C.horario,hj=H[d],aberto=!!hj&&h>=hj[0]&&h<=hj[1];let t='';
+  if(aberto)t='Aberto agora, até '+hj[1];else for(let i=0;i<8;i++){const k=(d+i)%7;if(H[k]&&(i||h<H[k][0])){t='Fechado agora. Abre '+(i===0?'hoje':i===1?'amanhã':(k===0||k===6?'no ':'na ')+DIAS[k].toLowerCase())+' às '+H[k][0];break}}
+  $('#agora').textContent=t;$('#agora').classList.toggle('aberto',aberto);
+  $('#dias').replaceChildren(...DIAS.map((n,i)=>el('li',i===d?{className:'hoje',ariaCurrent:'date'}:{},el('span',{},n),el('b',{},H[i]?H[i].join(' às '):'Fechado'))))}
+horario();setInterval(horario,30000);
+
 /* ---------- pedido ---------- */
 const dlg=$('#pedido'),F=$('#form');
 C.pagamentos.forEach((p,i)=>$('#pag').append(el('label',{},el('input',{type:'radio',name:'pagamento',value:p,defaultChecked:!i}),el('span',{},p))));

@@ -3,6 +3,8 @@
 window.CASA={
   nome:'Seu Miague',
   whatsapp:'5587991704414', // provisório: trocar pelo WhatsApp da casa
+  /* horário de cada dia, de domingo a sábado. null = fechado */
+  horario:[['18:00','23:59'],null,['18:00','23:59'],['18:00','23:59'],['18:00','23:59'],['18:00','23:59'],['18:00','23:59']],
   pagamentos:['Pix','Cartão','Dinheiro'],
   /* os 8 pratos em destaque, com foto grande. O resto da lista fica em produtos.js */
   pratos:[

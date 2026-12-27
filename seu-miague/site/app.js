@@ -48,12 +48,16 @@ const topo=$('#topo');new IntersectionObserver(([e])=>{abreVista=e.isIntersectin
 const rolou=()=>topo.classList.toggle('cheio',scrollY>20);addEventListener('scroll',rolou,{passive:true});rolou();
 
 /* ---------- preparo: um filme só em tela cheia, a rolagem passa os quadros ---------- */
-const P=$('#preparo'),tela=$('#filme'),lapis=tela.getContext('2d',{alpha:false}),{quadros:NQ,cap:CAP}=C.preparo,largo=matchMedia('(min-width:800px) and (min-aspect-ratio:1/1)');
+const P=$('#preparo'),tela0=$('#filme'),{quadros:NQ,cap:CAP}=C.preparo,largo=matchMedia('(min-width:800px) and (min-aspect-ratio:1/1)');
+/* shader ao vivo (luz.js); sem WebGL ou com os efeitos diminuídos, desenho simples */
+let tela=tela0,luz=calmo?null:criaLuz(tela);if(luz&&luz.falhou){tela=tela0.cloneNode();tela0.replaceWith(tela);luz=null}
+const lapis=luz?null:tela.getContext('2d',{alpha:false});
 const arq=[],vivos=new Map(),PERTO=innerWidth<800?9:12;let pasta='',lote=0,pos=0,alvo=0,anda=0,perto=false,feito='',capAtual=-1;
-const nomeQ=i=>`assets/video-3/${pasta}/${String(i).padStart(3,'0')}.webp`;
+const nomeQ=i=>`assets/video-4/${pasta}/${String(i).padStart(3,'0')}.webp`;
 /* baixa primeiro um quadro a cada 8, depois preenche os vãos: o filme já anda antes de baixar tudo */
 const FILA=[...new Set([0,NQ-1,...[8,4,2,1].flatMap(p=>Array.from({length:Math.ceil(NQ/p)},(_,i)=>i*p))])];
-async function baixa(){const meu=++lote,p=largo.matches?'pc':'cel';pasta=p;arq.length=0;vivos.forEach(b=>b.close&&b.close());vivos.clear();feito='';tela.width=p==='pc'?1360:720;tela.height=p==='pc'?765:1480;let n=0;
+let corte=1;const ajusta=()=>{const[w,h]=pasta==='pc'?[1760,990]:[810,1665];tela.width=Math.round(w*corte);tela.height=Math.round(h*corte)};
+async function baixa(){const meu=++lote,p=largo.matches?'pc':'cel';pasta=p;arq.length=0;vivos.forEach(b=>b.close&&b.close());vivos.clear();feito='';luz&&luz.zera();ajusta();let n=0;
   const um=async()=>{while(n<FILA.length&&meu===lote){const i=FILA[n++];try{const r=await fetch(nomeQ(i));if(!r.ok)continue;const b=await r.blob();if(meu!==lote)return;arq[i]=b;if(Math.abs(i-pos)<=PERTO)acorda()}catch{}}};
   await Promise.all(Array.from({length:6},um))}
 /* só os quadros vizinhos ficam abertos na memória */
@@ -64,18 +68,32 @@ function achega(x){const c=Math.round(x);for(let d=0;d<=PERTO&&abrindo.size<6;d+
   if(!arq[c])for(let d=1;d<9;d++){if(arq[c-d]){abre(c-d);break}if(arq[c+d]){abre(c+d);break}}
   for(const[i,b]of vivos)if(Math.abs(i-c)>PERTO+8){b.close();vivos.delete(i)}}
 function mostraQ(x){let m=-1,dm=1e9;for(const i of vivos.keys()){const d=Math.abs(i-x);if(d<dm){dm=d;m=i}}if(m<0)return;
+  if(luz)return pintaLuz(x,m);
   if(feito===pasta+m)return;feito=pasta+m;lapis.drawImage(vivos.get(m),0,0,tela.width,tela.height);tela.classList.add('on')}
+/* ponto de luz: segue o dedo ou o mouse; parado, passeia devagar sozinho */
+const dedo={x:.5,y:.3,t:-1e9},foco=[.5,.3];let relogio=0,vel=0,posAnt=0,dtLuz=0,manso=false;
+function naImagem(cx,cy){const r=tela.getBoundingClientRect(),[w,h]=pasta==='pc'?[1760,990]:[810,1665],[ox,oy]=pasta==='pc'?[.78,.5]:[.5,.25],e=Math.max(r.width/w,r.height/h);return[(cx-r.left-(r.width-w*e)*ox)/(w*e),(cy-r.top-(r.height-h*e)*oy)/(h*e)]}
+function pintaLuz(x,m){const dt=Math.min(.064,dtLuz);relogio+=dt;let ia=Math.floor(x),k=x-ia;if(!vivos.has(ia)||(k>.01&&!vivos.has(ia+1))){ia=m;k=0}
+  const jan=.12+.88*Math.min(1,vel*1.4);k=Math.max(0,Math.min(1,(k-.5)/jan+.5));   /* parado mostra um quadro só, nítido; andando, funde os vizinhos */
+  vel+=(Math.min(3,Math.abs(x-posAnt)/Math.max(.008,dt)/22)-vel)*(1-Math.exp(-dt/.07));posAnt=x;
+  const solto=performance.now()-dedo.t>2600,ax=solto?.5+.30*Math.sin(relogio*.55):dedo.x,ay=solto?(pasta==='pc'?.45:.30)+.13*Math.sin(relogio*.83+1):dedo.y,s=1-Math.exp(-dt*(solto?1.6:9));foco[0]+=(ax-foco[0])*s;foco[1]+=(ay-foco[1])*s;
+  luz.pinta({ia:pasta+ia,a:vivos.get(ia),ib:pasta+(ia+1),b:k>.01?vivos.get(ia+1):null,mx:k,t:relogio%600,dt,vel,luz:foco,forca:1});tela.classList.add('on')}
+if(luz){const segue=(e,toque)=>{const[x,y]=naImagem(e.clientX,e.clientY);dedo.x=x;dedo.y=y;dedo.t=performance.now();if(toque)luz.toca(x,y);acorda()},T=$('#tela');
+  T.addEventListener('pointerdown',e=>segue(e,true),{passive:true});T.addEventListener('pointermove',e=>segue(e),{passive:true});T.addEventListener('touchmove',e=>segue(e.touches[0]),{passive:true})}
+/* celular lento: primeiro diminui a tela do shader, depois deixa a luz andar só junto com a rolagem */
+let lentos=0,vistos=0;function vigia(dt){vistos++;if(dt>.034)lentos++;if(vistos<50)return;if(lentos>28){if(corte===1){corte=.66;ajusta()}else manso=true}vistos=lentos=0}
 function mede(){const r=P.getBoundingClientRect(),curso=r.height-$('#tela').offsetHeight;return Math.max(0,Math.min(1,-r.top/curso))*(NQ-1)}
 function leva(i){const curso=P.offsetHeight-$('#tela').offsetHeight;scrollTo({top:P.getBoundingClientRect().top+scrollY+i/(NQ-1)*curso+1})}
 const passos=CAP.map(c=>el('button',{type:'button',ariaLabel:'Etapa: '+c.t,onclick:()=>leva(c.ver)},el('span',{},c.t),el('i')));$('#passos').append(...passos);
 function escreve(c){const a=$('#p-t'),b=$('#p-p');for(const[e,x]of[[a,c.t],[b,c.p]]){e.textContent=x;e.classList.remove('troca');void e.offsetWidth;e.classList.add('troca')}}
 function conta3(x){let k=CAP.findLastIndex(c=>x>=c.de);if(k<0)k=0;passos.forEach((b,i)=>b.lastChild.style.setProperty('--f',(i<k?1:i>k?0:Math.min(1,(x-CAP[k].de)/((CAP[k+1]?CAP[k+1].de:NQ-1)-CAP[k].de))).toFixed(3)));
   if(k===capAtual)return;capAtual=k;escreve(CAP[k]);passos.forEach((b,i)=>i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('#p-ir').textContent=k===CAP.length-1?'Escolher o meu':'Pular para o cardápio'}
-let antes=0;
-function roda(t){const dt=Math.min(64,t-antes||16);antes=t;alvo=mede();const f=alvo-pos;pos=calmo||Math.abs(f)>70?alvo:Math.abs(f)<.02?alvo:pos+f*(1-Math.exp(-dt/85));
+let antes=0,ultimo=0;addEventListener('visibilitychange',()=>acorda());
+function roda(t){const dt=Math.min(64,t-antes||16);antes=t;dtLuz=dt/1000;alvo=mede();const f=alvo-pos;pos=calmo||Math.abs(f)>70?alvo:Math.abs(f)<.02?alvo:pos+f*(1-Math.exp(-dt/85));
   const r=P.getBoundingClientRect();topo.classList.toggle('vidro',r.top<=8&&r.bottom>innerHeight*.6);
   achega(pos);mostraQ(pos);conta3(pos);$('#desce').classList.toggle('foi',pos>3);
-  anda=perto&&(pos!==alvo||abrindo.size)?requestAnimationFrame(roda):0}
+  const naVista=luz&&r.top<innerHeight&&r.bottom>0&&!document.hidden;if(naVista&&vivos.size)vigia((t-ultimo)/1000);ultimo=t;
+  anda=perto&&(pos!==alvo||abrindo.size||(naVista&&(!manso||luz.mexendo())))?requestAnimationFrame(roda):0}
 function acorda(){if(!anda&&perto){antes=performance.now();anda=requestAnimationFrame(roda)}}
 new IntersectionObserver(([e])=>{perto=e.isIntersecting;if(perto){if(scrollY>4)comeca();acorda()}},{rootMargin:'60% 0px'}).observe(P);
 addEventListener('scroll',acorda,{passive:true});addEventListener('resize',acorda);largo.addEventListener('change',()=>{if(comecou){baixa();acorda()}});

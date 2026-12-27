@@ -4,7 +4,7 @@ Site de uma página: abertura (o selo da logo vira a travessa), preparo em tela 
 
 - `site/config.js`: WhatsApp, pratos, preços, combos, etapas do preparo e pontos da travessa. É o único arquivo que a casa precisa trocar.
 - `fonte/imagens.py`: gera as imagens do site a partir das fotos do esboço (`/mnt/project-files/seu-miague`), alinhando a esteira de bambu.
-- Ao trocar uma imagem, mude o nome da pasta (`video-3` para `video-4`), porque o navegador guarda por 1 ano.
+- Ao trocar uma imagem, mude o nome da pasta (`video-4` para `video-5`), porque o navegador guarda por 1 ano.
 
 Provisório: WhatsApp, descrições e modo de preparo dos pratos, preços (vindos da página pública da casa no pede.ai) e `noindex`.
 Letras: Potta One e Zen Kaku Gothic New (licença OFL).
@@ -19,14 +19,16 @@ Letras: Potta One e Zen Kaku Gothic New (licença OFL).
 
 ## Efeitos e velocidade
 - Os efeitos tocam sempre, mesmo com as animações do Windows desligadas (pedido do David). Quem quer menos movimento usa "Diminuir os efeitos do site", no rodapé.
-- As pastas letras, pratos-1, video-3 e produtos-1 ficam guardadas por 1 ano no aparelho: ao trocar uma imagem, mude o nome da pasta.
+- As pastas letras, pratos-1, video-4 e produtos-1 ficam guardadas por 1 ano no aparelho: ao trocar uma imagem, mude o nome da pasta.
 
 ## Filme do preparo
-- Feito inteiro no Blender por código, sem créditos: `fonte/filme/preparo3d.py` (usa `pecas.py`). Uma tomada só: alga, arroz, recheio, esteira enrolando, corte e prato.
-- 160 quadros em WebP por formato: `site/assets/video-3/cel` (720x1480) e `pc` (1360x765). A rolagem escolhe o quadro; só os vizinhos ficam abertos na memória.
+- Feito no Blender por código: `fonte/filme/perto.py` (usa `pecas.py`), câmera perto da comida. Uma tomada só: alga, arroz, recheio, esteira enrolando, corte e prato. As texturas em `fonte/filme/tex` são fotos geradas no ElevenLabs (424 créditos no total). `preparo3d.py` é a versão anterior, com a câmera longe.
+- Bloom, contraste e vinheta entram depois do desenho, em `acaba.py`; `poe.py` aplica e grava os WebP.
+- Shader ao vivo em `site/luz.js` (WebGL): mistura quadros vizinhos, raios de luz, brilho que segue o dedo e ondulação ao toque. Sem WebGL, ou com "Diminuir os efeitos", o app.js desenha o quadro puro. Em aparelho lento, a tela do shader diminui e depois a luz só anda junto com a rolagem.
+- 160 quadros em WebP por formato: `site/assets/video-4/cel` (810x1665) e `pc` (1760x990). A rolagem escolhe o quadro; só os vizinhos ficam abertos na memória.
 - Os quadros só baixam no primeiro toque ou rolagem. Baixar junto com a abertura derruba a nota do celular de 100 para 75.
 - Etapas (quadro em que cada uma começa) em `config.js`, `preparo`. Altura da rolagem: `.preparo` em estilo.css.
-- Desenhar de novo: `python preparo3d.py cel f_cel 8 100 <quadros>` e `python preparo3d.py pc f_pc 8 85 <quadros>`, com os quadros de 0 a 238,5 de 1,5 em 1,5. Quadro que já existe é pulado. Leva mais de uma hora em 4 núcleos.
+- Desenhar de novo: `final2.sh` (5 amostras; quadro que já existe é pulado; umas 2 horas em 4 núcleos).
 - Ao trocar os quadros, criar uma pasta nova (`video-4`), mudar o endereço em app.js e a lista do vercel.json.
-- O vídeo anterior, feito com IA e sem mãos (`video-2`), está no commit 7a67445. O primeiro, com mãos, no b4638ab.
+- O primeiro filme do Blender (`video-3`, câmera longe) está no commit b547481. O vídeo feito com IA e sem mãos (`video-2`), está no commit 7a67445. O primeiro, com mãos, no b4638ab.
 

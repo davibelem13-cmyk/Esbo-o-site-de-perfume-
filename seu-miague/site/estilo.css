@@ -56,7 +56,7 @@ a{color:inherit}img{display:block;max-width:100%}
 .tela{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#cf0a14}
 #filme{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:0;transition:opacity .4s}
 #filme.on{opacity:1}
-.tela::before,.tela::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:min(58%,440px);background:linear-gradient(#a4000a00,#a4000aeb 62%,#a4000a);pointer-events:none}
+.tela::before,.tela::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:min(48%,370px);background:linear-gradient(#a4000a00,#a4000a8c 24%,#a4000aeb 52%,#a4000a);pointer-events:none}
 .tela::before{inset:0 0 auto;height:110px;background:linear-gradient(#a4000ab3,#a4000a00)}
 .conta{position:absolute;z-index:2;inset:auto 20px calc(100lvh - 100svh + 20px + env(safe-area-inset-bottom))}
 .conta h2{font-size:clamp(2.2rem,11vw,3rem)}
@@ -234,7 +234,7 @@ fieldset{border:0;padding:0;min-width:0}legend,.campo{font-weight:700}
   .fala .acoes{margin-top:clamp(28px,7svh,76px)}.fala .botao{flex:none;padding-inline:32px}
   .botao{min-height:62px}
   .conta{inset:0 auto 0 max(var(--lado),calc(50vw - 700px));width:min(34vw,480px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-  .tela::after{inset:0 auto 0 0;width:50%;height:auto;background:linear-gradient(90deg,#a4000af2,#a4000ad9 45%,#a4000a00)}
+  .tela::after{inset:0 auto 0 0;width:42%;height:auto;background:linear-gradient(90deg,#a4000ae6,#a4000aa6 45%,#a4000a40 75%,#a4000a00)}
   .tela::before{height:130px;background:linear-gradient(#a4000ae6,#a4000a99 50%,#a4000a00)}
   #filme{object-position:78% 50%}
   .conta h2{font-size:clamp(3.2rem,6.4vw,6rem);white-space:nowrap}
@@ -259,6 +259,8 @@ fieldset{border:0;padding:0;min-width:0}legend,.campo{font-weight:700}
   .prato:hover img{transform:translateY(-8px) scale(1.03);transition-delay:0s}
   .combos{padding:calc(var(--topo) + 22px) 0 100px}.combos ul{margin-top:38px}
 }
+/* tablet em pé: a comida ocupa a largura toda, então o texto desce para o rodapé, como no celular */
+@media(min-width:800px) and (max-aspect-ratio:1/1){#filme{object-position:50% 25%}.conta{inset:auto var(--lado) calc(100lvh - 100svh + 36px);width:auto;display:block}.conta>p{max-width:none;min-height:1.4em}.passos{flex-direction:row;gap:10px;margin:14px 0 20px}.passos button{flex:1;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;text-align:left}.passos i{width:100%;order:-1}.tela::after{inset:auto 0 0;width:auto;height:min(44%,520px);background:linear-gradient(#a4000a00,#a4000a8c 24%,#a4000aeb 52%,#a4000a)}.desce{top:calc(var(--topo) + 14px);bottom:auto}}
 @media(min-width:800px) and (orientation:portrait){.abre{min-height:640px;height:62svh}}
 @media(min-width:800px){
   .filtro{grid-template-columns:auto minmax(200px,320px);justify-content:space-between;gap:6px 24px;padding:12px var(--lado) 6px;max-width:none;margin-top:26px}

@@ -1,0 +1,11 @@
+import glob,os,sys
+from PIL import Image
+D='/home/user/esbo-o-site-de-perfume-/seu-miague/site/assets/video-3/'
+for p,q in (('cel',66),('pc',72)):
+    n=t=0
+    for f in glob.glob(f'/home/user/b/v3/f_{p}/*.png'):
+        i=round(int(f[-7:-4])/1.5+.01) if int(f[-7:-4])%3==0 else round((int(f[-7:-4])+.5)/1.5); o=D+f'{p}/{i:03d}.webp'
+        try: Image.open(f).convert('RGB').save(o,quality=q,method=4)
+        except OSError: continue
+        n+=1;t+=os.path.getsize(o)
+    print(p,n,'quadros, media',round(t/n/1024),'KB')

@@ -40,17 +40,15 @@
 </section>
 
 <section class="preparo" id="preparo" aria-label="O preparo do sushi">
-  <div class="palco">
-    <div class="cena"><video id="filme" muted playsinline preload="none" width="720" height="900" aria-label="Vídeo do preparo do sushi, visto de cima"></video></div>
-    <button type="button" class="faca" id="faca" hidden aria-label="Cortar o rolo"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 3 L97 97"/></svg><i aria-hidden="true"></i><span>Passe o dedo para cortar</span></button>
-    <button type="button" class="toca" id="toca" aria-label="Tocar o vídeo"></button>
-    <svg class="risco" id="risco" aria-hidden="true"><line/></svg>
-  </div>
-  <div class="conta">
-    <h2 id="p-t">A alga</h2>
-    <p id="p-p"></p>
-    <div class="passos" id="passos" role="group" aria-label="Etapas do preparo"></div>
-    <div class="acoes"><a class="botao preto" href="#cardapio" id="p-ir">Pular para o cardápio</a><button type="button" class="botao vazado" id="p-rever" hidden>Ver de novo</button></div>
+  <div class="tela" id="tela">
+    <canvas id="filme" role="img" aria-label="O sushi se monta sozinho, da folha de alga até o prato"></canvas>
+    <div class="conta">
+      <h2 id="p-t">A alga</h2>
+      <p id="p-p"></p>
+      <div class="passos" id="passos" role="group" aria-label="Etapas do preparo"></div>
+      <a class="botao preto" href="#cardapio" id="p-ir">Pular para o cardápio</a>
+    </div>
+    <p class="desce" id="desce" aria-hidden="true">Desça para montar o sushi</p>
   </div>
 </section>
 

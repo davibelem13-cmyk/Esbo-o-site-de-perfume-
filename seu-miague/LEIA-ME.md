@@ -1,11 +1,10 @@
 # Seu Miague, restaurante e sushi bar
 
-Site de uma página: abertura (o selo da logo vira a travessa), preparo que toca sozinho e que o cliente corta com o dedo, cardápio, combos e pedido pelo WhatsApp.
+Site de uma página: abertura (o selo da logo vira a travessa), preparo em tela cheia que avança conforme a pessoa desce, cardápio, combos e pedido pelo WhatsApp.
 
 - `site/config.js`: WhatsApp, pratos, preços, combos, etapas do preparo e pontos da travessa. É o único arquivo que a casa precisa trocar.
-- `site/app.js`: o preparo é uma sequência de 12 fotos (`assets/preparo-1`). `ENTRA` define como cada foto aparece e `FICA` por quanto tempo.
 - `fonte/imagens.py`: gera as imagens do site a partir das fotos do esboço (`/mnt/project-files/seu-miague`), alinhando a esteira de bambu.
-- Ao trocar uma imagem, mude o nome da pasta (`preparo-1` para `preparo-2`), porque o navegador guarda por 1 dia.
+- Ao trocar uma imagem, mude o nome da pasta (`video-3` para `video-4`), porque o navegador guarda por 1 ano.
 
 Provisório: WhatsApp, descrições e modo de preparo dos pratos, preços (vindos da página pública da casa no pede.ai) e `noindex`.
 Letras: Potta One e Zen Kaku Gothic New (licença OFL).
@@ -20,11 +19,14 @@ Letras: Potta One e Zen Kaku Gothic New (licença OFL).
 
 ## Efeitos e velocidade
 - Os efeitos tocam sempre, mesmo com as animações do Windows desligadas (pedido do David). Quem quer menos movimento usa "Diminuir os efeitos do site", no rodapé.
-- As pastas letras, pratos-1, preparo-1 e produtos-1 ficam guardadas por 1 ano no aparelho: ao trocar uma imagem, mude o nome da pasta.
-- As fotos do preparo só baixam depois que a abertura carregou, ou assim que a pessoa rola.
+- As pastas letras, pratos-1, video-3 e produtos-1 ficam guardadas por 1 ano no aparelho: ao trocar uma imagem, mude o nome da pasta.
 
-## Vídeo do preparo
-- `site/assets/video-2/preparo.mp4` (720x900, 21 s, sem som, sem mãos, um ângulo por cena). Ao trocar o arquivo, criar uma pasta nova (`video-3`), mudar `PV` em app.js e a lista do vercel.json, porque o cache é de 1 ano.
-- Os capítulos (segundo em que cada parte começa) ficam em `config.js`, `preparo`. O vídeo para em `corte` e espera o cliente cortar; sem corte, segue sozinho em 5 s.
-- Fonte em `fonte/video-2`: alga.py, cai3.py e corte.py consertam as cenas (o que aparecia transparente passa a cair inteiro); monta2.py junta tudo. Trechos originais em /mnt/project-files/seu-miague/video-2/.
-- O vídeo anterior, com mãos (`video-1`), está no commit b4638ab.
+## Filme do preparo
+- Feito inteiro no Blender por código, sem créditos: `fonte/filme/preparo3d.py` (usa `pecas.py`). Uma tomada só: alga, arroz, recheio, esteira enrolando, corte e prato.
+- 160 quadros em WebP por formato: `site/assets/video-3/cel` (720x1480) e `pc` (1360x765). A rolagem escolhe o quadro; só os vizinhos ficam abertos na memória.
+- Os quadros só baixam no primeiro toque ou rolagem. Baixar junto com a abertura derruba a nota do celular de 100 para 75.
+- Etapas (quadro em que cada uma começa) em `config.js`, `preparo`. Altura da rolagem: `.preparo` em estilo.css.
+- Desenhar de novo: `python preparo3d.py cel f_cel 8 100 <quadros>` e `python preparo3d.py pc f_pc 8 85 <quadros>`, com os quadros de 0 a 238,5 de 1,5 em 1,5. Quadro que já existe é pulado. Leva mais de uma hora em 4 núcleos.
+- Ao trocar os quadros, criar uma pasta nova (`video-4`), mudar o endereço em app.js e a lista do vercel.json.
+- O vídeo anterior, feito com IA e sem mãos (`video-2`), está no commit 7a67445. O primeiro, com mãos, no b4638ab.
+

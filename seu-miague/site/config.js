@@ -33,12 +33,13 @@ window.CASA={
     {prato:'3',x:43,y:22.5,dica:'Empanado e quente'},
     {prato:'7',x:78,y:61,dica:'Salmão por fora'}
   ],
-  /* capítulos do vídeo do preparo (assets/video-2): de = segundo em que cada parte começa */
-  preparo:{corte:13.958,mesa:16.583,fim:21.167,cap:[
-    {t:'A alga',p:'Uma folha de alga na esteira de bambu.',de:0},
-    {t:'O arroz',p:'O arroz cobre a alga, soltinho.',de:2.75},
-    {t:'O recheio',p:'Salmão, cream cheese e cebolinha por cima do arroz.',de:6.083},
-    {t:'O rolo',p:'A esteira fecha e o rolo fica firme.',de:9.917},
-    {t:'O corte',p:'Um corte só e as peças se abrem.',de:13.125}
+  /* etapas do filme do preparo (assets/video-3, 160 quadros): de = quadro em que a etapa começa, ver = quadro para onde o botão leva */
+  preparo:{quadros:160,cap:[
+    {t:'A alga',p:'Uma folha de alga na esteira de bambu.',de:0,ver:13},
+    {t:'O arroz',p:'O arroz cobre a alga, soltinho.',de:14,ver:42},
+    {t:'O recheio',p:'Salmão, cream cheese e cebolinha por cima do arroz.',de:43,ver:61},
+    {t:'O rolo',p:'A esteira fecha e o rolo fica firme.',de:63,ver:98},
+    {t:'O corte',p:'Oito peças, do mesmo tamanho.',de:110,ver:124},
+    {t:'Na mesa',p:'Agora é só escolher o seu.',de:129,ver:159}
   ]}
 };

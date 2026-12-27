@@ -22,3 +22,8 @@ Letras: Potta One e Zen Kaku Gothic New (licença OFL).
 - Os efeitos tocam sempre, mesmo com as animações do Windows desligadas (pedido do David). Quem quer menos movimento usa "Diminuir os efeitos do site", no rodapé.
 - As pastas letras, pratos-1, preparo-1 e produtos-1 ficam guardadas por 1 ano no aparelho: ao trocar uma imagem, mude o nome da pasta.
 - As fotos do preparo só baixam depois que a abertura carregou, ou assim que a pessoa rola.
+
+## Vídeo do preparo
+- `site/assets/video-1/preparo.mp4` (720x900, 22 s, sem som). Ao trocar o arquivo, criar uma pasta nova (`video-2`), mudar `PV` em app.js e a lista do vercel.json, porque o cache é de 1 ano.
+- Os capítulos (segundo em que cada parte começa) ficam em `config.js`, `preparo`. O vídeo para em `corte` e espera o cliente cortar; sem corte, segue sozinho em 5 s.
+- Feito com 5 trechos de 4 s (veo-3.1-lite, foto de início e de fim). Fonte em `fonte/video`: quadros.py prepara as fotos, monta.py junta os trechos. Trechos originais em /mnt/project-files/seu-miague/video/.

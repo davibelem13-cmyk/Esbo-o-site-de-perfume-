@@ -33,12 +33,12 @@ window.CASA={
     {prato:'3',x:43,y:22.5,dica:'Empanado e quente'},
     {prato:'7',x:78,y:61,dica:'Salmão por fora'}
   ],
-  /* capítulos do preparo: q = quadros da pasta preparo-1 */
-  preparo:[
-    {t:'A alga',p:'Primeiro a esteira de bambu. Depois, a folha de alga.',q:[1,2],m:2},
-    {t:'O arroz',p:'Você vê tudo de cima, como se as mãos fossem suas.',q:[3,4],m:3},
-    {t:'O recheio',p:'Salmão primeiro. Cream cheese e cebolinha em seguida.',q:[5,6],m:6},
-    {t:'O rolo',p:'A esteira enrola e a mão aperta, até ficar firme.',q:[7,8,9],m:8},
-    {t:'O corte',p:'Faca afiada e um puxão só.',q:[10,11,12],m:10}
-  ]
+  /* capítulos do vídeo do preparo (assets/video-1): de = segundo em que cada parte começa */
+  preparo:{corte:15.0,mesa:20.333,fim:22.333,cap:[
+    {t:'A alga',p:'Uma folha de alga na esteira de bambu.',de:0},
+    {t:'O arroz',p:'As mãos espalham o arroz até a borda.',de:4.208},
+    {t:'O recheio',p:'Salmão, cream cheese e cebolinha, de ponta a ponta.',de:7.667},
+    {t:'O rolo',p:'A esteira enrola e a mão aperta, até ficar firme.',de:10.583},
+    {t:'O corte',p:'Faca afiada e um puxão só.',de:14.5}
+  ]}
 };

@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const C=window.CASA,$=s=>document.querySelector(s),calmo=(()=>{try{return localStorage.getItem('seu-miague-calmo')==='1'}catch{return false}})(),PT='assets/pratos-1/',PP='assets/preparo-1/',PF='assets/produtos-1/';
+const C=window.CASA,$=s=>document.querySelector(s),calmo=(()=>{try{return localStorage.getItem('seu-miague-calmo')==='1'}catch{return false}})(),PT='assets/pratos-1/',PF='assets/produtos-1/';
 const real=v=>'R$ '+(Number.isInteger(v)?v:v.toFixed(2).replace('.',','));
 const el=(t,a={},...f)=>{const e=document.createElement(t);for(const k in a){if(k==='style')for(const p in a.style)e.style.setProperty(p,a.style[p]);else if(k.startsWith('on'))e.addEventListener(k.slice(2),a[k]);else if(k in e&&k!=='width'&&k!=='height')e[k]=a[k];else e.setAttribute(k,a[k])}e.append(...f.filter(x=>x!=null));return e};
 /* os efeitos tocam em todo aparelho, mesmo com as animações do Windows desligadas. Quem prefere menos movimento escolhe no rodapé. */
@@ -47,45 +47,45 @@ let largura=innerWidth;addEventListener('resize',()=>{if(innerWidth!==largura){l
 const topo=$('#topo');new IntersectionObserver(([e])=>{abreVista=e.isIntersecting;topo.classList.toggle('solta',e.isIntersecting)},{rootMargin:'-45% 0px 0px'}).observe($('#inicio'));
 const rolou=()=>topo.classList.toggle('cheio',scrollY>20);addEventListener('scroll',rolou,{passive:true});rolou();
 
-/* ---------- preparo ---------- */
-const cena=$('#cena'),faca=$('#faca'),Q=[],capDe=n=>C.preparo.findIndex(c=>c.q.includes(n));
-for(let n=1;n<=12;n++)cena.append(Q[n]=el('img',{alt:'',width:960,height:960,draggable:false}));
-/* cada passagem é um recorte que cresce: a alga desce, o arroz abre do centro, a esteira enrola de baixo para cima */
-const cheia='inset(0 0 0 0)',ENTRA={2:['inset(0 0 100% 0)',cheia,650],3:['circle(0% at 50% 46%)','circle(75% at 50% 46%)',950],4:['inset(0 0 100% 0)',cheia,500],5:['inset(100% 0 0 0)',cheia,650],6:['inset(0 0 100% 0)',cheia,500],7:['inset(100% 0 0 0)',cheia,550],8:['inset(0 0 0 100%)',cheia,350],9:['inset(0 50% 0 50%)',cheia,500],10:['polygon(54% 0,54% 0,46% 100%,46% 100%)','polygon(0 0,100% 0,100% 100%,0 100%)',320],11:['inset(0 50% 0 50%)',cheia,480],12:['circle(0% at 50% 50%)','circle(75% at 50% 50%)',850]};
-const FICA={1:900,2:1300,3:1300,4:900,5:1400,6:1500,7:1000,8:1300,9:5000,10:1500,11:1600};
-let atual=0,tocando=false,visto=false,rel=0,fimT=0,resta=0,anim;
-const carrega=()=>{for(let n=1;n<=12;n++)if(!Q[n].src)Q[n].src=PP+n+'.webp'};
-const passos=C.preparo.map((c,i)=>el('button',{type:'button',ariaLabel:'Etapa: '+c.t,onclick:()=>vai(c.q[0],true)},el('img',{src:PP+'m'+c.m+'.webp',alt:'',width:200,height:200,loading:'lazy'}),el('i')));$('#passos').append(...passos);
+/* ---------- preparo: um vídeo só, com capítulos ---------- */
+const V=$('#filme'),faca=$('#faca'),toca=$('#toca'),PV='assets/video-1/',{cap:CAP,corte:CORTE,mesa:MESA,fim:FIM}=C.preparo;
+let pronto=false,visto=false,parou=calmo,cortou=false,vezT=0,quadro=0,estado='';
+function carrega(){if(pronto)return;pronto=true;V.poster=PV+'capa.webp';V.preload='auto';V.src=PV+'preparo.mp4'}
+const passos=CAP.map((c,i)=>el('button',{type:'button',ariaLabel:'Etapa: '+c.t,onclick:()=>salta(c.de)},el('img',{src:PV+'m'+i+'.webp',alt:'',width:200,height:200,loading:'lazy'}),el('i')));$('#passos').append(...passos);
 function escreve(t,p){const a=$('#p-t'),b=$('#p-p');if(a.textContent===t&&b.textContent===p)return;for(const[e,x]of[[a,t],[b,p]]){e.textContent=x;e.classList.remove('troca');void e.offsetWidth;e.classList.add('troca')}}
-async function vai(n,direto){clearTimeout(rel);tocando=true;const meu=vai.id=(vai.id||0)+1;carrega();try{await Q[n].decode()}catch{}if(meu!==vai.id)return;
-  if(anim){anim.cancel();anim=null}Q.forEach((q,i)=>{q.classList.toggle('antes',i===atual&&i!==n);q.classList.toggle('agora',i===n)});
-  const troca=atual&&atual!==n,[de,ate,ms]=ENTRA[n]||['inset(0 0 100% 0)',cheia,400];
-  if(troca)anim=calmo||direto?Q[n].animate([{opacity:0},{opacity:1}],{duration:320}):Q[n].animate([{clipPath:de},{clipPath:ate}],{duration:ms,easing:'cubic-bezier(.45,0,.2,1)'});
-  atual=n;const k=capDe(n),c=C.preparo[k],fim=n===12,corte=n===9;
-  escreve(fim?'Na mesa':corte?'Sua vez':c.t,fim?'Agora é só escolher o seu.':corte?'O rolo está pronto. Corte você.':c.p);
-  const dura=(FICA[n]||0)+(troca?ms:0);
-  passos.forEach((b,i)=>{i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');b.classList.toggle('feito',i!==k);const s=b.querySelector('i').style;s.setProperty('--d',i===k&&!fim?dura+'ms':'0ms');if(i===k){const j=c.q.indexOf(n);if(j===0){s.setProperty('--d','0ms');s.setProperty('--f',0);void b.offsetWidth;s.setProperty('--d',dura+'ms')}s.setProperty('--f',(j+1)/c.q.length)}else s.setProperty('--f',i<k?1:0)});
-  faca.hidden=!corte;$('#p-rever').hidden=!fim;$('#p-ir').textContent=fim?'Cardápio':'Pular para o cardápio';
-  if(fim){tocando=false;return}espera(dura)}
-function espera(ms){resta=ms;fimT=performance.now()+ms;clearTimeout(rel);if(visto&&!document.hidden)rel=setTimeout(()=>atual===9?corta():vai(atual+1),ms)}
-function para(){if(tocando&&rel){clearTimeout(rel);rel=0;resta=Math.max(300,fimT-performance.now())}}
-function segue(){if(!atual)vai(1);else if(tocando&&!rel)espera(resta)}
+function pinta(){const t=V.currentTime+.02,acabou=V.ended,espera=vezT>0;let k=CAP.findLastIndex(c=>t>=c.de);if(k<0)k=0;
+  passos.forEach((b,i)=>b.querySelector('i').style.setProperty('--f',acabou||i<k?1:i>k?0:Math.min(1,(t-CAP[k].de)/((CAP[k+1]?CAP[k+1].de:FIM)-CAP[k].de)).toFixed(3)));
+  const e=[k,acabou||t>=MESA,espera,acabou].join();if(e===estado)return;estado=e;
+  passos.forEach((b,i)=>i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  if(acabou||t>=MESA)escreve('Na mesa','Agora é só escolher o seu.');else if(espera)escreve('Sua vez','O rolo está pronto. Corte você.');else escreve(CAP[k].t,CAP[k].p);
+  faca.hidden=!espera;$('#p-rever').hidden=!acabou;$('#p-ir').textContent=acabou?'Cardápio':'Pular para o cardápio'}
+function botao(){const anda=!V.paused;toca.hidden=V.ended||vezT>0;toca.classList.toggle('anda',anda);toca.ariaLabel=anda?'Pausar o vídeo':'Tocar o vídeo'}
+/* para no rolo pronto e espera o corte */
+function passa(){pinta();if(!cortou&&!vezT&&V.currentTime>=CORTE&&V.currentTime<CORTE+.6){V.pause();vez5();return}if(!V.paused)quadro=requestAnimationFrame(passa)}
+function vez5(){clearTimeout(vezT);vezT=setTimeout(()=>corta(),5000);pinta();botao()}
+function segue(){if(visto&&!document.hidden&&!parou&&!vezT&&!V.ended){carrega();V.play().catch(e=>{if(e.name==='NotAllowedError'){parou=true;botao()}})}}
+function solto(){clearTimeout(vezT);vezT=0}
+function salta(t){carrega();solto();parou=false;cortou=false;const vai=()=>{V.currentTime=t;estado='';pinta();segue();botao()};V.readyState?vai():V.addEventListener('loadedmetadata',vai,{once:true})}
+V.addEventListener('play',()=>{cancelAnimationFrame(quadro);quadro=requestAnimationFrame(passa);botao()});
+for(const e of['pause','seeked','ended'])V.addEventListener(e,()=>{pinta();botao()});
+toca.onclick=()=>{if(V.paused){parou=false;segue()}else{parou=true;V.pause()}};
 const P=$('#preparo');
-new IntersectionObserver(([e])=>{const v=e.intersectionRatio>=.45;if(v===visto)return;visto=v;v?segue():para()},{threshold:[0,.45,.9]}).observe(P);
-document.addEventListener('visibilitychange',()=>{if(visto)document.hidden?para():segue()});
-/* as fotos do preparo só baixam depois que a abertura está pronta */
-const cedo=()=>setTimeout(carrega,1500);document.readyState==='complete'?cedo():addEventListener('load',cedo);addEventListener('scroll',carrega,{once:true,passive:true});
+function olha(){if(visto&&!document.hidden){if(vezT)vez5();else segue()}else{if(vezT)clearTimeout(vezT);V.pause()}}
+new IntersectionObserver(([e])=>{const v=e.intersectionRatio>=.45;if(v===visto)return;visto=v;olha()},{threshold:[0,.45,.9]}).observe(P);
+document.addEventListener('visibilitychange',olha);
+/* o vídeo só baixa depois que a abertura está pronta */
+const cedo=()=>setTimeout(carrega,4000);document.readyState==='complete'?cedo():addEventListener('load',cedo);addEventListener('scroll',carrega,{once:true,passive:true});
 /* o corte: um risco com o dedo, um toque, a tecla Enter ou sozinho depois de 5 segundos */
 const lin=$('#risco line');let ini=null;
-const pt=e=>{const r=cena.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const pt=e=>{const r=V.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const risca=(a,b)=>{lin.setAttribute('x1',a[0]);lin.setAttribute('y1',a[1]);lin.setAttribute('x2',b[0]);lin.setAttribute('y2',b[1])};
-function corta(a,b){if(atual!==9||faca.hidden)return;faca.hidden=true;ini=null;const w=cena.clientWidth;risca(a||[w*.54,w*.2],b||[w*.46,w*.76]);lin.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0}],{duration:420});vai(10)}
+function corta(a,b){if(!vezT)return;solto();cortou=true;parou=false;ini=null;const w=V.clientWidth,h=V.clientHeight;risca(a||[w*.71,h*.24],b||[w*.71,h*.7]);lin.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0}],{duration:420});pinta();segue();botao()}
 faca.addEventListener('pointerdown',e=>{ini=pt(e);try{faca.setPointerCapture(e.pointerId)}catch{}risca(ini,ini);lin.style.opacity=1});
-faca.addEventListener('pointermove',e=>{if(!ini)return;const p=pt(e);risca(ini,p);if(Math.hypot(p[0]-ini[0],p[1]-ini[1])>cena.clientWidth*.22){const a=ini;lin.style.opacity='';corta(a,p)}});
+faca.addEventListener('pointermove',e=>{if(!ini)return;const p=pt(e);risca(ini,p);if(Math.hypot(p[0]-ini[0],p[1]-ini[1])>V.clientWidth*.22){const a=ini;lin.style.opacity='';corta(a,p)}});
 const solta=()=>{ini=null;lin.style.opacity=''};faca.addEventListener('pointerup',solta);faca.addEventListener('pointercancel',solta);
 faca.addEventListener('click',()=>corta());
 if(matchMedia('(hover:hover)').matches)faca.querySelector('span').textContent='Arraste para cortar';
-$('#p-rever').onclick=()=>vai(1,true);$('#p-p').textContent=C.preparo[0].p;
+$('#p-rever').onclick=()=>salta(0);$('#p-p').textContent=CAP[0].p;botao();
 
 /* ---------- cardápio e combos ---------- */
 const img=(n,sizes)=>el('img',{srcset:`${PT}${n}-p.webp 480w, ${PT}${n}.webp 900w`,sizes,src:PT+n+'.webp',alt:'',width:900,height:430,loading:'lazy',decoding:'async'});

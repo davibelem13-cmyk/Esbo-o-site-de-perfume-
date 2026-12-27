@@ -15,7 +15,7 @@ def grao_real():
     for j in range(nv):
         w=-math.cos(math.pi*(.03+.94*j/(nv-1))); rr=(1-abs(w)**2.5)**.5
         for i in range(nu):
-            a=2*math.pi*i/nu; V.append((.128*rr*math.cos(a)+.03*w*w,.115*rr*math.sin(a),.345*w))
+            a=2*math.pi*i/nu; V.append((.150*rr*math.cos(a)+.03*w*w,.132*rr*math.sin(a),.320*w))
     F=grade(nu,nv); return np.array(V),np.array([f for f in F])
 _G=grao_real(); P.grao=lambda:_G
 # ---------- tempos (em quadros) ----------
@@ -34,22 +34,22 @@ def foto(k,arq,u,v,meio=0):
 def cor_foto(k,t,ganho,sat):
     h=k.n('ShaderNodeHueSaturation'); h.inputs['Value'].default_value=ganho; h.inputs['Saturation'].default_value=sat; k.liga(t,h.inputs['Color']); k.cor=h.outputs[0]; k.liga(k.cor,k.p.inputs['Base Color'])
 def m_nori():
-    k=rest(No('nori','#0b1a0d',.42,0,.1,.35)); t=foto(k,'nori.png',(1/11.5,.012,0),(-.012,1/11.5,0),.5); cor_foto(k,t,.8,1.1)
+    k=rest(No('nori','#0b1a0d',.38,0,.1,.3)); t=foto(k,'nori2.png',(1/7.3,.02,0),(-.02,1/7.3,0),.37); cor_foto(k,t,.85,.9)
     return k.relevo(t,1,.16).relevo(k.ruido(2.4,5),.5,.12).m
 def m_arroz():
-    k=No('arroz','#fff1d6',.3,.5,.12,.35); g=k.n('ShaderNodeObjectInfo'); q=k.n('ShaderNodeNewGeometry')
-    k.pinta(k.faixa(q.outputs['Random Per Island'],0,1,0,.45),'#ecd9b0'); return k.relevo(k.ruido(5,3),.3,.04).m
+    k=No('arroz','#fdf5e4',.26,.6,.2,.4); k.p.inputs['Subsurface Radius'].default_value=(1,.92,.84); k.p.inputs['Coat Roughness'].default_value=.18; q=k.n('ShaderNodeNewGeometry')
+    k.pinta(k.faixa(q.outputs['Random Per Island'],0,1,0,.5),'#f0e2c4'); return k.relevo(k.ruido(4,3),.35,.05).m
 def m_salmao():
-    k=rest(No('salmao','#f2561a',.24,.35,.35,1.0)); t=foto(k,'salmao.png',(1/6.2,.8/6.2,.1/6.2),(0,1/2.5,1/2.5)); cor_foto(k,t,1.0,1.12)
+    k=rest(No('salmao','#f2561a',.24,.35,.35,1.0)); t=foto(k,'salmao2.png',(1/10,.09,.03),(.03,1/5.6,1/5.6),.7); cor_foto(k,t,.95,1.08)
     return k.relevo(t,.8,.1).relevo(k.ruido(4,5,k.mapa((.6,2,2))),.5,.07).relevo(k.ruido(1.2,4),.5,.2).m
 def m_creme():
     k=rest(No('creme','#fdf5e2',.28,.45,.3,.5)); return k.relevo(k.ruido(1.6,4),.25,.08).m
 def m_verde():
-    k=rest(No('verde','#256f18',.24,.25,.2,.8)); k.pinta(k.faixa(k.ruido(3,3,k.mapa((.12,3,3))),.4,.65,0,.8),'#0f4a0c'); return k.relevo(k.ruido(5,2,k.mapa((.08,4,4))),.3,.03).m
+    k=rest(No('verde','#256f18',.24,.25,.2,.8)); t=foto(k,'cebolinha.png',(0,.55,.55),(1/6,0,0)); cor_foto(k,t,1.0,1.0); return k.relevo(k.ruido(5,2,k.mapa((.08,4,4))),.3,.03).m
 def m_bambu():
     k=rest(No('bambu','#dcb478',.45,.0,.1,.12)); a=k.n('ShaderNodeAttribute',attribute_name='vara'); f=a.outputs['Fac']
-    k.pinta(f,'#f0d3a0'); k.pinta(k.faixa(k.ruido(2.2,6,k.mapa((.18,5,5)),.65),.5,.72,0,.75),'#a9793f'); k.pinta(k.faixa(k.ruido(.5,3,k.mapa((.5,3,1))),.62,.75,0,.4),'#8a6a34')
-    return k.relevo(k.ruido(5,4,k.mapa((.1,6,6))),.3,.03).m
+    t=foto(k,'bambu.png',(0,.37,.3),(1/9,.13,0)); cor_foto(k,t,.86,1.0); k.pinta(k.faixa(f,0,1,0,.35),'#b98a4c')
+    return k.relevo(t,.4,.03).m
 def m_corda(): return No('corda','#f7f2e6',.7,.1,.1,0).m
 def m_verm():
     k=No('verm','#c9060f',.75,0,.1,0); k.p.inputs['Specular IOR Level'].default_value=.12; k.pinta(k.faixa(k.ruido(.05,5),.35,.7,0,.35),'#a5040c'); lp=k.n('ShaderNodeLightPath'); k.pinta(lp.outputs['Is Diffuse Ray'],'#8d5a50'); return k.relevo(k.ruido(1.4,8,rug=.7),.16,.05).m
@@ -167,9 +167,9 @@ class Cena:
         L=np.array([(0,.25),(PR*.78,.25),(PR*.86,.32),(PR*.94,.75),(PR*.985,1.1),(PR,1.14),(PR*1.005,1.05),(PR*.95,.55),(PR*.85,.0),(PR*.6,-.1),(0,-.1)])
         for _ in range(3): Q=[L[0]]; [Q.extend([.75*a+.25*b,.25*a+.75*b]) for a,b in zip(L,L[1:])]; Q.append(L[-1]); L=np.array(Q)
         a=P.torno('prato',L,k.m,160)
-        w=No('wasabi','#8fae3a',.42,.4,.25,.35); w.pinta(w.faixa(w.ruido(2,5),.4,.7,0,.6),'#b3c95c'); w.relevo(w.ruido(2.2,8,rug=.7),1,.28); L=[(1.55*math.cos(u*math.pi/2)**.75+.01,1.45*math.sin(u*math.pi/2)**.9) for u in np.linspace(0,1,40)]
+        w=No('wasabi','#8fae3a',.42,.4,.25,.35); t=foto(w,'wasabi.png',(1/3.6,.05,0),(0,1/3.6,1/3.6)); cor_foto(w,t,.95,.95); w.relevo(t,1,.35); L=[(1.55*math.cos(u*math.pi/2)**.75+.01,1.45*math.sin(u*math.pi/2)**.9) for u in np.linspace(0,1,40)]
         b=P.torno('wasabi',L,w.m,150,lambda a,z:1+.07*np.sin(a*2+z*3)+.05*np.sin(a*5-z*4.1)+.03*np.sin(a*9+z*7)); b.location=(-7.3,-1.2,.27)
-        g=No('gengibre','#ffb0a4',.22,.6,.4,.9); g.pinta(g.faixa(g.ruido(.8,4),.4,.7),'#ffe0cf'); g.relevo(g.ruido(3,4),.25,.06); os=[a,b]
+        g=No('gengibre','#ffb0a4',.22,.6,.4,.9); t=foto(g,'gengibre.png',(1/3,.1,0),(0,1/3,1/3)); cor_foto(g,t,1.05,.85); g.relevo(t,.6,.06); os=[a,b]
         for i in range(11):
             an=i*2.4; nu,nv=30,10; U,Vv=np.meshgrid(np.linspace(-1,1,nu),np.linspace(0,1,nv)); ab=1.1*U; r=.25+Vv*(1.55-.07*i); z=.2+.09*i+Vv*(.55+.12*i)+.2*np.sin(U*7+i)*Vv-.35*Vv**3
             X=r*np.cos(ab+an); Y=r*np.sin(ab+an); o=obj('gen',np.c_[X.ravel(),Y.ravel(),z.ravel()],[(j*nu+i2,j*nu+i2+1,(j+1)*nu+i2+1,(j+1)*nu+i2) for j in range(nv-1) for i2 in range(nu-1)],g.m)
@@ -258,16 +258,16 @@ def rot(a):
 CAM=np.array([
  (0,    0,   0,   1.0, 30, 22, 20,  16),
  (20,   0,   0,   .8,  22, 28, 16,  13),
- (44,   .8, -1,   1.2,  8, 30, 12,  11),
- (64,   0,   .5,  1.0,-18, 24, 12,  10),
- (90,  -1,   1.5, 1.3,-24, 20, 12,  9.5),
- (112,  0,  -2,   1.8, -8, 24, 14.5,11.5),
- (136,  0,  -7,   2.2,  4, 24, 15,  11),
- (150,  0,  -5.5, 6.5,  4, 18, 16,  13),
- (168,  0,  -1,   17,  -6,  6, 15,  12),
- (190, -1,  -1.5, 16.5,-14, 8, 15,  13.5),
- (214,  0,  -1,   4.0,-16, 20, 20,  16),
- (239, -.5, -2.5, 2.0,-22, 19, 17,  12.5)],float)
+ (44,   .8, -1,   1.2,  8, 30, 14.5,  11),
+ (64,   0,   .5,  1.0,-18, 24, 14.5,  10),
+ (90,  -1,   1.5, 1.3,-24, 20, 14.5,  9.5),
+ (112,  0,  -2,   1.8, -8, 24, 17,11.5),
+ (136,  0,  -7,   2.2,  4, 24, 17,  11),
+ (150,  0,  -5.5, 6.5,  4, 18, 17,  13),
+ (168,  0,  -1,   16.4,-6,  8, 17,  15),
+ (190, -.5,-1.5, 15.6,-12, 11, 18,  17),
+ (214,  0,  -1,   4.0,-16, 20, 21,  17),
+ (239, -.5, -2.5, 2.0,-22, 19, 20.5,  13.5)],float)
 ci=[Pchip(CAM[:,0],CAM[:,i]) for i in range(1,8)]
 def camera(o,f,fmt):
     x,y,z,az,el,lc,lp=[float(c(f)) for c in ci]; d=o.data; dist=30; az,el=math.radians(az),math.radians(el)
@@ -282,13 +282,13 @@ def monta(fmt,am,esc):
     c.denoising_quality='FAST'; c.denoising_prefilter='FAST'; c.max_bounces=4; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=1; c.caustics_reflective=False; c.caustics_refractive=False; r.use_persistent_data=True
     r.resolution_x,r.resolution_y=(810,1665) if fmt=='cel' else (1760,990); r.resolution_percentage=esc; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=15
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.look='None'
-    W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.30
+    W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.36
     MN,MA,MS,MC,MV=m_nori(),m_arroz(),m_salmao(),m_creme(),m_verde(); MA2=No('miolo','#d8cfc0',.6,.2,.2,0).m
     # mesa e parede, com a curva entre elas
     pf=[(-90,-.58),(26,-.58)]+[(26+14*math.sin(a),-.58+14*(1-math.cos(a))) for a in np.linspace(.15,math.pi/2,10)]+[(40,90)]; vs=[(x,y,z) for y,z in pf for x in (-120,120)]
     obj('mesa',vs,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(pf)-1)],m_verm()); bpy.data.objects['mesa'].visible_shadow=False
     d=bpy.data.lights.new('sol','SUN'); d.energy=5.0; d.angle=math.radians(1.3); d.color=(1,.95,.86); o=bpy.data.objects.new('sol',d); s.collection.objects.link(o); L=Vector((-.8,.34,.85)); o.rotation_euler=(-L).to_track_quat('-Z','Y').to_euler()
-    P.luz('frente',(10,-40,20),26,4200,(1,.98,.96)); P.luz('brilho',(-6,50,34),1,9000,(1,.98,.95)); d=bpy.data.lights['brilho']; d.shape='RECTANGLE'; d.size=46; d.size_y=12; bpy.data.objects['brilho'].visible_diffuse=False
+    P.luz('frente',(10,-40,20),26,6000,(1,.98,.96)); P.luz('brilho',(-6,50,34),1,9000,(1,.98,.95)); d=bpy.data.lights['brilho']; d.shape='RECTANGLE'; d.size=46; d.size_y=12; bpy.data.objects['brilho'].visible_diffuse=False
     k=bpy.data.materials.new('p'); q=obj('janela',[(-110,46,40),(60,85,40),(60,220,40),(-110,220,40)],[(0,1,2,3)],k); q.visible_camera=q.visible_diffuse=q.visible_glossy=q.visible_transmission=False
     cd=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cd); s.collection.objects.link(co); s.camera=co
     return s,co

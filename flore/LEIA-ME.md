@@ -34,3 +34,7 @@ Hoje são exemplos: nome, equipe, fotos (geradas por IA), serviços, preços, ho
 
 - Uma profissional por vez, em tela cheia: rolar para baixo passa para a próxima; também passa com o dedo para o lado e pelas barras no alto. Fica em `site/app.js` (bloco Equipe).
 - `config.js`, em cada pessoa da `equipe`: `fotoGrande` (assets/equipe-2, feita por `fonte/recorte-equipe.py`), `cor` e `qualidades` (até 3 frases curtas, hoje de exemplo).
+
+## Abrir sempre no topo (27/12/2026)
+
+`site/topo.js`: ignora `#parte` no link de entrada e não volta para onde a cliente parou. O menu continua levando a cada parte.

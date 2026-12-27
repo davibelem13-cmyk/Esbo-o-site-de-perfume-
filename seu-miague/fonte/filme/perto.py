@@ -11,18 +11,23 @@ sua=lambda a,b,x: (lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 rng=np.random.default_rng(7)
 
 def grao_real():
-    nu,nv=12,11; V=[]
+    """grao curto de sushi: uma ponta mais fina, barriga cheia, lados levemente achatados"""
+    nu,nv=14,12; V=[]
     for j in range(nv):
-        w=-math.cos(math.pi*(.03+.94*j/(nv-1))); rr=(1-abs(w)**2.5)**.5
+        w=-math.cos(math.pi*(.03+.94*j/(nv-1))); rr=(1-abs(w)**2.3)**.56*(1-.13*w)
         for i in range(nu):
-            a=2*math.pi*i/nu; V.append((.150*rr*math.cos(a)+.03*w*w,.132*rr*math.sin(a),.320*w))
+            a=2*math.pi*i/nu; V.append((.166*rr*math.cos(a)+.022*w*w,.142*rr*math.sin(a),.298*w))
     F=grade(nu,nv); return np.array(V),np.array([f for f in F])
 _G=grao_real(); P.grao=lambda:_G
 def varia(n,g):
-    """n graos diferentes: gordos, finos, tortos, achatados e com quinas"""
-    V=_G[0]; w=V[:,2]/.32; a=np.arctan2(V[:,1],V[:,0]-.03*w*w); u=lambda lo,hi:g.uniform(lo,hi,(n,1))
-    k=(1+u(-.26,.26)*w)*(1+u(.03,.13)*np.cos(2*a+u(0,6.3)+u(-1.6,1.6)*w)+u(.02,.08)*np.cos(3*a+u(0,6.3))+u(0,.07)*np.cos(5*w+u(0,6.3)))
-    b,c=u(-.07,.07),u(-.05,.05); return np.stack([V[:,0]*k*u(.86,1.2)+b*w*w,V[:,1]*k*u(.78,1.1)+c*w*w+.02*np.sin(3*w+u(0,6.3)),V[:,2]*u(.68,1.1)],2)
+    """n graos diferentes: gordos, finos, amassados de um lado, com quinas macias de quem cozinhou encostado"""
+    V=_G[0]; w=V[:,2]/.298; a=np.arctan2(V[:,1],V[:,0]-.022*w*w); u=lambda lo,hi:g.uniform(lo,hi,(n,1))
+    k=(1+u(-.10,.16)*w)*(1+u(.03,.09)*np.cos(2*a+u(0,6.3)+u(-.6,.6)*w)+u(.02,.065)*np.cos(3*a+u(0,6.3))+u(0,.045)*np.cos(4*a+u(0,6.3)+w))
+    f=u(0,6.3); k=k*(1-u(0,.22)*np.clip(np.cos(a-f),0,1)**2*np.exp(-((w-u(-.6,.6))/.45)**2))   # amassado de encostar no vizinho
+    b,c=u(-.035,.035),u(-.03,.03); return np.stack([V[:,0]*k*u(.88,1.14)+b*w*w,V[:,1]*k*u(.86,1.12)+c*w*w,V[:,2]*u(.80,1.16)],2)
+def repouso(o,n,g):
+    """coordenada presa a cada grao, para a textura nao escorregar quando ele voa"""
+    V=_G[0]; q=(V[None]+g.uniform(-40,40,(n,1,3))).reshape(-1,3); o.data.attributes.new('rest','FLOAT_VECTOR','POINT').data.foreach_set('vector',q.astype(np.float32).ravel())
 P.varia=varia
 # ---------- tempos (em quadros) ----------
 T=dict(alga=(2,20),arroz=(18,64),rech=(62,90),rola=(94,134),troca=136,abre=(138,152),sobe=(143,168),corta=(168,186),voa=(188,226))
@@ -43,8 +48,16 @@ def m_nori():
     k=rest(No('nori','#0b1a0d',.38,0,.1,.3)); t=foto(k,'nori2.png',(1/7.3,.02,0),(-.02,1/7.3,0),.37); cor_foto(k,t,.85,.9)
     return k.relevo(t,1,.16).relevo(k.ruido(2.4,5),.5,.12).m
 def m_arroz():
-    k=No('arroz','#fff6e2',.3,.7,.26,.6); k.p.inputs['Subsurface Radius'].default_value=(1,.9,.8); k.p.inputs['Coat Roughness'].default_value=.14; q=k.n('ShaderNodeNewGeometry')
-    k.pinta(k.faixa(q.outputs['Random Per Island'],0,1,0,.7),'#eadcc0'); k.pinta(k.faixa(k.ruido(1.9,3),.45,.75,0,.5),'#fffdf6'); return k.relevo(k.ruido(4.5,4),.45,.05).m
+    """arroz cozido: miolo leitoso, borda translucida, pelicula umida de amido"""
+    k=rest(No('arroz','#fffaf0',.32,.88,.33,.55)); I=k.p.inputs; I['Subsurface Radius'].default_value=(1,.86,.70); I['Coat Roughness'].default_value=.17; I['Subsurface Anisotropy'].default_value=.3
+    q=k.n('ShaderNodeNewGeometry'); k.pinta(k.faixa(q.outputs['Random Per Island'],0,1,0,.4),'#fbf1de')
+    k.pinta(k.faixa(k.ruido(5.5,4),.42,.72,0,.75),'#ffffff')                       # manchas leitosas no miolo
+    # foto de arroz de verdade (ElevenLabs): da a cada grao as nuances da foto
+    t=caixa(k,'arroz.png',3.6); mx=k.n('ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); mx.inputs[0].default_value=.85; k.liga(k.cor,mx.inputs[6]); g=k.n('ShaderNodeBrightContrast'); g.inputs['Bright'].default_value=.10; k.liga(t,g.inputs[0]); k.liga(g.outputs[0],mx.inputs[7]); k.cor=mx.outputs[2]; k.foto=t
+    lw=k.n('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.38; k.pinta(k.faixa(lw.outputs['Facing'],.45,1,0,.3),'#f1e8d6')   # borda mais transparente
+    k.liga(k.faixa(k.ruido(7,3),.3,.75,.22,.5),I['Roughness'])
+    I['Emission Color'].default_value=lin('#fff1dc'); I['Emission Strength'].default_value=.055
+    return k.relevo(k.foto,.35,.02).relevo(k.ruido(11,5,k.mapa((1,1,.35))),.4,.02).relevo(k.ruido(34,3),.25,.006).m
 def caixa(k,arq,esc,desl=(.13,.42,.31)):
     """foto projetada pelos tres lados, sem esticar nas faces de lado nem no corte"""
     v=k.n('ShaderNodeMapping'); v.inputs['Scale'].default_value=(1/esc,)*3; v.inputs['Location'].default_value=desl; k.liga(k.co,v.inputs[0])
@@ -103,10 +116,10 @@ class Cena:
                 if vivo[i]: ok.append(i); vivo[viz[i]]=False
                 if len(ok)>=n: break
             q=c[ok]; pts.append(np.c_[q,h+rng.normal(0,.07,len(q))+.16*np.sin(q[:,0]*1.3)*np.sin(q[:,1]*1.1)+.09*np.sin(q[:,0]*2.9+1)*np.sin(q[:,1]*2.6),np.full(len(q),cam)])
-        s.g=np.concatenate(pts); n=len(s.g); V,F=P.grao(); s.gV=varia(n,rng)*1.13
+        s.g=np.concatenate(pts); n=len(s.g); V,F=P.grao(); s.gV=varia(n,rng)*1.16
         s.gA=rng.uniform(0,2*math.pi,n); s.gT=rng.normal(0,.42,n); s.gE=rng.uniform(.86,1.12,n)
         a,b=T['arroz']; d=np.hypot(s.g[:,0]/9,(s.g[:,1]-8)/9); s.gt=a+7+(b-a-9)*np.clip(s.g[:,3]/3+.33*rng.uniform(0,1,n)**.8*(.6+.5*d),0,1); s.gq=rng.uniform(-6,6,(n,3)); s.gx=rng.normal(0,1.2,(n,2))
-        s.oG=obj('arroz',np.zeros((n*len(V),3)),np.concatenate([F+i*len(V) for i in range(n)]),MA)
+        s.oG=obj('arroz',np.zeros((n*len(V),3)),np.concatenate([F+i*len(V) for i in range(n)]),MA); repouso(s.oG,n,rng)
     # recheio: barras; secao final dentro do rolo (y,z) e secao inicial sobre o arroz
     def recheio(s):
         s.B=[]; S0=5.2
@@ -172,7 +185,7 @@ class Cena:
                 for prof,dist,n in ((.2,.24,420),(.07,.29,300)):
                     w=np.sqrt(rng.uniform(0,1,5000))*(R-.37); t=rng.uniform(0,2*math.pi,5000); y,z=w*np.cos(t),w*np.sin(t); ok=~dentro(y,z,.2 if prof<.1 else .1); y,z=y[ok],z[ok]
                     G+=P.espalha([(np.array((x-lado*(prof+rng.uniform(-.03,.05)),yy,zz)),(lado,0,0)) for yy,zz in zip(y,z)],dist,n)
-                g=P.graos('gr%d'%lado,G,MA,i+3,1.04); g['interno']=int((lado<0 and i>0) or (lado>0 and i<NS-1)); os.append(g)
+                g=P.graos('gr%d'%lado,G,MA,i+3,1.06); repouso(g,len(G),rng); g['interno']=int((lado<0 and i>0) or (lado>0 and i<NS-1)); os.append(g)
             for b in s.B:
                 na=len(b['sec']); c,k=math.cos(b['a1']),math.sin(b['a1']); y=b['sec'][:,0]*c-b['sec'][:,1]*k+b['fim'][0]; z=b['sec'][:,0]*k+b['sec'][:,1]*c+b['fim'][1]
                 L=[(x0+.12,.5),(x0-.03,.56),(x0-.04,.62),(x0-.04,.95),(x0-.03,1),(x1+.03,1),(x1+.04,.95),(x1+.04,.62),(x1+.03,.56),(x1-.12,.5)] if b['nome'][:3]=='ceb' else [(x0-.06,.5),(x0-.06,.93),(x0-.05,.98),(x0-.02,1),(x1+.02,1),(x1+.05,.98),(x1+.06,.93),(x1+.06,.5)]; vs=[];rs=[]
@@ -195,8 +208,8 @@ class Cena:
             md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.06; o.location=(-3.3,-5.7,.25); os.append(o)
         s.P=os; s.P0=[o.location.x for o in os]
     def soltos(s):
-        n=90; V,F=P.grao(); s.sV=varia(n,rng)*1.13; s.sp=np.c_[rng.uniform(-6.5,6.5,n),rng.normal(0,1.6,(n,2))]; s.sv=rng.normal(0,1,(n,3))*np.array([5,5,5]); s.sr=rng.uniform(-5,5,(n,3)); s.st=rng.uniform(0,12,n)
-        s.oS=obj('soltos',np.zeros((n*len(V),3)),np.concatenate([F+i*len(V) for i in range(n)]),MA)
+        n=90; V,F=P.grao(); s.sV=varia(n,rng)*1.16; s.sp=np.c_[rng.uniform(-6.5,6.5,n),rng.normal(0,1.6,(n,2))]; s.sv=rng.normal(0,1,(n,3))*np.array([5,5,5]); s.sr=rng.uniform(-5,5,(n,3)); s.st=rng.uniform(0,12,n)
+        s.oS=obj('soltos',np.zeros((n*len(V),3)),np.concatenate([F+i*len(V) for i in range(n)]),MA); repouso(s.oS,n,rng)
 
     # ---------- estado no quadro f ----------
     def quadro(s,f):
@@ -304,7 +317,7 @@ def monta(fmt,am,esc):
     r.resolution_x,r.resolution_y=(810,1665) if fmt=='cel' else (1760,990); r.resolution_percentage=esc; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=15
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.look='None'
     W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.09
-    MN,MA,MS,MC,MV=m_nori(),m_arroz(),m_salmao(),m_creme(),m_verde(); MS2=m_salmao('peixe3.png',9.8); MA2=No('miolo','#d8cfc0',.6,.2,.2,0).m
+    MN,MA,MS,MC,MV=m_nori(),m_arroz(),m_salmao(),m_creme(),m_verde(); MS2=m_salmao('peixe3.png',9.8); MA2=No('miolo','#efe7d8',.6,.2,.2,0).m
     # mesa e parede, com a curva entre elas
     pf=[(-90,-.58),(26,-.58)]+[(26+14*math.sin(a),-.58+14*(1-math.cos(a))) for a in np.linspace(.15,math.pi/2,10)]+[(40,90)]; vs=[(x,y,z) for y,z in pf for x in (-120,120)]
     obj('mesa',vs,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(pf)-1)],m_verm()); bpy.data.objects['mesa'].visible_shadow=False

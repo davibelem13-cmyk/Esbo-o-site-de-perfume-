@@ -48,7 +48,7 @@ const topo=$('#topo');new IntersectionObserver(([e])=>{abreVista=e.isIntersectin
 const rolou=()=>topo.classList.toggle('cheio',scrollY>20);addEventListener('scroll',rolou,{passive:true});rolou();
 
 /* ---------- preparo: um vídeo só, com capítulos ---------- */
-const V=$('#filme'),faca=$('#faca'),toca=$('#toca'),PV='assets/video-1/',{cap:CAP,corte:CORTE,mesa:MESA,fim:FIM}=C.preparo;
+const V=$('#filme'),faca=$('#faca'),toca=$('#toca'),PV='assets/video-2/',{cap:CAP,corte:CORTE,mesa:MESA,fim:FIM}=C.preparo;
 let pronto=false,visto=false,parou=calmo,cortou=false,vezT=0,quadro=0,estado='';
 function carrega(){if(pronto)return;pronto=true;V.poster=PV+'capa.webp';V.preload='auto';V.src=PV+'preparo.mp4'}
 const passos=CAP.map((c,i)=>el('button',{type:'button',ariaLabel:'Etapa: '+c.t,onclick:()=>salta(c.de)},el('img',{src:PV+'m'+i+'.webp',alt:'',width:200,height:200,loading:'lazy'}),el('i')));$('#passos').append(...passos);
@@ -79,7 +79,7 @@ const cedo=()=>setTimeout(carrega,4000);document.readyState==='complete'?cedo():
 const lin=$('#risco line');let ini=null;
 const pt=e=>{const r=V.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const risca=(a,b)=>{lin.setAttribute('x1',a[0]);lin.setAttribute('y1',a[1]);lin.setAttribute('x2',b[0]);lin.setAttribute('y2',b[1])};
-function corta(a,b){if(!vezT)return;solto();cortou=true;parou=false;ini=null;const w=V.clientWidth,h=V.clientHeight;risca(a||[w*.71,h*.24],b||[w*.71,h*.7]);lin.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0}],{duration:420});pinta();segue();botao()}
+function corta(a,b){if(!vezT)return;solto();cortou=true;parou=false;ini=null;const w=V.clientWidth,h=V.clientHeight;risca(a||[w*.31,h*.3],b||[w*.79,h*.67]);lin.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0}],{duration:420});pinta();segue();botao()}
 faca.addEventListener('pointerdown',e=>{ini=pt(e);try{faca.setPointerCapture(e.pointerId)}catch{}risca(ini,ini);lin.style.opacity=1});
 faca.addEventListener('pointermove',e=>{if(!ini)return;const p=pt(e);risca(ini,p);if(Math.hypot(p[0]-ini[0],p[1]-ini[1])>V.clientWidth*.22){const a=ini;lin.style.opacity='';corta(a,p)}});
 const solta=()=>{ini=null;lin.style.opacity=''};faca.addEventListener('pointerup',solta);faca.addEventListener('pointercancel',solta);

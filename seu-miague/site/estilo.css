@@ -58,11 +58,11 @@ a{color:inherit}img{display:block;max-width:100%}
 .toca{position:absolute;right:16px;bottom:13%;width:48px;height:48px;border-radius:50%;background:#1c0b04b3;z-index:3}
 .toca::before{content:"";position:absolute;inset:15px 14px 15px 17px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
 .toca.anda::before{inset:16px;clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
-.faca{position:absolute;left:46%;top:20%;width:50%;height:54%;touch-action:none;z-index:4;animation:etq .3s}
+.faca{position:absolute;left:30%;top:29%;width:50%;height:39%;touch-action:none;z-index:4;animation:etq .3s}
 .faca svg{position:absolute;inset:0;width:100%;height:100%}.faca path{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:2 11;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.faca i{position:absolute;left:50%;top:4%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px #ffffff66;animation:puxa 1.5s cubic-bezier(.6,0,.3,1) infinite}
-@keyframes puxa{0%{opacity:0}15%{opacity:1}75%{top:96%;opacity:1}100%{top:96%;opacity:0}}
-.faca span{position:absolute;left:8%;top:100%;translate:-50% 14px;background:#fff;color:var(--nori);font-weight:700;padding:9px 16px;border-radius:6px;white-space:nowrap}
+.faca i{position:absolute;left:4%;top:4%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px #ffffff66;animation:puxa 1.5s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes puxa{0%{opacity:0}15%{opacity:1}75%{left:96%;top:96%;opacity:1}100%{left:96%;top:96%;opacity:0}}
+.faca span{position:absolute;left:40%;top:100%;translate:-50% 44px;background:#fff;color:var(--nori);font-weight:700;padding:9px 16px;border-radius:6px;white-space:nowrap}
 .risco{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
 .risco line{stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:0}
 .conta{padding:0 20px}

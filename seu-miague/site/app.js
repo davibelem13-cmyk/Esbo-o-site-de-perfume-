@@ -53,7 +53,7 @@ const P=$('#preparo'),tela0=$('#filme'),{quadros:NQ,cap:CAP}=C.preparo,largo=mat
 let tela=tela0,luz=calmo?null:criaLuz(tela);if(luz&&luz.falhou){tela=tela0.cloneNode();tela0.replaceWith(tela);luz=null}
 const lapis=luz?null:tela.getContext('2d',{alpha:false});
 const arq=[],vivos=new Map(),PERTO=innerWidth<800?9:12;let pasta='',lote=0,pos=0,alvo=0,anda=0,perto=false,feito='',capAtual=-1;
-const nomeQ=i=>`assets/video-4/${pasta}/${String(i).padStart(3,'0')}.webp`;
+const nomeQ=i=>`assets/video-5/${pasta}/${String(i).padStart(3,'0')}.webp`;
 /* baixa primeiro um quadro a cada 8, depois preenche os vãos: o filme já anda antes de baixar tudo */
 const FILA=[...new Set([0,NQ-1,...[8,4,2,1].flatMap(p=>Array.from({length:Math.ceil(NQ/p)},(_,i)=>i*p))])];
 let corte=1;const ajusta=()=>{const[w,h]=pasta==='pc'?[1760,990]:[810,1665];tela.width=Math.round(w*corte);tela.height=Math.round(h*corte)};

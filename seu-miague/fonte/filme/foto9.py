@@ -59,9 +59,9 @@ def m_nori():
     return k.relevo(t,1,.13).relevo(k.ruido(1.1,4),.4,.12).m
 def m_arroz():
     """cada grao recebe a foto de um grao de verdade (16 recortes da foto do David)"""
-    k=rest(No('arroz','#fffaf0',.27,.85,.3,.8)); I=k.p.inputs; I['Subsurface Radius'].default_value=(1,.88,.72); I['Coat Roughness'].default_value=.16
-    t=fotouv(k,'p_graos.png'); cor_foto(k,t,1.17,1.0)
-    I['Emission Color'].default_value=lin('#fff1dc'); I['Emission Strength'].default_value=.05
+    k=rest(No('arroz','#fffaf0',.27,.6,.2,.8)); I=k.p.inputs; I['Subsurface Radius'].default_value=(1,.88,.72); I['Coat Roughness'].default_value=.16
+    t=fotouv(k,'p_graos.png'); cor_foto(k,t,1.0,1.0)
+    I['Emission Color'].default_value=lin('#fff1dc'); I['Emission Strength'].default_value=.01
     return k.relevo(t,.55,.03).relevo(k.ruido(9,4),.25,.015).m
 def caixa(k,arq,esc,desl=(.13,.42,.31)):
     """foto projetada pelos tres lados, sem esticar nas faces de lado nem no corte"""
@@ -312,7 +312,7 @@ def camera(o,f,fmt):
 def monta(fmt,am,esc):
     global MN,MA,MA2,MS,MS2,MC,MV,MF,CORTE
     CORTE=[np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tex','david',f'p_corte{i}.npy')) for i in range(4)]
-    bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; r=s.render; r.engine='CYCLES'; c=s.cycles; c.device='CPU'; c.samples=am; c.use_adaptive_sampling=True; c.adaptive_threshold=.06; c.use_denoising=True
+    bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; r=s.render; r.engine='CYCLES'; c=s.cycles; c.device='CPU'; c.samples=am; c.use_adaptive_sampling=True; c.adaptive_threshold=.06; c.use_denoising=True; c.use_light_tree=False
     c.denoising_quality='FAST'; c.denoising_prefilter='FAST'; c.max_bounces=4; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=1; c.caustics_reflective=False; c.caustics_refractive=False; r.use_persistent_data=True
     r.resolution_x,r.resolution_y=(810,1665) if fmt=='cel' else (1760,990); r.resolution_percentage=esc; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=15
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.look='None'
@@ -328,7 +328,10 @@ def monta(fmt,am,esc):
     return s,co
 if __name__=='__main__':
     fmt,pasta,am,esc=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); q=[float(x) for x in sys.argv[5:]]
-    s,co=monta(fmt,am,esc); C=Cena(); os.makedirs(pasta,exist_ok=True); import time
+    s,co=monta(fmt,am,esc); C=Cena()
+    for m in bpy.data.materials:   # espalhamento mais rapido, metade do tempo
+        if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes: m.node_tree.nodes['Principled BSDF'].subsurface_method='BURLEY'
+    os.makedirs(pasta,exist_ok=True); import time
     for f in q:
         nome=f'{pasta}/{fmt}-{int(f):03d}.png'
         if os.path.exists(nome) and '--refaz' not in sys.argv and pasta[0]=='f': continue

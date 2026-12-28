@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image,ImageFilter
 _v={}
-def acaba(i,bloom=.42):
+def acaba(i,bloom=.24):
     i=i.convert('RGB'); w,h=i.size; a=np.asarray(i,'f4')/255
     # bloom: so o que passa do limite, borrado em tres tamanhos e somado em tela
     l=a.max(2,keepdims=True); m=a.min(2,keepdims=True); claro=np.clip((.6*l+.4*m-.62)/.38,0,1)*a

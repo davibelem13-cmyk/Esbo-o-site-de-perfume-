@@ -4,6 +4,10 @@
     {
       "source": "/m/:codigo",
       "destination": "/"
+    },
+    {
+      "source": "/entrega",
+      "destination": "/"
     }
   ],
   "headers": [
@@ -61,6 +65,17 @@
         }
       ],
       "destination": "/painel",
+      "permanent": false
+    },
+    {
+      "source": "/entrega",
+      "has": [
+        {
+          "type": "host",
+          "value": "qbombom-caixa.vercel.app"
+        }
+      ],
+      "destination": "https://qbombom.vercel.app/entrega",
       "permanent": false
     },
     {

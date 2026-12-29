@@ -20,9 +20,12 @@
     return [esq + ' '.repeat(COL - esq.length - dir.length) + dir];
   }
   function textoCupom(p) {
-    var d = new Date(p.criado_em), L = [ascii(C.nome).toUpperCase(), 'MESA ' + p.mesa + '   PEDIDO ' + p.numero, d.toLocaleDateString('pt-BR') + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), '-'.repeat(COL)];
+    var d = new Date(p.criado_em), L = [ascii(C.nome).toUpperCase(), P.local(p).toUpperCase() + '   PEDIDO ' + p.numero, d.toLocaleDateString('pt-BR') + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), '-'.repeat(COL)];
     p.itens.forEach(function (i) { L = L.concat(duas(i.q + 'x ' + P.nomeItem(i), reais(i.q * i.preco))); if (i.sabores.length) L = L.concat(quebrar('   ' + i.sabores.join(', '), COL)); if (i.adicionais && i.adicionais.length) L = L.concat(quebrar('+ ' + i.adicionais.map(function (a) { return a.nome; }).join(', '), COL)); });
-    L.push('-'.repeat(COL)); L = L.concat(duas('TOTAL', reais(p.total)), quebrar('Cliente: ' + p.cliente, COL));
+    var en = p.entrega; L.push('-'.repeat(COL));
+    if (en) L = L.concat(duas('Taxa de entrega', en.taxa == null ? 'a combinar' : reais(en.taxa)));
+    L = L.concat(duas('TOTAL', reais(p.total)), quebrar('Cliente: ' + p.cliente, COL));
+    if (en) { L = L.concat(quebrar('Fone: ' + P.fone(en.telefone), COL), quebrar('End.: ' + en.rua, COL), quebrar('Bairro: ' + en.bairro, COL)); if (en.referencia) L = L.concat(quebrar('Ref.: ' + en.referencia, COL)); L = L.concat(quebrar('PAGAR: ' + P.pagar(en), COL)); }
     if (p.obs) L = L.concat(quebrar('Obs: ' + p.obs, COL));
     if (p.pagamento) L.push('PAGO: ' + ascii(p.pagamento));
     return L.join('\n');

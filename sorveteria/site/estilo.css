@@ -200,3 +200,6 @@ form input{display:block;width:100%;margin-top:5px;min-height:52px;border:2px so
 .acomp .btn-branco{color:var(--marca)}
 .aviso{width:max-content;position:fixed;z-index:60;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-300%);background:var(--noite);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;transition:transform .3s var(--sai);max-width:calc(100vw - 32px);text-align:center}.aviso.ver{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ac-bolas i.agora{animation:none}.prod-foto img,.sabor img{transition:none}}
+/* entrega */
+.soma.taxa{padding-bottom:0}.soma.taxa b{font-size:18px}.soma.taxa+.soma{padding-top:4px}
+.formas{border:0;margin:0 0 12px;padding:0}.formas legend{font-weight:700;padding:0;margin-bottom:6px}.formas div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.formas label{position:relative;margin:0}.formas input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}.formas span{display:grid;place-items:center;min-height:52px;border-radius:14px;box-shadow:inset 0 0 0 2px #e4cd84;background:#fff;transition:background .2s,color .2s}.formas input:checked+span{background:var(--marca);color:#fff;box-shadow:none}.formas input:focus-visible+span{outline:3px solid var(--noite);outline-offset:2px}

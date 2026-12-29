@@ -38,10 +38,10 @@
 
   // ---------- abas ----------
   function irPara(a) {
-    ['pedidos', 'caixa', 'cardapio', 'mesas'].forEach(function (x) { $('#aba-' + x).hidden = x !== a; });
+    ['pedidos', 'caixa', 'cardapio', 'mesas', 'entrega'].forEach(function (x) { $('#aba-' + x).hidden = x !== a; });
     document.querySelectorAll('[data-aba]').forEach(function (b) { if (b.dataset.aba === a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0); try { localStorage.setItem('sorv_aba', a); } catch (e) {}
-    if (a === 'caixa' && window.CAIXA) window.CAIXA.carregar(); if (a === 'cardapio') carregarCardapio(); if (a === 'mesas') carregarMesas();
+    if (a === 'caixa' && window.CAIXA) window.CAIXA.carregar(); if (a === 'cardapio') carregarCardapio(); if (a === 'mesas') carregarMesas(); if (a === 'entrega') carregarLoja();
   }
   document.querySelector('.menu').addEventListener('click', function (e) { var b = e.target.closest('[data-aba]'); if (b) irPara(b.dataset.aba); });
 
@@ -53,13 +53,21 @@
   $('#btn-som').addEventListener('click', function () { comSom = !comSom; this.setAttribute('aria-pressed', comSom); this.textContent = comSom ? 'Som ligado' : 'Som desligado'; if (comSom) { som(); toca(); } });
   // o caixa precisa distinguir: "Picolé Flocos", "Pote Flocos", "Copão Flocos"
   function nomeItem(i) { return (/^(picol|milkshake|pote|potinho|mini pote|cop[aã]o)/i.test(i.nome) ? '' : { 'Picolés': 'Picolé ', 'Milkshakes': 'Milkshake ', 'Sorvete de pote': 'Pote ' }[i.categoria] || '') + i.nome; }
+  function local(p) { return p.entrega ? 'Entrega' : 'Mesa ' + p.mesa; }
+  function fone(t) { t = String(t || ''); return '(' + t.slice(0, 2) + ') ' + t.slice(2, -4) + '-' + t.slice(-4); }
+  function pagar(e) { return e.forma + (e.troco ? ', troco para ' + reais(e.troco) : ''); }
+  function taxa(e) { return e.taxa == null ? 'taxa a combinar' : Number(e.taxa) ? 'taxa ' + reais(e.taxa) : 'entrega grátis'; }
+  function blocoEntrega(p) {
+    var e = p.entrega; if (!e) return '';
+    return '<div class="ent"><p><b>' + esc(e.rua) + '</b>' + esc(e.bairro) + (e.referencia ? '<small>' + esc(e.referencia) + '</small>' : '') + '</p><p><b>' + esc(pagar(e)) + '</b>' + esc(taxa(e)) + '</p><a href="https://wa.me/55' + encodeURIComponent(e.telefone) + '" target="_blank" rel="noopener">Falar com o cliente, ' + esc(fone(e.telefone)) + '</a></div>';
+  }
   function carregarPedidos() {
     if (pegando || !sessao) return Promise.resolve(); pegando = true;
     var d = new Date(); d.setHours(0, 0, 0, 0);
     return api('/rest/v1/sorv_pedidos?select=*&or=(criado_em.gte.' + d.toISOString() + ',status.in.(novo,preparando,pronto))&order=criado_em.asc&limit=800').then(function (l) {
       pedidos = l; var primeira = !vistos, novos = vistos ? l.filter(function (p) { return !vistos[p.id]; }) : [];
       vistos = {}; l.forEach(function (p) { vistos[p.id] = 1; });
-      if (novos.length) { toca(); aviso(novos.length === 1 ? 'Pedido novo da mesa ' + novos[0].mesa : novos.length + ' pedidos novos'); window.CUPOM.novos(novos); window.AVISOS.novos(novos); }
+      if (novos.length) { toca(); aviso(novos.length === 1 ? (novos[0].entrega ? 'Pedido novo para entrega' : 'Pedido novo da mesa ' + novos[0].mesa) : novos.length + ' pedidos novos'); window.CUPOM.novos(novos); window.AVISOS.novos(novos); }
       if (primeira) window.CUPOM.atrasados(l.filter(function (p) { return p.status === 'novo' && !p.impresso; }));
       window.AVISOS.limpar(l);
       desenhar();
@@ -69,10 +77,10 @@
   function faz(p) { var m = Math.floor((Date.now() - new Date(p.criado_em)) / 6e4); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.floor(m / 60) + ' h'; }
   function pagoTxt(p) { return p.pagamento || (window.CAIXA && window.CAIXA.lancado(p.id)); }
   function cartao(p) {
-    var q = PROX[p.status], m = (Date.now() - new Date(p.criado_em)) / 6e4;
-    return '<article class="ped' + (p.status !== 'pronto' && m > 10 ? ' atrasado' : '') + '" data-id="' + p.id + '"><header><span class="mesa">Mesa <b>' + p.mesa + '</b></span><span class="quem"><b>' + esc(p.cliente) + '</b>Pedido ' + p.numero + ', ' + faz(p) + '</span></header>' +
+    var q = PROX[p.status]; if (p.entrega && p.status === 'preparando') q = ['pronto', 'Saiu para entrega']; var m = (Date.now() - new Date(p.criado_em)) / 6e4;
+    return '<article class="ped' + (p.status !== 'pronto' && m > 10 ? ' atrasado' : '') + '" data-id="' + p.id + '"><header>' + (p.entrega ? '<span class="mesa casa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M6 9.500V20h12V9.500M10 20v-6h4v6"/></svg>Entrega</span>' : '<span class="mesa">Mesa <b>' + p.mesa + '</b></span>') + '<span class="quem"><b>' + esc(p.cliente) + '</b>Pedido ' + p.numero + ', ' + faz(p) + '</span></header>' +
       '<ul>' + p.itens.map(function (i) { return '<li><b>' + i.q + '</b><span>' + esc(nomeItem(i)) + (i.sabores.length ? '<small>' + esc(i.sabores.join(', ')) + '</small>' : '') + (i.adicionais && i.adicionais.length ? '<small class="adic">Com ' + esc(i.adicionais.map(function (a) { return a.nome.toLowerCase(); }).join(', ')) + '</small>' : '') + '</span></li>'; }).join('') + '</ul>' +
-      (p.obs ? '<p class="obs">' + esc(p.obs) + '</p>' : '') +
+      blocoEntrega(p) + (p.obs ? '<p class="obs">' + esc(p.obs) + '</p>' : '') +
       '<p class="total"><b>' + reais(p.total) + '</b>' + (pagoTxt(p) ? '<span class="pago">Pago' + (p.pagamento ? ', ' + esc(p.pagamento) : '') + '</span>' : '<button type="button" class="btn-sec receber" data-lancar="' + p.id + '">Receber</button>') + '</p>' +
       '<footer>' + (q ? '<button type="button" class="btn-pri" data-passo="' + q[0] + '">' + q[1] + '</button>' : '<span class="fim">' + (p.status === 'cancelado' ? 'Cancelado' : 'Entregue') + '</span>') +
       '<button type="button" class="btn-sec" data-imprimir>Imprimir</button>' + (q ? '<button type="button" class="btn-sec perigo" data-cancela>Cancelar</button>' : '<button type="button" class="btn-sec" data-passo="pronto">Voltar</button>') + '</footer></article>';
@@ -93,7 +101,7 @@
   $('#aba-pedidos').addEventListener('click', function (e) {
     var el = e.target.closest('.ped'), p = el && pedidos.find(function (x) { return x.id === el.dataset.id; }); if (!p) return;
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.passo) { mudar(p, { status: b.dataset.passo, mudou_em: new Date().toISOString() }); if (b.dataset.passo === 'entregue' && !pagoTxt(p)) aviso('Mesa ' + p.mesa + ' ainda não pagou. O pedido continua na lista do Caixa.', true); }
+    if (b.dataset.passo) { mudar(p, { status: b.dataset.passo, mudou_em: new Date().toISOString() }); if (b.dataset.passo === 'entregue' && !pagoTxt(p)) aviso((p.entrega ? 'A entrega de ' + p.cliente : 'Mesa ' + p.mesa) + ' ainda não foi paga. O pedido continua na lista do Caixa.', true); }
     if ('imprimir' in b.dataset) window.CUPOM.imprimir(p);
     if ('cancela' in b.dataset) { if (!b.classList.contains('certeza')) { b.classList.add('certeza'); b.textContent = 'Cancelar mesmo?'; setTimeout(function () { if (b.isConnected) { b.classList.remove('certeza'); b.textContent = 'Cancelar'; } }, 3000); } else { b.classList.remove('certeza'); mudar(p, { status: 'cancelado', mudou_em: new Date().toISOString() }); } }
   });
@@ -203,6 +211,22 @@
   });
   $('#ja-apagar').addEventListener('click', function () { if (this.textContent === 'Apagar') { this.textContent = 'Apagar para sempre?'; return; } api('/rest/v1/sorv_adicionais?id=eq.' + adic.id, { method: 'DELETE' }).then(function () { fechar(); aviso('Adicional apagado'); return carregarCardapio(); }).catch(tratarErro); });
 
+  // ---------- entrega ----------
+  var loja = null, fe = $('#form-entrega');
+  function carregarLoja() { return api('/rest/v1/sorv_loja?select=*').then(function (l) { loja = l[0]; loja.nome = 'Entrega'; loja.disponivel = loja.entrega; $('#ent-chave').innerHTML = chave(loja); fe.taxa.value = loja.taxa == null ? '' : Number(loja.taxa).toFixed(2).replace('.', ','); $('#ent-link').textContent = (CONFIG.endereco || location.origin) + '/entrega'; }).catch(tratarErro); }
+  function salvarLoja(d) { return api('/rest/v1/sorv_loja?id=eq.1', { method: 'PATCH', json: d }).then(function (r) { if (!r || !r.length) throw { status: 404 }; Object.assign(loja, d); }); }
+  $('#ent-chave').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !loja) return; var v = b.dataset.v === '1'; if (loja.entrega === v) return;
+    function pintar(x) { var d = $('#ent-chave .disp'); d.dataset.on = x; d.querySelectorAll('button').forEach(function (k) { k.setAttribute('aria-pressed', (k.dataset.v === '1') === x); }); }
+    pintar(v); salvarLoja({ entrega: v }).then(function () { aviso(v ? 'Entrega ligada' : 'Entrega desligada'); }).catch(function (x) { pintar(loja.entrega); tratarErro(x); });
+  });
+  fe.addEventListener('submit', function (e) {
+    e.preventDefault(); if (!loja) return; var bruto = fe.taxa.value.trim(), t = bruto.replace(/[^\d,.]/g, ''), v = Number(t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : t), er = $('#ent-erro'); er.textContent = '';
+    if (bruto && (!t || !isFinite(v) || v > 999)) { er.textContent = 'Escreva a taxa. Ex.: 5,00'; fe.taxa.focus(); return; }
+    var b = $('#ent-ok'); b.disabled = true; salvarLoja({ taxa: bruto ? Math.round(v * 100) / 100 : null }).then(function () { aviso('Taxa salva'); return carregarLoja(); }).catch(tratarErro).then(function () { b.disabled = false; });
+  });
+  $('#ent-copiar').addEventListener('click', function () { navigator.clipboard.writeText($('#ent-link').textContent).then(function () { aviso('Link copiado'); }, function () { aviso('Segure o link para copiar', true); }); });
+
   // ---------- mesas e QR ----------
   var mesas = [];
   function link(m) { return (CONFIG.endereco || location.origin) + '/m/' + m.codigo; }
@@ -222,7 +246,7 @@
   $('#mesa-print').addEventListener('click', function () { document.body.classList.add('imprime-placas'); window.print(); });
   window.addEventListener('afterprint', function () { document.body.classList.remove('imprime-placas'); });
 
-  window.PAINEL = { api: api, aviso: aviso, esc: esc, reais: reais, demo: false, tratarErro: tratarErro, abrir: abrir, fechar: fechar, irPara: irPara, mudar: mudar, nomeItem: nomeItem,
+  window.PAINEL = { api: api, aviso: aviso, esc: esc, reais: reais, demo: false, tratarErro: tratarErro, abrir: abrir, fechar: fechar, irPara: irPara, mudar: mudar, nomeItem: nomeItem, local: local, fone: fone, pagar: pagar, taxa: taxa,
     pedidos: function () { return pedidos; }, redesenharPedidos: desenhar, pago: function (p, forma) { mudar(p, { pagamento: forma }); },
     iniciar: function () { try { sessao = JSON.parse(localStorage.getItem('sorv_sessao') || 'null'); } catch (e) {} if (!sessao) { login(); return; } api('/rest/v1/sorv_admins?select=user_id').then(function (l) { if (l.length) entrar(); else login(); }).catch(login); } };
 })();

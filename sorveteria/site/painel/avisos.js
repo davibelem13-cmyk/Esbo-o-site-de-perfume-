@@ -23,7 +23,7 @@
   function flutuante(chegou) {
     if (!fl) return; var l = esperando(), m = fl.document.querySelector('main'), e = P.esc;
     var h = l.length ? '<h1>' + (l.length === 1 ? '1 pedido esperando' : l.length + ' pedidos esperando') + '</h1>' + l.slice().reverse().map(function (p) {
-      return '<article data-id="' + p.id + '"><p class="fl-m"><b>Mesa ' + p.mesa + '</b><span>' + e(p.cliente) + '</span></p><ul>' + p.itens.map(function (i) { return '<li>' + i.q + 'x ' + e(P.nomeItem(i)) + (i.sabores.length ? '<small>' + e(i.sabores.join(', ')) + '</small>' : '') + (i.adicionais && i.adicionais.length ? '<small>Com ' + e(i.adicionais.map(function (a) { return a.nome.toLowerCase(); }).join(', ')) + '</small>' : '') + '</li>'; }).join('') + '</ul>' + (p.obs ? '<p class="fl-o">' + e(p.obs) + '</p>' : '') + '<div class="fl-b"><b>' + P.reais(p.total) + '</b><button type="button" class="btn-sec" data-ver>Ver</button><button type="button" class="btn-pri" data-comeca>Começar</button></div></article>'; }).join('')
+      return '<article data-id="' + p.id + '"><p class="fl-m"><b>' + P.local(p) + '</b><span>' + e(p.cliente) + '</span></p><ul>' + p.itens.map(function (i) { return '<li>' + i.q + 'x ' + e(P.nomeItem(i)) + (i.sabores.length ? '<small>' + e(i.sabores.join(', ')) + '</small>' : '') + (i.adicionais && i.adicionais.length ? '<small>Com ' + e(i.adicionais.map(function (a) { return a.nome.toLowerCase(); }).join(', ')) + '</small>' : '') + '</li>'; }).join('') + '</ul>' + (p.entrega ? '<p class="fl-e">' + e(p.entrega.rua + ', ' + p.entrega.bairro) + '<small>' + e(P.pagar(p.entrega)) + '</small></p>' : '') + (p.obs ? '<p class="fl-o">' + e(p.obs) + '</p>' : '') + '<div class="fl-b"><b>' + P.reais(p.total) + '</b><button type="button" class="btn-sec" data-ver>Ver</button><button type="button" class="btn-pri" data-comeca>Começar</button></div></article>'; }).join('')
       : '<p class="fl-v">Nenhum pedido esperando.<small>Quando chegar, ele aparece aqui.</small></p>';
     if (m.dataset.h !== h) { m.innerHTML = h; m.dataset.h = h; } fl.document.body.classList.toggle('tem', !!l.length); fl.document.title = l.length ? '(' + l.length + ') Pedidos' : 'Pedidos';
     if (chegou) { fl.scrollTo(0, 0); m.classList.remove('chegou'); void m.offsetWidth; m.classList.add('chegou'); }
@@ -52,7 +52,7 @@
   });
   window.AVISOS = {
     flutuante: function () { flutuante(); },
-    novos: function (l) { flutuante(true); if (ligado) l.forEach(function (p) { lanca('Mesa ' + p.mesa + ' fez um pedido', p.itens.map(function (i) { return i.q + 'x ' + P.nomeItem(i); }).join(', ') + '\n' + P.reais(p.total) + ', ' + p.cliente, 'ped-' + p.id, p); }); },
+    novos: function (l) { flutuante(true); if (ligado) l.forEach(function (p) { lanca(p.entrega ? 'Pedido para entrega' : 'Mesa ' + p.mesa + ' fez um pedido', p.itens.map(function (i) { return i.q + 'x ' + P.nomeItem(i); }).join(', ') + '\n' + P.reais(p.total) + ', ' + p.cliente, 'ped-' + p.id, p); }); },
     // o aviso some sozinho quando alguém começa a montar o pedido
     limpar: function (l) { l.forEach(function (p) { if (p.status !== 'novo' && abertos[p.id]) { abertos[p.id].close(); delete abertos[p.id]; } }); }
   };

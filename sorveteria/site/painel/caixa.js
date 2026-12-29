@@ -120,19 +120,19 @@
         '<button type="button" class="cx-btn cx-saida" data-cx="saida"><span>−</span>Saída</button>' +
         '<button type="button" class="cx-btn cx-reforco" data-cx="reforco"><span>⇣</span>Reforço</button>' +
         '<button type="button" class="cx-btn cx-fechar" data-cx="fechar"><span>✓</span>Fechar</button></div>' +
-      (pend.length ? '<h3 class="cx-h">Pedidos das mesas para receber <small>' + pend.length + '</small></h3><ul class="cx-pend">' + pend.slice(0, 30).map(function (p) {
+      (pend.length ? '<h3 class="cx-h">Pedidos para receber <small>' + pend.length + '</small></h3><ul class="cx-pend">' + pend.slice(0, 30).map(function (p) {
         var v = (Number(p.total) || 0) + taxaNum(p.taxa);
-        return '<li><div><b>Mesa ' + esc(p.mesa) + ', ' + esc(p.cliente) + '</b><small>' + hora(p.criado_em) + ' · pedido ' + esc(p.numero) +
+        return '<li><div><b>' + esc(P.local(p)) + ', ' + esc(p.cliente) + '</b><small>' + hora(p.criado_em) + ' · pedido ' + esc(p.numero) +
           (p.total_parcial || !v ? ' · valor a combinar' : '') + '</small></div><button type="button" class="btn-sec" data-lancar="' + esc(p.id) + '">' +
           'Receber ' + reais(v) + '</button></li>';
       }).join('') + '</ul>' : '') +
       '<h3 class="cx-h">Movimentos de hoje <small>' + movs.length + '</small></h3>' +
-      (movs.length ? listaMovs(movs, true) : '<p class="vazio">Nada lançado ainda. Toque em <b>Venda</b> ou receba um pedido de mesa.</p>') +
+      (movs.length ? listaMovs(movs, true) : '<p class="vazio">Nada lançado ainda. Toque em <b>Venda</b> ou receba um pedido do site.</p>') +
       desenharHistorico();
   }
   function listaMovs(lista, apagavel) {
     return '<ul class="cx-movs">' + lista.map(function (m) {
-      var c = catDe(m), extra = c !== 'Venda' ? ' · ' + esc(c) : (m.pedido_id ? ' · mesa' : '');
+      var c = catDe(m), extra = c !== 'Venda' ? ' · ' + esc(c) : (m.pedido_id ? ' · pelo site' : '');
       return '<li class="' + (ehReforco(m) ? 'reforco' : m.tipo) + '"><span class="cx-hora">' + hora(m.criado_em) + '</span><div><b>' + esc(m.descricao) + '</b><small>' + esc(m.forma) + extra + '</small></div>' +
         '<span class="cx-valor">' + (m.tipo === 'entrada' ? '+ ' : '− ') + reais(m.valor) + '</span>' +
         (apagavel ? '<button type="button" class="cx-x" data-apagar-mov="' + esc(m.id) + '" aria-label="Apagar lançamento">✕</button>' : '') + '</li>';
@@ -253,7 +253,7 @@
       '<div class="cx-topo cx-res"><p class="cx-rot">Vendas</p><p class="cx-total">' + reais(s.vendas) + '</p>' +
       '<p class="cx-rot2">' + s.qtd + (s.qtd === 1 ? ' venda' : ' vendas') + (s.qtd ? ' · ticket médio ' + reais(s.vendas / s.qtd) : '') + '</p>' +
       '<div class="cx-formas"><div><span>Saídas</span><b>' + reais(s.saidas) + '</b></div><div><span>Sobrou</span><b class="' + (res < 0 ? 'neg' : '') + '">' + reais(res) + '</b></div>' +
-      '<div><span>Das mesas (' + s.siteQtd + ')</span><b>' + curto(s.site) + '</b></div></div></div>' +
+      '<div><span>Pelo site (' + s.siteQtd + ')</span><b>' + curto(s.site) + '</b></div></div></div>' +
       (periodo !== 'dia' || Object.keys(s.serie).length ? '<h3 class="cx-h">' + (periodo === 'dia' ? 'Vendas por hora' : periodo === 'mes' ? 'Vendas por dia' : 'Vendas por mês') +
         (periodo !== 'dia' ? ' <small>toque para abrir</small>' : '') + '</h3>' + barrasSerie(s) : '') +
       (formas.length ? '<h3 class="cx-h">Formas de pagamento</h3><ul class="cx-bars">' + formas.map(function (f) {
@@ -289,8 +289,8 @@
     if (tipo === 'pedido') {
       var p = extra, v = (Number(p.total) || 0) + taxaNum(p.taxa);
       t = 'Receber pedido #' + p.numero; ok = 'Receber';
-      c = '<p class="dica">Mesa ' + esc(p.mesa) + ', ' + esc(p.cliente) + ': ' + (p.itens || []).map(function (i) { return esc(i.q + 'x ' + i.nome); }).join(', ') + '</p>' +
-        campoValor(p.total_parcial || !v ? 'Valor cobrado (tinha item a combinar)' : 'Valor cobrado', v || null) + seg('forma', FORMAS, 'Dinheiro');
+      c = '<p class="dica">' + esc(P.local(p)) + ', ' + esc(p.cliente) + ': ' + (p.itens || []).map(function (i) { return esc(i.q + 'x ' + i.nome); }).join(', ') + '</p>' +
+        campoValor(p.total_parcial || !v ? 'Valor cobrado (tinha item a combinar)' : 'Valor cobrado', v || null) + (p.entrega && p.entrega.taxa == null ? '<p class="dica">A taxa de entrega ainda não está nesse valor.</p>' : '') + seg('forma', FORMAS, p.entrega ? p.entrega.forma : 'Dinheiro');
     }
     if (tipo === 'fechar') {
       var r = contas(); t = 'Fechar caixa'; ok = 'Fechar caixa';
@@ -322,7 +322,7 @@
     else if (tipo === 'fechar') pr = fecharCaixa(v, f.obs.value.trim());
     else if (tipo === 'reforco') pr = lancar({ tipo: 'entrada', categoria: 'Reforço', forma: 'Dinheiro', descricao: 'Reforço de troco', valor: v, pedido_id: null });
     else {
-      var desc = tipo === 'pedido' ? 'Pedido ' + acao.extra.numero + ', mesa ' + acao.extra.mesa + ', ' + acao.extra.cliente : (f.descricao.value.trim() || (tipo === 'venda' ? 'Venda no balcão' : f.categoria.value));
+      var desc = tipo === 'pedido' ? 'Pedido ' + acao.extra.numero + ', ' + P.local(acao.extra).toLowerCase() + ', ' + acao.extra.cliente : (f.descricao.value.trim() || (tipo === 'venda' ? 'Venda no balcão' : f.categoria.value));
       pr = lancar({ tipo: tipo === 'saida' ? 'saida' : 'entrada', categoria: tipo === 'saida' ? f.categoria.value : null, forma: f.forma.value, descricao: desc.slice(0, 120), valor: v, pedido_id: tipo === 'pedido' ? acao.extra.id : null });
     }
     var btn = $('#jc-ok'), txt = btn.textContent; btn.disabled = true; btn.textContent = 'Salvando…';

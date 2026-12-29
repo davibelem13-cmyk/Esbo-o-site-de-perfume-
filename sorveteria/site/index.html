@@ -50,8 +50,8 @@
 <section class="passos" aria-labelledby="passos-tit">
   <h2 id="passos-tit">Sem fila, sem espera em pé</h2>
   <ol>
-    <li><b>Peça daqui</b><span>Escolha e mande o pedido sem sair da mesa.</span></li>
-    <li><b>Espere sentado</b><span>O celular avisa quando ficar pronto.</span></li>
+    <li><b id="passo1-t">Peça daqui</b><span id="passo1">Escolha e mande o pedido sem sair da mesa.</span></li>
+    <li><b id="passo2-t">Espere sentado</b><span id="passo2">O celular avisa quando ficar pronto.</span></li>
     <li><b id="passo3-t"></b><span id="passo3"></span></li>
   </ol>
 </section>
@@ -90,14 +90,25 @@
 <section class="folha" id="f-pedido" role="dialog" aria-modal="true" aria-labelledby="ped-tit" hidden>
   <div class="folha-cab"><h2 id="ped-tit">Seu pedido</h2><button type="button" class="x" data-fecha aria-label="Fechar">✕</button></div>
   <ul class="itens" id="itens"></ul>
-  <p class="soma"><span>Total</span><b id="soma"></b></p>
+  <p class="soma taxa" id="linha-taxa" hidden><span>Taxa de entrega</span><b id="taxa"></b></p>
+  <p class="soma"><span id="soma-t">Total</span><b id="soma"></b></p>
   <form id="form" novalidate>
     <div id="com-mesa">
       <label>Seu nome<input name="nome" maxlength="40" autocomplete="given-name" placeholder="Pra gente te chamar"></label>
+      <div id="com-entrega" hidden>
+        <label>Seu WhatsApp<input name="telefone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="(87) 90000-0000"></label>
+        <label>Rua e número<input name="rua" maxlength="120" autocomplete="address-line1" placeholder="Ex.: Rua do Sol, 120"></label>
+        <label>Bairro<input name="bairro" maxlength="60" autocomplete="address-level3"></label>
+        <label>Ponto de referência (se tiver)<input name="referencia" maxlength="120" placeholder="Ex.: portão azul, perto da praça"></label>
+        <fieldset class="formas"><legend>Como vai pagar na entrega?</legend><div>
+          <label><input type="radio" name="forma" value="Pix"><span>Pix</span></label><label><input type="radio" name="forma" value="Dinheiro"><span>Dinheiro</span></label><label><input type="radio" name="forma" value="Cartão"><span>Cartão</span></label></div></fieldset>
+        <label id="campo-troco" hidden>Troco para quanto?<input name="troco" inputmode="decimal" maxlength="8" placeholder="Deixe vazio se não precisar"></label>
+      </div>
       <label>Quer avisar alguma coisa?<input name="obs" maxlength="200" placeholder="Ex.: sem castanha, sou alérgico"></label>
       <p class="erro" id="erro" role="alert"></p>
       <button class="btn btn-vermelho largo" id="enviar" type="submit">Pedir</button>
       <p class="nota" id="nota-paga"></p>
+      <p class="nota" id="nota-loja" hidden>Está na loja? Aponte a câmera para o QR Code da mesa.</p>
     </div>
     <div id="sem-mesa" class="sem-mesa">
       <h3>Falta dizer a mesa</h3>

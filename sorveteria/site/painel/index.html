@@ -29,6 +29,7 @@
       <button type="button" data-aba="caixa">Caixa</button>
       <button type="button" data-aba="cardapio">Cardápio</button>
       <button type="button" data-aba="mesas">Mesas</button>
+      <button type="button" data-aba="entrega">Entrega</button>
     </nav>
     <button type="button" class="sair" id="sair">Sair</button>
   </header>
@@ -61,6 +62,20 @@
   <section id="aba-mesas" class="aba" hidden>
     <div class="card-topo"><p>Cada mesa tem o seu QR Code. Quem lê já entra no cardápio com a mesa certa.</p><div class="ped-ops"><button type="button" class="btn-sec" id="mesa-mais">Adicionar mesa</button><button type="button" class="btn-pri" id="mesa-print">Imprimir as placas</button></div></div>
     <div class="mesas" id="mesas"></div>
+  </section>
+
+  <section id="aba-entrega" class="aba" hidden>
+    <form class="ent-caixa" id="form-entrega" novalidate>
+      <h2>Entrega em casa</h2>
+      <p class="sub">Quem abre o link abaixo pede com endereço, e o pedido cai aqui junto com os das mesas.</p>
+      <div id="ent-chave"></div>
+      <label>Taxa de entrega<span class="preco-campo"><i>R$</i><input name="taxa" inputmode="decimal" maxlength="7" placeholder="A combinar"></span></label>
+      <p class="sub">Vazio mostra “a combinar”. Com 0, mostra “grátis”.</p>
+      <p class="erro" id="ent-erro" role="alert"></p>
+      <button type="submit" class="btn-pri" id="ent-ok">Salvar taxa</button>
+      <h3>Link para divulgar</h3>
+      <div class="copia"><code id="ent-link"></code><button type="button" class="btn-sec" id="ent-copiar">Copiar link</button></div>
+    </form>
   </section>
 </section>
 

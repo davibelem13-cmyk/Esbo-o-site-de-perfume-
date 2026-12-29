@@ -24,7 +24,21 @@
 
   // ---------- mesa: o QR abre /m/codigo ----------
   var naUrl = (/^\/m\/([a-z0-9]{6,12})\/?$/i.exec(location.pathname) || [])[1];
+  // entrega: o link /entrega, ou o endereço do site sem mesa nenhuma
+  var urlEntrega = /^\/entrega\/?$/i.test(location.pathname), loja = null, entrega = false;
+  function taxaDaLoja() { return entrega && loja.taxa != null ? Number(loja.taxa) : 0; }
+  function acharLoja() { return pega('sorv_loja?select=entrega,taxa').then(function (l) { loja = l[0] || null; }).catch(function () {}); }
+  function modo() {
+    entrega = !mesa && !!(loja && loja.entrega);
+    if (urlEntrega && loja && !loja.entrega) aviso('A entrega está parada agora. Dá para pedir na loja.');
+    if (!entrega) return;
+    $('#topo-mesa').textContent = 'Entrega'; $('#topo-mesa').hidden = false; $('#passos-tit').textContent = 'O sorvete vai até você';
+    $('#passo1').textContent = 'Escolha e mande o pedido com o seu endereço.'; $('#passo2-t').textContent = 'Acompanhe por aqui'; $('#passo2').textContent = 'O celular avisa quando sair para entrega.';
+    $('#passo3-t').textContent = 'Receba em casa'; $('#passo3').textContent = 'Pague na entrega: Pix, dinheiro ou cartão.'; $('#nota-paga').textContent = 'Você paga quando receber.'; $('#nota-loja').hidden = false;
+    var u = ler('entrega', {}); ['telefone', 'rua', 'bairro', 'referencia'].forEach(function (k) { if (!form[k].value) form[k].value = u[k] || ''; });
+  }
   function acharMesa() {
+    if (urlEntrega) { gravar('mesa', null); return Promise.resolve(); }
     var g = ler('mesa', null), cod = naUrl || (g && Date.now() - g.em < 4 * 36e5 ? g.codigo : null);
     if (!cod) return Promise.resolve();
     return rpc('sorv_mesa', { cod: cod }).then(function (n) {
@@ -257,7 +271,9 @@
         (l.sabores.length ? '<small>' + esc(l.sabores.map(function (s) { return sab(s).nome; }).join(', ')) + '</small>' : '') + (l.extras.length ? '<small>Com ' + esc(l.extras.map(function (x) { return minusc(adi(x).nome); }).join(', ')) + '</small>' : '') + '<small>' + reais((p.preco + soma(l.extras)) * l.q) + '</small></div>' +
         '<div class="passo"><button type="button" data-l="' + i + '" data-d="-1" aria-label="Tirar um">−</button><span>' + l.q + '</span><button type="button" data-l="' + i + '" data-d="1" aria-label="Pôr mais um">+</button></div></li>';
     }).join('');
-    $('#soma').textContent = reais(total()); $('#com-mesa').hidden = !mesa; $('#sem-mesa').hidden = !!mesa;
+    var tx = taxaDaLoja(); $('#soma').textContent = reais(total() + tx); $('#com-mesa').hidden = !mesa && !entrega; $('#sem-mesa').hidden = !!mesa || entrega; $('#com-entrega').hidden = !entrega;
+    $('#linha-taxa').hidden = !entrega; $('#taxa').textContent = entrega && loja.taxa == null ? 'a combinar' : tx ? reais(tx) : 'grátis'; $('#soma-t').textContent = entrega && loja.taxa == null ? 'Total sem a taxa' : 'Total';
+    if (entrega) $('#enviar').textContent = 'Pedir para entrega';
     if (mesa) $('#enviar').textContent = 'Pedir para a mesa ' + mesa.numero;
   }
   $('#itens').addEventListener('click', function (e) { var b = e.target.closest('[data-l]'); if (!b) return; var l = sacola[+b.dataset.l]; por(l.id, +b.dataset.d, l.sabores, l.extras); });
@@ -272,17 +288,31 @@
 
   // ---------- pedir ----------
   var form = $('#form'); form.nome.value = ler('nome', '');
-  var ERROS = { mesa: 'Este QR Code não vale mais. Leia de novo o da mesa.', nome: 'Escreva seu nome, pra gente te chamar.', indisponivel: 'Algo do pedido acabou de sair do cardápio. Já atualizamos, confira e peça de novo.', muitos: 'Muitos pedidos ao mesmo tempo. Espere um minutinho e tente de novo.', sabores: 'Falta escolher o sabor de um item.' };
+  var ERROS = { mesa: 'Este QR Code não vale mais. Leia de novo o da mesa.', nome: 'Escreva seu nome, pra gente te chamar.', indisponivel: 'Algo do pedido acabou de sair do cardápio. Já atualizamos, confira e peça de novo.', muitos: 'Muitos pedidos ao mesmo tempo. Espere um minutinho e tente de novo.', sabores: 'Falta escolher o sabor de um item.',
+    telefone: 'Escreva o WhatsApp com DDD. Ex.: 87 90000-0000.', rua: 'Escreva a rua e o número.', bairro: 'Escreva o bairro.', endereco: 'Confira a rua, o número e o bairro.', forma: 'Escolha como vai pagar.', troco: 'O troco precisa ser para um valor maior que o total.', 'sem-entrega': 'A entrega parou agora há pouco. Dá para pedir na loja.' };
+  document.querySelectorAll('[name=forma]').forEach(function (r) { r.addEventListener('change', function () { $('#campo-troco').hidden = form.forma.value !== 'Dinheiro'; }); });
+  // confere o endereço e devolve o que vai para a loja, ou o campo que falta
+  function dadosEntrega() {
+    var d = { telefone: form.telefone.value.replace(/\D/g, ''), rua: form.rua.value.trim(), bairro: form.bairro.value.trim(), referencia: form.referencia.value.trim(), forma: form.forma.value };
+    if (/^55\d{10,11}$/.test(d.telefone)) d.telefone = d.telefone.slice(2);
+    var falta = !/^\d{10,11}$/.test(d.telefone) ? 'telefone' : !d.rua ? 'rua' : !d.bairro ? 'bairro' : !d.forma ? 'forma' : null;
+    var tr = form.troco.value.replace(/[^\d,.]/g, ''), v = Number(tr.indexOf(',') >= 0 ? tr.replace(/\./g, '').replace(',', '.') : tr);
+    if (!falta && d.forma === 'Dinheiro' && tr) { if (!isFinite(v) || v < total() + taxaDaLoja()) falta = 'troco'; else d.troco = String(Math.round(v * 100) / 100); }
+    return { falta: falta, d: d };
+  }
   form.addEventListener('submit', function (e) {
-    e.preventDefault(); if (!mesa || $('#enviar').disabled) return;
+    e.preventDefault(); if (!mesa && !entrega || $('#enviar').disabled) return;
     var nome = form.nome.value.trim(), er = $('#erro'); er.textContent = '';
     if (!nome) { er.textContent = ERROS.nome; form.nome.focus(); return; }
-    gravar('nome', nome); var b = $('#enviar'), txt = b.textContent; b.disabled = true; b.textContent = 'Mandando pro caixa…';
-    rpc('sorv_pedir', { p: { mesa: mesa.codigo, cliente: nome, obs: form.obs.value.trim(), itens: sacola } }).then(function (r) {
-      gravar('pedido', { id: r.id, token: r.token, em: Date.now() }); sacola = []; form.obs.value = ''; mudou(); fecha(); mostra({ status: 'novo', numero: r.numero, mesa: r.mesa, total: r.total }); abre('#f-acomp'); vigia();
+    var en = entrega ? dadosEntrega() : null, corpo = { cliente: nome, obs: form.obs.value.trim(), itens: sacola };
+    if (en && en.falta) { er.textContent = ERROS[en.falta]; (en.falta === 'forma' ? form.forma[0] : form[en.falta]).focus(); return; }
+    if (en) { corpo.entrega = en.d; gravar('entrega', { telefone: form.telefone.value.trim(), rua: en.d.rua, bairro: en.d.bairro, referencia: en.d.referencia }); } else corpo.mesa = mesa.codigo;
+    gravar('nome', nome); var b = $('#enviar'), txt = b.textContent; b.disabled = true; b.textContent = en ? 'Mandando pra loja…' : 'Mandando pro caixa…';
+    rpc('sorv_pedir', { p: corpo }).then(function (r) {
+      gravar('pedido', { id: r.id, token: r.token, em: Date.now() }); sacola = []; form.obs.value = ''; mudou(); fecha(); mostra({ status: 'novo', numero: r.numero, mesa: r.mesa, total: r.total, entrega: r.entrega }); abre('#f-acomp'); vigia();
     }).catch(function (x) {
       var m = x && x.message; er.textContent = ERROS[m] || 'Não deu para mandar. Confira a internet e tente de novo.';
-      if (m === 'indisponivel') carregar();
+      if (m === 'indisponivel') carregar(); if (m === 'sem-entrega') acharLoja();
     }).then(function () { b.disabled = false; b.textContent = txt; });
   });
 
@@ -293,9 +323,13 @@
     pronto: CAIXA ? ['Pronto! Corre pro caixa', 'Diga o número do pedido, pague e pegue o seu antes que derreta.', 3] : ['Pronto! Já vai aí', 'Estamos levando até a sua mesa.', 3],
     entregue: ['Bom sorvete!', 'Se bater vontade de mais, é só pedir de novo.', 3], cancelado: ['Pedido cancelado', 'Passe no caixa para saber o que houve.', 0]
   };
+  var FASE_ENTREGA = {
+    novo: ['Pedido na loja', 'Já chegou. A gente avisa por aqui quando sair para entrega.', 1], preparando: ['Estamos montando', 'Seu pedido está saindo do freezer agora.', 2],
+    pronto: ['Saiu para entrega', 'Fique de olho no portão e deixe o pagamento à mão.', 3], entregue: FASE.entregue, cancelado: ['Pedido cancelado', 'A loja não conseguiu atender este pedido.', 0]
+  };
   function mostra(p) {
-    var f = FASE[p.status], b = $('#barra-status'); if (!f) return;
-    $('#f-acomp').dataset.s = p.status; $('#ac-num').textContent = p.numero; $('#ac-mesa').textContent = 'Mesa ' + p.mesa; $('#ac-tit').textContent = f[0]; $('#ac-txt').textContent = f[1];
+    var f = (p.entrega ? FASE_ENTREGA : FASE)[p.status], b = $('#barra-status'); if (!f) return;
+    $('#f-acomp').dataset.s = p.status; $('#ac-num').textContent = p.numero; $('#ac-mesa').textContent = p.entrega ? 'Entrega' : 'Mesa ' + p.mesa; $('#ac-tit').textContent = f[0]; $('#ac-txt').textContent = f[1];
     $('#ac-total').textContent = p.status === 'cancelado' ? '' : 'Total ' + reais(p.total);
     [].forEach.call($('#ac-bolas').children, function (x, i) { x.className = i < f[2] ? 'cheia' + (i === f[2] - 1 && p.status !== 'entregue' ? ' agora' : '') : ''; });
     var vivo = p.status !== 'entregue' && p.status !== 'cancelado'; b.hidden = !vivo; b.className = 'barra acompanha' + (p.status === 'pronto' ? ' pronto' : ''); b.textContent = 'Pedido ' + p.numero + ': ' + f[0].toLowerCase();
@@ -322,5 +356,5 @@
   var rever = /[?&]abertura\b/.test(location.search);
   var passou = Date.now() - ler('viu', 0), viu = passou >= 0 && passou < (C.apresentacaoHoras || 0) * 36e5;
   window.VITRINE.iniciar(!rever && (viu || !!g) || /^#(?!inicio$)./.test(location.hash), function () { gravar('viu', Date.now()); });
-  carregar(); acharMesa(); if (g) { olha(); vigia(); }
+  carregar(); Promise.all([acharMesa(), acharLoja()]).then(modo); if (g) { olha(); vigia(); }
 })();

@@ -306,15 +306,15 @@ def camera(o,f,fmt):
     x,y,z,az,el,lc,lp=[float(c(f)) for c in ci]; d=o.data; dist=30; az,el=math.radians(az),math.radians(el)
     d.sensor_fit='HORIZONTAL' if fmt=='cel' else 'VERTICAL'; d.sensor_width=36; d.sensor_height=36; d.lens=36*dist/(lc if fmt=="cel" else lp*1.13)
     d.shift_x=0 if fmt=="cel" else -.145*16/9; d.shift_y=-.2 if fmt=='cel' else 0
-    d.dof.use_dof=True; d.dof.focus_distance=dist-2; d.dof.aperture_fstop=d.lens*1e-3/(2*.55)
+    d.dof.use_dof=True; d.dof.focus_distance=dist-2; d.dof.aperture_fstop=d.lens*1e-3/(2*.17)
     A=Vector((x,y,z)); o.location=A+dist*Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); o.rotation_euler=(A-o.location).to_track_quat('-Z','Y').to_euler()
 
 def monta(fmt,am,esc):
     global MN,MA,MA2,MS,MS2,MC,MV,MF,CORTE
     CORTE=[np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tex','david',f'p_corte{i}.npy')) for i in range(4)]
     bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; r=s.render; r.engine='CYCLES'; c=s.cycles; c.device='CPU'; c.samples=am; c.use_adaptive_sampling=True; c.adaptive_threshold=.06; c.use_denoising=True; c.use_light_tree=False
-    c.denoising_quality='FAST'; c.denoising_prefilter='FAST'; c.max_bounces=4; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=1; c.caustics_reflective=False; c.caustics_refractive=False; r.use_persistent_data=True
-    r.resolution_x,r.resolution_y=(810,1665) if fmt=='cel' else (1760,990); r.resolution_percentage=esc; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=15
+    c.denoising_quality='HIGH'; c.denoising_prefilter='ACCURATE'; c.max_bounces=4; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=1; c.caustics_reflective=False; c.caustics_refractive=False; r.use_persistent_data=True
+    r.resolution_x,r.resolution_y=(1080,2220) if fmt=='cel' else (2240,1260); r.resolution_percentage=esc; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=15
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.look='None'
     W=bpy.data.worlds.new('w'); s.world=W; W.use_nodes=True; b=W.node_tree.nodes['Background']; b.inputs[0].default_value=(1,.93,.9,1); b.inputs[1].default_value=.09
     MN,MA,MS,MC,MV=m_nori(),m_arroz(),m_salmao(),m_creme(),m_verde(); MS2=m_salmao(4.6,(.61,.17,.05)); MF=[m_foto('corte%d'%i,'p_corte%d.png'%i,.34,.3,.14,.4,1.07,.98,.6) for i in range(4)]; MA2=No('miolo','#efe7d8',.6,.2,.2,0).m

@@ -4,7 +4,7 @@ Site de uma página: abertura (o selo da logo vira a travessa), preparo em tela 
 
 - `site/config.js`: WhatsApp, pratos, preços, combos, etapas do preparo e pontos da travessa. É o único arquivo que a casa precisa trocar.
 - `fonte/imagens.py`: gera as imagens do site a partir das fotos do esboço (`/mnt/project-files/seu-miague`), alinhando a esteira de bambu.
-- Ao trocar uma imagem, mude o nome da pasta (`video-5` para `video-6`), porque o navegador guarda por 1 ano.
+- Ao trocar uma imagem, mude o nome da pasta (`video-6` para `video-7`), porque o navegador guarda por 1 ano.
 
 Provisório: WhatsApp, descrições e modo de preparo dos pratos, preços (vindos da página pública da casa no pede.ai) e `noindex`.
 Letras: Potta One e Zen Kaku Gothic New (licença OFL).
@@ -19,17 +19,18 @@ Letras: Potta One e Zen Kaku Gothic New (licença OFL).
 
 ## Efeitos e velocidade
 - Os efeitos tocam sempre, mesmo com as animações do Windows desligadas (pedido do David). Quem quer menos movimento usa "Diminuir os efeitos do site", no rodapé.
-- As pastas letras, pratos-1, video-5 e produtos-1 ficam guardadas por 1 ano no aparelho: ao trocar uma imagem, mude o nome da pasta.
+- As pastas letras, pratos-1, video-6 e produtos-1 ficam guardadas por 1 ano no aparelho: ao trocar uma imagem, mude o nome da pasta.
 
 ## Filme do preparo
 - Feito no Blender por código: `fonte/filme/foto9.py` (usa `pecas.py`), câmera perto da comida. Uma tomada só: alga, arroz, recheio, esteira enrolando, corte e prato. As texturas em `fonte/filme/tex` são fotos geradas no ElevenLabs (424 créditos no total) e, em `tex/david`, as 9 fotos que o David mandou em 28/12. A foto do corte é a face das peças. `prep9.py` prepara as fotos e `faz9.py` monta o `foto9.py` a partir do `perto.py`, que é a versão de 27/12. `preparo3d.py` é a versão anterior, com a câmera longe.
 - Bloom, contraste e vinheta entram depois do desenho, em `acaba.py`; `poe.py` aplica e grava os WebP.
-- Shader ao vivo em `site/luz.js` (WebGL): mistura quadros vizinhos, raios de luz, uma luz que passeia sozinha pela comida e segue o mouse no computador. Tocar ou clicar não faz efeito (o David mandou tirar em 27/12). Sem WebGL, ou com "Diminuir os efeitos", o app.js desenha o quadro puro. Em aparelho lento, a tela do shader diminui e depois a luz só anda junto com a rolagem.
-- 160 quadros em WebP por formato: `site/assets/video-5/cel` (810x1665) e `pc` (1760x990). A rolagem escolhe o quadro; só os vizinhos ficam abertos na memória.
+- Shader ao vivo em `site/luz.js` (WebGL): mistura quadros vizinhos, raios de luz, uma luz que passeia sozinha pela comida e segue o mouse no computador. Tocar ou clicar não faz efeito (o David mandou tirar em 27/12). Sem WebGL, ou com "Diminuir os efeitos", o app.js desenha o quadro puro. Em aparelho lento, a luz só anda junto com a rolagem e a tela do shader diminui enquanto rola; quando para, volta à nitidez total.
+- 160 quadros em WebP por formato: `site/assets/video-6/cel` (1080x2220) e `pc` (2240x1260). A rolagem escolhe o quadro; só os vizinhos ficam abertos na memória.
 - Os quadros só baixam no primeiro toque ou rolagem. Baixar junto com a abertura derruba a nota do celular de 100 para 75.
 - Etapas (quadro em que cada uma começa) em `config.js`, `preparo`. Altura da rolagem: `.preparo` em estilo.css.
-- Desenhar de novo: `final9.sh` (3 amostras; quadro que já existe é pulado; cerca de 1 hora em 4 núcleos).
-- Ao trocar os quadros, criar uma pasta nova (`video-6`), mudar o endereço em app.js e a lista do vercel.json.
+- Desenhar de novo: `final10.sh` (3 amostras; quadro que já existe é pulado; cerca de 1 hora em 4 núcleos).
+- Ao trocar os quadros, criar uma pasta nova (`video-7`), mudar o endereço em app.js e a lista do vercel.json.
+- Em 28/12 o David pediu mais nitidez: quadros maiores, desfoque de lente bem menor (`2*.17` em `foto9.py`) e `nitidez=60` em `acaba.py`. A versão antes disso (`video-5`) está no commit c269e22.
 - O filme de 27/12 (`video-4`, texturas do ElevenLabs) está no commit 3d2b789.
 - O primeiro filme do Blender (`video-3`, câmera longe) está no commit b547481. O vídeo feito com IA e sem mãos (`video-2`), está no commit 7a67445. O primeiro, com mãos, no b4638ab.
 

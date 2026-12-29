@@ -33,7 +33,7 @@ window.CASA={
     {prato:'3',x:43,y:22.5,dica:'Empanado e quente'},
     {prato:'7',x:78,y:61,dica:'Salmão por fora'}
   ],
-  /* etapas do filme do preparo (assets/video-5, 160 quadros): de = quadro em que a etapa começa, ver = quadro para onde o botão leva */
+  /* etapas do filme do preparo (assets/video-6, 160 quadros): de = quadro em que a etapa começa, ver = quadro para onde o botão leva */
   preparo:{quadros:160,cap:[
     {t:'A alga',p:'Uma folha de alga na esteira de bambu.',de:0,ver:13},
     {t:'O arroz',p:'O arroz cobre a alga, soltinho.',de:14,ver:42},

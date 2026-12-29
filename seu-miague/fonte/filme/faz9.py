@@ -89,3 +89,8 @@ open('foto9.py','w').write(s)
 s=open('foto9.py').read()
 r("c.use_denoising=True\n","c.use_denoising=True; c.use_light_tree=False\n")
 open('foto9.py','w').write(s)
+# 28/12, mais nitido: quadros maiores, bem menos desfoque de lente
+s=open('foto9.py').read()
+r("(810,1665) if fmt=='cel' else (1760,990)","(1080,2220) if fmt=='cel' else (2240,1260)"); r("(2*.55)","(2*.17)")
+r("c.denoising_quality='FAST'; c.denoising_prefilter='FAST'","c.denoising_quality='HIGH'; c.denoising_prefilter='ACCURATE'")
+open('foto9.py','w').write(s)

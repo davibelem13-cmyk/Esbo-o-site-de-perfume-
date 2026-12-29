@@ -2,8 +2,10 @@
 import numpy as np
 from PIL import Image,ImageFilter
 _v={}
-def acaba(i,bloom=.24):
-    i=i.convert('RGB'); w,h=i.size; a=np.asarray(i,'f4')/255
+def acaba(i,bloom=.24,nitidez=0):
+    i=i.convert('RGB')
+    if nitidez: i=i.filter(ImageFilter.UnsharpMask(1.1,nitidez,2)).filter(ImageFilter.UnsharpMask(6,int(nitidez*.22),2))   # detalhe fino e depois volume
+    w,h=i.size; a=np.asarray(i,'f4')/255
     # bloom: so o que passa do limite, borrado em tres tamanhos e somado em tela
     l=a.max(2,keepdims=True); m=a.min(2,keepdims=True); claro=np.clip((.6*l+.4*m-.62)/.38,0,1)*a
     p=Image.fromarray(np.uint8(claro*255)).resize((w//4,h//4),Image.BOX); g=0; k=min(w,h)/4/100

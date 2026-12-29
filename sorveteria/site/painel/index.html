@@ -47,9 +47,8 @@
   <section id="aba-caixa" class="aba" hidden><div id="caixa"><p class="vazio">Carregando o caixa…</p></div></section>
 
   <section id="aba-cardapio" class="aba" hidden>
-    <div class="card-topo"><input id="busca" type="search" placeholder="Procurar no cardápio" aria-label="Procurar no cardápio"><button type="button" class="btn-pri" id="nova">Adicionar produto</button></div>
-    <section class="grupo"><h2>Sabores de sorvete</h2><p class="sub">Acabou um sabor? Toque nele e ele some do cardápio na hora.</p><div class="sab" id="sab"></div></section>
-    <section class="grupo"><h2>Adicionais</h2><p class="sub">Aparecem antes de o item entrar no pedido. Toque no nome para mudar o preço.</p><div id="adic"></div><button type="button" class="btn-sec" id="adic-novo">Novo adicional</button></section>
+    <div class="card-topo"><input id="busca" type="search" placeholder="Procurar no cardápio" aria-label="Procurar no cardápio"><button type="button" class="btn-sec" id="adic-novo">Novo adicional</button><button type="button" class="btn-pri" id="nova">Adicionar produto</button></div>
+    <div class="filtros"><div class="tipos" id="tipos" role="group" aria-label="Tipo de item"></div><div class="estado" id="estado" role="group" aria-label="Mostrar"></div></div>
     <div id="lista"><p class="vazio">Carregando…</p></div>
   </section>
 

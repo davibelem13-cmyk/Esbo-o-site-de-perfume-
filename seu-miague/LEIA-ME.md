@@ -1,6 +1,6 @@
 # Seu Miague, restaurante e sushi bar
 
-Site de uma página: filme do preparo que toca sozinho em tela cheia, abertura (o selo da logo vira a travessa), cardápio, combos e pedido pelo WhatsApp.
+Site de uma página: abertura (o selo da logo vira a travessa), preparo em tela cheia com o filme tocando sozinho, cardápio, combos e pedido pelo WhatsApp.
 
 - `site/config.js`: WhatsApp, pratos, preços, combos, etapas do preparo e pontos da travessa. É o único arquivo que a casa precisa trocar.
 - `fonte/imagens.py`: gera as imagens do site a partir das fotos do esboço (`/mnt/project-files/seu-miague`), alinhando a esteira de bambu.
@@ -34,8 +34,8 @@ Letras: Potta One e Zen Kaku Gothic New (licença OFL).
 - O filme de 27/12 (`video-4`, texturas do ElevenLabs) está no commit 3d2b789.
 - O primeiro filme do Blender (`video-3`, câmera longe) está no commit b547481. O vídeo feito com IA e sem mãos (`video-2`), está no commit 7a67445. O primeiro, com mãos, no b4638ab.
 
-## Filme na abertura (29/12/2026, pedido do David)
-- O filme toca sozinho (8 s) ao abrir o site e se desfaz mostrando a página. Lógica em `site/abertura.js`; nomes das etapas em `config.js` (`preparo.cap`, em segundos). "Ver o preparo" e o menu "Preparo" tocam de novo.
-- Não toca com "Diminuir os efeitos", economia de dados ou link direto para uma parte (`#cardapio`). Se o aparelho recusar ou a internet travar, o site aparece sozinho.
-- Vídeos em `site/assets/abertura-1`: `cel` e `pc`, mais `-leve` para internet fraca. Feitos por `fonte/filme/abre_video.py` (raios de luz já dentro do vídeo) e ffmpeg: H.264 crf 27 no celular, 26 no computador.
-- A versão em que a rolagem passava o filme (e o shader `luz.js`) está no commit ef4ae8e.
+## Filme toca sozinho no meio da página (29/12/2026, pedido do David)
+- O filme fica na seção `#preparo`, logo depois da abertura. Começa sozinho quando metade da seção aparece, pausa se a pessoa sai, para no prato pronto e mostra "Ver de novo". Lógica em `app.js`; etapas em `config.js` (`preparo.cap`, em segundos).
+- Só baixa no primeiro toque ou rolagem, para a abertura ficar leve. Com "Diminuir os efeitos", ou se o aparelho recusar, aparece o botão "Ver o vídeo".
+- Vídeos em `site/assets/abertura-1`: `cel` e `pc`, mais `-leve` para internet fraca. Feitos por `fonte/filme/abre_video.py` (raios de luz já dentro do vídeo) e ffmpeg.
+- Outras versões: ef4ae8e (a rolagem passa o filme, com shader) e 5efc29a (filme como abertura do site; o David não quis).

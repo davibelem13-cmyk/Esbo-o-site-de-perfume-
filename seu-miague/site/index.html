@@ -17,18 +17,9 @@
 <link rel="preload" href="assets/letras/potta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/marca/nome-p.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width:799px)">
 <link rel="preload" href="assets/marca/selo.webp" as="image" type="image/webp">
-<link rel="preload" href="assets/abertura-1/cel.webp" as="image" type="image/webp" fetchpriority="high" media="(max-aspect-ratio:0.9999/1)">
-<link rel="preload" href="assets/abertura-1/pc.webp" as="image" type="image/webp" fetchpriority="high" media="(min-aspect-ratio:1/1)">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<section class="filme" id="abertura" aria-label="O preparo do sushi, em vídeo" hidden>
-  <video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
-  <img class="filme-logo" src="assets/marca/nome-p.webp" alt="Seu Miague, restaurante e sushi bar" width="900" height="259">
-  <div class="filme-pe"><h2></h2><div class="filme-passos" id="a-passos" aria-hidden="true"></div><button type="button" class="botao preto" id="a-pula">Pular vídeo</button></div>
-</section>
-<script src="config.js"></script>
-<script src="abertura.js"></script>
 <a class="pular" href="#cardapio">Ir para o cardápio</a>
 <header class="topo" id="topo">
   <a class="logo" href="#inicio" aria-label="Seu Miague, início"><img src="assets/marca/selo-p.webp" alt="" width="60" height="61"><img src="assets/marca/nome-p.webp" alt="" width="153" height="44"></a>
@@ -45,6 +36,19 @@
   <div class="fala">
     <h1>Puxe uma cadeira. <span>O balcão é seu.</span></h1>
     <div class="acoes"><a class="botao preto" href="#preparo">Ver o preparo</a><a class="botao branco" href="#cardapio">Cardápio</a></div>
+  </div>
+</section>
+
+<section class="preparo" id="preparo" aria-label="O preparo do sushi">
+  <div class="tela" id="tela">
+    <video id="filme" muted playsinline preload="none" disablepictureinpicture tabindex="-1" aria-label="O sushi se monta sozinho, da folha de alga até o prato"></video>
+    <div class="conta">
+      <h2 id="p-t">A alga</h2>
+      <p id="p-p"></p>
+      <div class="passos" id="passos" role="group" aria-label="Etapas do preparo"></div>
+      <a class="botao preto" href="#cardapio" id="p-ir">Pular para o cardápio</a>
+    </div>
+    <button type="button" class="desce" id="denovo" hidden>Ver de novo</button>
   </div>
 </section>
 
@@ -113,6 +117,7 @@
       <p class="enviado" id="enviado" hidden>O pedido abriu no WhatsApp. Falta apertar enviar por lá. <button type="button" id="limpar">Esvaziar o pedido</button></p></div>
   </form>
 </dialog>
+<script src="config.js"></script>
 <script src="produtos.js"></script>
 <script src="app.js"></script>
 </body>

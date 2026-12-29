@@ -41,11 +41,35 @@ function mostra(i){vez=i;const q=C.pontos[i],p=TUDO[q.prato];[...cx.querySelecto
   // fica ao lado do ponto e nunca sai da tela
   const min=12-r.left,max=document.documentElement.clientWidth-12-r.left-lw;etq.style.left=Math.max(min,Math.min(max,x-lw*.3))+'px';etq.style.top=(y-lh-26)+'px'}
 C.pontos.forEach((q,i)=>cx.append(el('button',{type:'button',className:'ponto',ariaLabel:TUDO[q.prato].nome+', '+q.dica,style:{left:q.x+'%',top:q.y+'%','--i':i},onclick:()=>{mexeu=true;mostra(i)}},el('i'))));
-let abreVista=true;ABERTURA.then(()=>setTimeout(()=>{if(!mexeu)mostra(0)},calmo?1500:2500));
+let abreVista=true;setTimeout(()=>{if(!mexeu)mostra(0)},calmo?1500:2500);
 if(!calmo)setInterval(()=>{if(!mexeu&&abreVista&&etq&&!document.hidden&&!ficha.open&&!cx.contains(document.activeElement))mostra((vez+1)%C.pontos.length)},3600);
 let largura=innerWidth;addEventListener('resize',()=>{if(innerWidth!==largura){largura=innerWidth;if(etq)mostra(vez)}});
 const topo=$('#topo');new IntersectionObserver(([e])=>{abreVista=e.isIntersecting;topo.classList.toggle('solta',e.isIntersecting)},{rootMargin:'-45% 0px 0px'}).observe($('#inicio'));
 const rolou=()=>topo.classList.toggle('cheio',scrollY>20);addEventListener('scroll',rolou,{passive:true});rolou();
+
+/* ---------- preparo: o filme toca sozinho quando aparece na tela e para no prato pronto ---------- */
+const P=$('#preparo'),V=$('#filme'),denovo=$('#denovo'),CAP=C.preparo.cap,largo=matchMedia('(min-width:800px) and (min-aspect-ratio:1/1)'),rede=navigator.connection||{},fraca=rede.saveData||/2g|3g/.test(rede.effectiveType||'')||rede.downlink<5;
+let naTela=false,acabou=false,parado=calmo,capAtual=-1,anda=0;
+/* só baixa quando a pessoa começa a mexer na página, e internet fraca recebe a versão leve */
+function carrega(){const p='assets/abertura-1/'+(largo.matches?'pc':'cel'),f=p+(fraca?'-leve':'')+'.mp4';if(V.dataset.f===f)return;const t=V.dataset.f?V.currentTime:0;V.dataset.f=f;V.poster=p+'.webp';V.preload='auto';V.muted=true;V.src=f;if(t)V.currentTime=t}
+for(const e of['scroll','pointerdown','keydown','wheel'])addEventListener(e,carrega,{once:true,passive:true});
+largo.addEventListener('change',()=>{if(V.dataset.f){carrega();if(naTela)comeca()}});
+const botao=t=>{denovo.hidden=!t;if(t)denovo.textContent=t};
+/* um pouco mais lento que o original, para dar tempo de ver cada etapa */
+function comeca(){carrega();if(acabou||parado||document.hidden)return;V.playbackRate=V.defaultPlaybackRate=.8;const q=V.play();if(q)q.then(()=>botao(''),e=>{if(e.name==='NotAllowedError')botao('Ver o vídeo')})}
+function leva(t){acabou=parado=false;carrega();V.currentTime=t;comeca();conta3()}
+denovo.onclick=()=>{leva(0);$('#p-ir').focus({preventScroll:true})};
+const passos=CAP.map(c=>el('button',{type:'button',ariaLabel:'Etapa: '+c.t,onclick:()=>leva(c.de+.02)},el('span',{},c.t),el('i')));$('#passos').append(...passos);
+function escreve(c){for(const[e,x]of[[$('#p-t'),c.t],[$('#p-p'),c.p]]){e.textContent=x;e.classList.remove('troca');void e.offsetWidth;e.classList.add('troca')}}
+function conta3(){const x=V.currentTime,d=V.duration||8;let k=0;CAP.forEach((c,i)=>{if(x>=c.de)k=i});passos.forEach((b,i)=>b.lastChild.style.setProperty('--f',Math.max(0,Math.min(1,(x-CAP[i].de)/((CAP[i+1]?CAP[i+1].de:d)-CAP[i].de))).toFixed(3)));
+  if(k===capAtual)return;capAtual=k;escreve(CAP[k]);passos.forEach((b,i)=>i===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('#p-ir').textContent=k===CAP.length-1?'Escolher o meu':'Pular para o cardápio'}
+const roda=()=>{conta3();anda=V.paused?0:requestAnimationFrame(roda)};
+V.addEventListener('playing',()=>{if(!anda)anda=requestAnimationFrame(roda)});
+V.addEventListener('ended',()=>{acabou=true;conta3();botao('Ver de novo')});
+new IntersectionObserver(([e])=>{naTela=e.intersectionRatio>=.5;if(naTela)comeca();else if(V.dataset.f)V.pause()},{threshold:[0,.5]}).observe(P);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&naTela)comeca()});
+const vidro=()=>{const r=P.getBoundingClientRect();topo.classList.toggle('vidro',r.top<=8&&r.bottom>innerHeight*.6)};addEventListener('scroll',vidro,{passive:true});
+if(calmo)botao('Ver o vídeo');conta3();
 
 /* ---------- cardápio e combos ---------- */
 const img=(n,sizes)=>el('img',{srcset:`${PT}${n}-p.webp 480w, ${PT}${n}.webp 900w`,sizes,src:PT+n+'.webp',alt:'',width:900,height:430,loading:'lazy',decoding:'async'});

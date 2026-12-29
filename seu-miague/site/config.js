@@ -33,13 +33,13 @@ window.CASA={
     {prato:'3',x:43,y:22.5,dica:'Empanado e quente'},
     {prato:'7',x:78,y:61,dica:'Salmão por fora'}
   ],
-  /* etapas do filme da abertura (assets/abertura-1, 8 segundos): de = segundo em que o nome aparece */
+  /* etapas do filme do preparo (assets/abertura-1, 8 segundos): de = segundo em que a etapa começa */
   preparo:{cap:[
-    {t:'A alga',de:0},
-    {t:'O arroz',de:.7},
-    {t:'O recheio',de:2.15},
-    {t:'O rolo',de:3.15},
-    {t:'O corte',de:5.5},
-    {t:'Na mesa',de:6.45}
+    {t:'A alga',p:'Uma folha de alga na esteira de bambu.',de:0},
+    {t:'O arroz',p:'O arroz cobre a alga, soltinho.',de:.7},
+    {t:'O recheio',p:'Salmão, cream cheese e cebolinha.',de:2.15},
+    {t:'O rolo',p:'A esteira fecha e o rolo fica firme.',de:3.15},
+    {t:'O corte',p:'Oito peças, do mesmo tamanho.',de:5.5},
+    {t:'Na mesa',p:'Agora é só escolher o seu.',de:6.45}
   ]}
 };

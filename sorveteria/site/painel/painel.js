@@ -50,7 +50,8 @@
   document.addEventListener('pointerdown', som, { once: true });
   function toca() { if (!comSom || !ctx) return; [880, 1175, 1568].forEach(function (f, i) { var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * .13; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .5); }); }
   $('#btn-som').addEventListener('click', function () { comSom = !comSom; this.setAttribute('aria-pressed', comSom); this.textContent = comSom ? 'Som ligado' : 'Som desligado'; if (comSom) { som(); toca(); } });
-  function nomeItem(i) { return ({ 'Picolés': 'Picolé ', 'Milkshakes': 'Milkshake ' }[i.categoria] || '') + (i.categoria in { 'Picolés': 1, 'Milkshakes': 1 } ? i.nome.charAt(0).toLowerCase() + i.nome.slice(1) : i.nome); }
+  // o caixa precisa distinguir: "Picolé Flocos", "Pote Flocos", "Copão Flocos"
+  function nomeItem(i) { return (/^(picol|milkshake|pote|potinho|mini pote|cop[aã]o)/i.test(i.nome) ? '' : { 'Picolés': 'Picolé ', 'Milkshakes': 'Milkshake ', 'Sorvete de pote': 'Pote ' }[i.categoria] || '') + i.nome; }
   function carregarPedidos() {
     if (pegando || !sessao) return Promise.resolve(); pegando = true;
     var d = new Date(); d.setHours(0, 0, 0, 0);

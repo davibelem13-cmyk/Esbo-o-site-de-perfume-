@@ -1,4 +1,4 @@
-// Cupom de 58 mm: direto na impressora Bluetooth (Chrome no Android, Bluefy no iPhone) ou pela impressão do aparelho.
+// Cupom de 58 ou 80 mm: direto na impressora Bluetooth (Chrome no Android, Bluefy no iPhone) ou, no computador, na impressora do Windows.
 (function () {
   'use strict';
   var C = window.CONFIG, P = window.PAINEL, $ = function (s) { return document.querySelector(s); }, COL = 32;
@@ -36,8 +36,9 @@
         .catch(function (e) { BT.ch = null; P.aviso(e && e.name === 'NotFoundError' ? 'Nenhuma impressora escolhida' : 'Não consegui imprimir. Ligue a impressora e tente de novo.', true); });
       return;
     }
-    $('#cupom-print').textContent = textoCupom(p); window.print(); marcarImpresso(p);
+    papel(p);
   }
+  function papel(p) { $('#cupom-print').textContent = textoCupom(p); window.print(); marcarImpresso(p); }
   // ---- impressão automática por Bluetooth (Chrome no Android) ----
   var BT = { dev: null, ch: null, ligada: false, fila: [], ocupado: false, wake: null };
   var SERVICOS = ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb',
@@ -105,15 +106,35 @@
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && BT.ligada && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { BT.wake = w; }).catch(function () {});
   });
+  // ---- impressão automática no computador: usa a impressora padrão do Windows ----
+  var PC = { ligada: false, fila: [], ocupado: false };
+  function le(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function grava(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function filaPC(l) {
+    l.forEach(function (x) { if (!PC.fila.some(function (f) { return f.id === x.id; })) PC.fila.push(x); }); if (PC.ocupado) return; PC.ocupado = true;
+    (function prox() { var p = PC.fila[0]; if (!p) { PC.ocupado = false; return; } papel(p); PC.fila.shift(); estadoAuto('Impressão automática ligada. Último cupom enviado: pedido ' + p.numero + '.', 'ok'); setTimeout(prox, 1500); })();
+  }
+  function prepararPC(b) {
+    $('#ajuda-pc').hidden = false;
+    $('#atalho').textContent = '"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --autoplay-policy=no-user-gesture-required --user-data-dir="C:\\QbombomCaixa" --app=https://qbombom-caixa.vercel.app';
+    $('#copiar').addEventListener('click', function () { navigator.clipboard.writeText($('#atalho').textContent).then(function () { P.aviso('Texto copiado'); }, function () { P.aviso('Selecione o texto e copie com Ctrl + C', true); }); });
+    var larg = le('sorv_papel') === '80' ? '80' : '58';
+    function usa(v) { document.body.classList.toggle('papel80', v === '80'); }
+    usa(larg); document.querySelectorAll('[name=papel]').forEach(function (r) { r.checked = r.value === larg; r.addEventListener('change', function () { grava('sorv_papel', r.value); usa(r.value); }); });
+    function mostra() { b.textContent = PC.ligada ? 'Impressão automática ligada' : 'Ligar impressão automática'; b.setAttribute('aria-pressed', PC.ligada); estadoAuto(PC.ligada ? 'Cada pedido novo vai para a impressora deste computador. Deixe o painel aberto.' : '', PC.ligada ? 'ok' : ''); }
+    PC.ligada = le('sorv_imprime') === '1'; mostra();
+    b.addEventListener('click', function () { PC.ligada = !PC.ligada; grava('sorv_imprime', PC.ligada ? '1' : '0'); mostra(); });
+  }
   (function () {
     var b = $('#btn-auto');
+    if (!ANDROID && !IOS) { prepararPC(b); return; }
     if (!navigator.bluetooth) {
       b.hidden = true;
-      estadoAuto(ANDROID ? 'Impressão automática precisa do navegador Chrome. Abra o painel no Chrome.' : (IOS ? 'No iPhone, abra este painel no app grátis Bluefy (App Store) para imprimir direto e ligar a impressão automática.' : 'Impressão automática precisa do Chrome no Android ou do app Bluefy no iPhone.'), '');
+      estadoAuto(ANDROID ? 'Impressão automática precisa do navegador Chrome. Abra o painel no Chrome.' : 'No iPhone, abra este painel no app grátis Bluefy (App Store) para imprimir direto e ligar a impressão automática.', '');
       return;
     }
     b.addEventListener('click', ligarAuto);
   })();
 
-  window.CUPOM = { imprimir: imprimir, texto: textoCupom, novos: function (l) { if (!BT.ligada) return; l.forEach(function (x) { if (!BT.fila.some(function (f) { return f.id === x.id; })) BT.fila.push(x); }); rodarFila(); } };
+  window.CUPOM = { imprimir: imprimir, texto: textoCupom, atrasados: function (l) { if (PC.ligada && l.length) filaPC(l); }, novos: function (l) { if (PC.ligada) { filaPC(l); return; } if (!BT.ligada) return; l.forEach(function (x) { if (!BT.fila.some(function (f) { return f.id === x.id; })) BT.fila.push(x); }); rodarFila(); } };
 })();

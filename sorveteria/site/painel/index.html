@@ -34,8 +34,14 @@
   </header>
 
   <section id="aba-pedidos" class="aba" hidden>
-    <div class="ped-topo"><p id="ped-resumo"></p><div class="ped-ops"><button type="button" class="btn-sec" id="btn-som" aria-pressed="true">Som ligado</button><button type="button" class="btn-sec" id="btn-auto">Ligar impressão automática</button></div></div>
+    <div class="ped-topo"><p id="ped-resumo"></p><div class="ped-ops"><button type="button" class="btn-sec" id="btn-som" aria-pressed="true">Som ligado</button><button type="button" class="btn-sec" id="btn-avisos" aria-pressed="false">Ligar avisos no PC</button><button type="button" class="btn-sec" id="btn-flutua" aria-pressed="false" hidden>Abrir janela por cima de tudo</button><button type="button" class="btn-sec" id="btn-auto">Ligar impressão automática</button></div></div>
+    <p class="auto-estado ruim" id="avisos-estado" hidden></p>
     <p class="auto-estado" id="auto-estado"></p>
+    <details class="ajuda" id="ajuda-pc" hidden><summary>Como imprimir sem clicar em nada</summary>
+      <ol><li>Instale a impressora no Windows e marque ela como impressora padrão.</li><li>Na área de trabalho, clique com o botão direito, escolha Novo e depois Atalho.</li><li>Cole o texto abaixo, avance e dê o nome “Caixa Qbombom”.</li><li>Abra o painel sempre por esse atalho, entre e ligue os avisos e a impressão automática.</li></ol>
+      <div class="copia"><code id="atalho"></code><button type="button" class="btn-sec" id="copiar">Copiar</button></div>
+      <p>Largura do papel da impressora: <span class="papel"><label><input type="radio" name="papel" value="58" checked>58 mm</label><label><input type="radio" name="papel" value="80">80 mm</label></span></p>
+    </details>
     <div class="quadro">
       <section class="col" data-col="novo"><h2>Chegaram <i></i></h2><div></div></section>
       <section class="col" data-col="preparando"><h2>Montando <i></i></h2><div></div></section>
@@ -96,6 +102,7 @@
 <script src="/painel/qrcode.js"></script>
 <script src="/painel/painel.js"></script>
 <script src="/painel/cupom.js"></script>
+<script src="/painel/avisos.js"></script>
 <script src="/painel/caixa.js"></script>
 <script src="/painel/inicio.js"></script>
 </body>

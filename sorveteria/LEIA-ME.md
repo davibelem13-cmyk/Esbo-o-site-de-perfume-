@@ -21,3 +21,9 @@ Tirar o `noindex` do `index.html` quando virar cliente. Ao trocar imagem em `/as
 - Picolés e potes: nomes, preços e fotos do cardápio online da unidade Araripe. Milkshakes: cardápio de Ouricuri, com imagem em 3D nossa. A loja de Belém do São Francisco ainda não confirmou.
 - `banco/produtos-reais.sql` faz a troca no banco; os de exemplo ficam como esgotados. `fonte/reais.py` recorta as embalagens (`site/assets/reais-1`).
 - Voltar a montar o pote por sabor: em `config.js`, pôr `montar: 'pote'` e ligar de novo os três potes no painel.
+
+## Avisos e impressão no computador
+- `site/painel/avisos.js`: notificação do Windows a cada pedido e a janela pequena por cima dos outros programas (Document Picture-in-Picture, só Chrome e Edge; precisa de um clique para abrir cada vez que o painel é aberto).
+- `site/painel/relogio.js`: relógio em Worker, para o painel continuar buscando pedidos minimizado.
+- `site/painel/cupom.js`: no computador, a impressão automática usa a impressora padrão. Sem a tela de impressão só com o atalho do Chrome (`--kiosk-printing`), explicado no próprio painel. Papel de 58 ou 80 mm.
+- As escolhas ficam no navegador (`sorv_avisos`, `sorv_imprime`, `sorv_papel`).

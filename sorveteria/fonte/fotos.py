@@ -6,7 +6,8 @@ SAB={'creme':('#ffe9c6',('#5a3a1a',7,.05)),'chocolate':('#6b3420',None),'morango
 #      sabor: bebida, calda (None = chocolate), crocante, fruta, farelo na bebida
 SHA={'morango':('#ff8fb0','#d3132f','#ffd3da','morango',None),'chocolate':('#8a4a2c',None,'#2a0d05','cereja',None),'maracuja':('#ffcf52','#f08a00','#fff0c8','cereja','#2b1a10'),
 'malte':('#c98f58',None,'#c98a45','cereja','#7a4524'),'avela':('#e9cfa8',None,'#b87a3c','cereja',None),'pistache':('#bcd488','#7f9e3c','#7d9a3a','cereja','#6f8a35'),
-'biscoito':('#e6dfd8',None,'#1d1210','cereja','#2a1b17'),'ceu-azul':('#7cc8f7','#1a6fd6',None,'cereja',None)}
+'biscoito':('#e6dfd8',None,'#1d1210','cereja','#2a1b17'),'ceu-azul':('#7cc8f7','#1a6fd6',None,'cereja',None),
+'frozen':('#7fd3ee','#7db82c','#2f8fe0','cereja',None),'sonho':('#dca184',None,'#c98a45','cereja','#6b3420'),'unicornio':('#a9e3e6','#e0224f','#ff9ad0','cereja','#ffe04a'),'crocante':('#f0d3a0','#b8640f','#c98a45','cereja','#b87a3c')}
 pasta=sys.argv[1]; g=sys.argv[2:] or ['picoles','shakes','potes','bolas','pote4']
 def limpa():
     for o in list(bpy.data.objects):

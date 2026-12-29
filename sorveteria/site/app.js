@@ -92,7 +92,7 @@
     }).join('');
     mostraTela(true);
   }
-  function grande(u) { return u.indexOf('/assets/fotos-6/') === 0 ? u.replace('.webp', '-g.webp') : u; }
+  function grande(u) { return /^\/assets\/(fotos-6|reais-1)\//.test(u) ? u.replace('.webp', '-g.webp') : u; }
   function cartao(p) {
     return '<li class="prod" data-prod="' + p.id + '"><button type="button" class="prod-foto" data-ver="' + p.id + '" aria-label="Ver ' + esc(p.nome) + '"><img src="' + esc(foto(p.foto_url)) + '" alt="" loading="lazy" width="480" height="480"></button>' +
       '<div class="prod-acao">' + acao(p) + '</div><h4>' + esc(p.nome) + '</h4><b>' + reais(p.preco) + '</b></li>';
@@ -200,7 +200,7 @@
   function abreFicha(p, lado) {
     naFicha = p; fiQ = 1; var k = conf(p.categoria), f = $('#fi-foto'), l = vizinhos(), so = l.length < 2;
     $('#fi-palco').className = 'fi-palco t-' + k.tema; $('#fi-ant').hidden = $('#fi-prox').hidden = so;
-    $('#fi-tipo').textContent = (k.um || p.categoria) + (p.linha ? ' ' + p.linha.toLowerCase() : ''); $('#fi-nome').textContent = p.nome; $('#fi-desc').textContent = p.descricao || ''; pintaFicha();
+    $('#fi-tipo').textContent = (k.um || p.categoria) + (p.linha ? ' ' + p.linha : ''); $('#fi-nome').textContent = p.nome; $('#fi-desc').textContent = p.descricao || ''; pintaFicha();
     var g = grande(foto(p.foto_url)); f.style.transform = ''; f.src = foto(p.foto_url); if (g !== f.getAttribute('src')) { var i = new Image(); i.onload = function () { if (naFicha === p) f.src = g; }; i.src = g; }
     f.className = ''; void f.offsetWidth; f.className = lado ? (lado > 0 ? 'da-dir' : 'da-esq') : 'cai';
     if (aberta !== '#f-prod') abre('#f-prod');
@@ -227,7 +227,7 @@
   }
   $('#sab-lista').addEventListener('click', function (e) {
     var b = e.target.closest('[data-sabor]'); if (!b) return; var i = noPote.indexOf(b.dataset.sabor);
-    if (i >= 0) noPote.splice(i, 1); else if (noPote.length >= oPote.sabores_max) { aviso('Neste pote cabem ' + oPote.sabores_max + ' sabores'); return; } else noPote.push(b.dataset.sabor);
+    if (i >= 0) noPote.splice(i, 1); else if (noPote.length >= oPote.sabores_max) { aviso('Cabem até ' + oPote.sabores_max + ' sabores'); return; } else noPote.push(b.dataset.sabor);
     pintaPote();
   });
   $('#sab-ok').addEventListener('click', function () { fechaItem(oPote, 1, noPote.slice()); });

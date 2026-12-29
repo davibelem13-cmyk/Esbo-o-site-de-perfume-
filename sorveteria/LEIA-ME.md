@@ -16,3 +16,8 @@ Cardápio de mesa: o cliente lê o QR Code da mesa, pede pelo celular, o pedido 
 
 Exemplos a trocar: preços, sabores, descrições, 12 mesas e o login provisório do painel.
 Tirar o `noindex` do `index.html` quando virar cliente. Ao trocar imagem em `/assets`, mudar o nome do arquivo.
+
+## Produtos reais (29/12/2026)
+- Picolés e potes: nomes, preços e fotos do cardápio online da unidade Araripe. Milkshakes: cardápio de Ouricuri, com imagem em 3D nossa. A loja de Belém do São Francisco ainda não confirmou.
+- `banco/produtos-reais.sql` faz a troca no banco; os de exemplo ficam como esgotados. `fonte/reais.py` recorta as embalagens (`site/assets/reais-1`).
+- Voltar a montar o pote por sabor: em `config.js`, pôr `montar: 'pote'` e ligar de novo os três potes no painel.

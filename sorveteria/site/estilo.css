@@ -114,8 +114,8 @@ body[data-tela=branco] .topo{box-shadow:0 1px 0 #f3e6bd}
 
 /* lista de produtos */
 .cat-cab{margin-bottom:12px}
-.filtros{position:sticky;top:0;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:4px;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:inherit}
-.filtros button{border:0;border-radius:14px;min-height:44px;padding:8px 6px;font-size:15.5px;font-weight:700;background:var(--gelo);color:var(--marca);transition:background .2s,color .2s}.filtros [aria-pressed=true]{background:var(--marca);color:#fff}
+.filtros{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:4px;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:inherit}
+.filtros button{flex:1 1 auto;border:0;border-radius:14px;min-height:44px;padding:8px 6px;font-size:15.5px;font-weight:700;background:var(--gelo);color:var(--marca);transition:background .2s,color .2s}.filtros [aria-pressed=true]{background:var(--marca);color:#fff}
 .t-vermelho .filtros button{background:#c20509;color:#fff}.t-vermelho .filtros [aria-pressed=true]{background:#fff;color:var(--vermelho)}
 .grupo h3{letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:20px 0 10px;font:800 21px/1.2 var(--txt)}.grupo h3 small{font-size:15.5px;font-weight:600}
 .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 10px;list-style:none;padding:0;margin:0}.de-shake .grade{grid-template-columns:1fr 1fr;gap:20px 12px}
@@ -147,7 +147,11 @@ body[data-tela=branco] .topo{box-shadow:0 1px 0 #f3e6bd}
 .fi-corpo{padding:18px 18px 18px}.fi-tipo{font-weight:600;color:var(--marca)}.ficha h2{font-size:33px;margin:2px 0 8px}#fi-desc{font-size:18px;line-height:1.4;min-height:2.8em}
 .fi-pe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:14px}.fi-pe .passo{background:var(--gelo);color:var(--marca);font-size:18px}.fi-pe .passo button{width:44px;height:52px}.fi-pe .passo button:disabled{opacity:.35}.fi-pe .btn{padding-inline:10px;white-space:nowrap}
 
-@media (min-width:700px){.grade{grid-template-columns:repeat(4,1fr);gap:28px 18px}.de-shake .grade{grid-template-columns:repeat(4,1fr)}.filtros{justify-content:start}.filtros button{padding-inline:22px}}
+/* embalagens de verdade: deitadas nos picolés, de frente nos potes, sempre inteiras */
+.de-picole .grade,.de-pote .grade{grid-template-columns:1fr 1fr;gap:20px 12px}.de-picole .prod-foto,.de-pote .prod-foto{aspect-ratio:1/.74;padding:10px}.de-pote .prod-foto{aspect-ratio:1/.92;background:#fff6d6;padding:12px}
+.de-picole .prod-foto img,.de-pote .prod-foto img{object-fit:contain;filter:drop-shadow(0 7px 7px #4a050933)}.de-picole [data-grupo=QMaxx] .grade{grid-template-columns:repeat(3,1fr);gap:20px 10px}.de-picole [data-grupo=QMaxx] .prod-foto{aspect-ratio:3/5.3}.de-picole .grupo:not([data-grupo=QMaxx]) .prod-foto img{object-position:50% 14%}.de-picole [data-grupo=QMaxx] .prod-foto{padding:9px 9px 34px}
+.prod-foto img[src$="icone.svg"]{padding:14% 24%}.fi-palco.t-creme img,.fi-palco.t-branco img{padding-inline:46px}@media (max-width:699px){.de-picole .filtros button{font-size:14.5px;padding-inline:3px}}
+@media (min-width:700px){.grade{grid-template-columns:repeat(4,1fr);gap:28px 18px}.de-shake .grade,.de-picole .grade,.de-pote .grade{grid-template-columns:repeat(4,1fr)}.de-picole [data-grupo=QMaxx] .grade{grid-template-columns:repeat(7,1fr)}.filtros button{flex:none;padding-inline:22px}}
 @media (min-width:821px){
   :root{--dock:0px}#cardapio{padding:0}
   .topo{position:fixed;z-index:26;height:72px;padding:0 4vw;border-radius:0;background:none;box-shadow:none!important;pointer-events:none}.topo>*{pointer-events:auto}.topo-nome img{height:38px}

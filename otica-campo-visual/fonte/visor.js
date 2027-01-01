@@ -5,7 +5,7 @@ export function criaVisor(canvas) {
   const { r, c, T, ambiente } = palco(canvas), sombra = chao(r, c), cam = new T.PerspectiveCamera(24, 1, 10, 2000), giro = new T.Group(); c.add(giro);
   const DESCANSO = innerWidth < 600 ? -.38 : -.55, mola = (x, v, a, w, s) => { const y = x - a, j = v + w * y, e = Math.exp(-w * s); return [a + (y + j * s) * e, (v - w * j * s) * e]; }; // mola sem balanço: sai e chega devagar
   let alvo = DESCANSO, ang = -1.2, inc = .1, alvoInc = .1, vAng = 0, vInc = 0, forca = 4, mostraAte = 0, atual, pedido = 0, visivel = true, pega = null, antes = 0, abre = 1, vel = 0, ultimo = null;
-  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const parado = false;
   function mede() {
     const b = canvas.getBoundingClientRect(); if (!b.width) return;
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(b.width, b.height, false);

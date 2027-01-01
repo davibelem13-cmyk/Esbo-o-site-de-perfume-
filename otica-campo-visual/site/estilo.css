@@ -165,7 +165,6 @@ tbody td{padding:.08em 0 .12em;font-weight:800;font-size:clamp(1.5rem,7.6vw,8rem
  .exemplo{text-align:center}.receita{gap:22px}.receita .acoes{justify-content:center}.termo{min-height:9.5em}
  .cartao .acoes{gap:12px 24px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.js .foca{filter:none;opacity:1}}
 
 /* checape de 25/12 */
 .credito{right:var(--lado)}

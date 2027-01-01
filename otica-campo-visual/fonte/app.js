@@ -1,5 +1,5 @@
 import { MODELOS, MARCAS, VISTA, acha, daMarca, marcaDe } from './marcas-dados.js';
-const $ = (s) => document.querySelector(s), L = window.LOJA, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s), L = window.LOJA, calmo = false;
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
 const est = { marca: MODELOS[0].marca, modelo: MODELOS[0].id, cor: MODELOS[0].cores[0].id, sol: false, lado: false, lente: 0 };
 const pasta = 'assets/marcas-v1/', mini = (c) => `${pasta}mini/${c}.webp`, src = (c) => `${pasta}${c}.webp`, lado = (c) => `${pasta}lado/${c}.webp`, fotos = {}; // c: modelo e cor, como no código da marca

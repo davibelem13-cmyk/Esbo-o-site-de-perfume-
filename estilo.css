@@ -428,3 +428,10 @@ main .colecao::before{background:linear-gradient(90deg,#e31c88 0%,#e31c88 44%,rg
 /* nome neutro (sem a logo), para gravar vídeo */
 .topo .marca-texto{font-family:Fraunces,serif;font-weight:600;font-size:clamp(1.3rem,2.4vw,1.8rem);letter-spacing:.04em;color:#fff;text-decoration:none}
 .rodape-nome{font-family:Fraunces,serif;font-weight:600;font-size:1.8rem;color:var(--rosa2,#ad105b);margin:0 auto .6rem;text-align:center}
+/* computador: cartões de coleção com respiro embaixo, bolinhas em uma linha e filtro inteiro na tela */
+@media (min-width:901px){
+  #colecoes{padding-bottom:clamp(3rem,5vw,5rem)}
+  .pontos{max-width:none}.pontos button{width:20px}
+  .familias{gap:clamp(1rem,2.4vw,4rem)}
+  .familias-lista{gap:clamp(.9rem,1.9vw,3rem)}
+}

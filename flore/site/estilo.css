@@ -344,3 +344,7 @@ h2{font-size:clamp(36px,4.2vw,60px);line-height:1.05;letter-spacing:-.015em}
   .cena{position:relative;height:auto;min-height:100svh}
   .campanha{flex:none;height:330px;width:min(100%,380px);margin:auto;-webkit-mask:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 9% 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 9% 91%,transparent);mask-composite:intersect}
 }
+/* No computador o leque mostra a carta do meio e uma de cada lado; a quarta ficava cortada na borda da tela */
+@media (min-height:540px) and (min-width:761px){
+  .baralho .pessoa.longe{opacity:0;visibility:hidden;transition:transform .75s cubic-bezier(.3,.8,.25,1),opacity .35s,visibility 0s .75s}
+}

@@ -165,7 +165,6 @@ body.folha-aberta{overflow:hidden}
   .p-folha .p-cel .p-item{padding:5px 6px}
   .p-folha .p-cel .p-item small{display:none}
 }
-@media (prefers-reduced-motion:reduce){.p-barbeiro{animation:none}}
 /* ---------- Caixa ---------- */
 .p-caixa-linha{margin:-8px 0 14px;color:var(--apagado)}
 .p-caixa-linha strong{color:var(--ouro)}

@@ -181,6 +181,7 @@ addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
       // --k: posição na pilha (celular); --c: posição no leque, dando a volta (computador)
       const d = k - i, volta = d > n / 2 ? d - n : d < -(n - 1) / 2 ? d + n : d;
       for (const [nome, v] of [['--k', d], ['--c', volta], ['--ck', Math.abs(volta)]]) p.style.setProperty(nome, v);
+      p.classList.toggle('longe', Math.abs(volta) > 1);
       p.classList.toggle('passou', d < 0); });
     botoes.forEach((b, k) => { b.setAttribute('aria-current', String(k === i)); b.classList.toggle('vista', k <= i); });
   };

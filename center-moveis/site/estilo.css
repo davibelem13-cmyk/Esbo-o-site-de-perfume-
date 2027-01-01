@@ -111,8 +111,9 @@ dialog { border: 0; padding: 0; color: var(--tinta); background: #fff; margin: a
   .grade { grid-template-columns: 1fr 1fr; gap: 24px 12px; } .ordem { font-size: 0; gap: 0; } select { padding: 0 8px; } .filtro { gap: 5px; } .filtro button { padding: 0 clamp(8px, 2.5vw, 15px); font-size: .96rem; } .i-t { padding: 10px 0 0; } .i-t { flex: 1; grid-template-rows: 1fr auto auto; } .v { min-height: 46px; display: flex; flex-direction: column; justify-content: center; } .v small { font-size: .85rem; }
   @keyframes puxa { from { transform: translateY(100%); } } dialog#ficha[open] { animation: puxa .95s cubic-bezier(.3, .6, .2, 1); } dialog#ficha { width: 100vw; max-width: none; margin: auto 0 0; border-radius: 20px 20px 0 0; max-height: 94dvh; } #ficha[open] { display: block; } .f-foto { min-height: 0; } .f-foto img { aspect-ratio: 1.2; height: auto; position: static; } .f-texto { padding: 24px var(--lado) 30px; gap: 15px; } #ficha .acoes { position: sticky; bottom: 0; background: #fff; padding: 10px 0 max(6px, env(safe-area-inset-bottom)); } #ficha .acoes { flex-wrap: nowrap; gap: 8px; } #ficha .acoes .botao { flex: 1 1 auto; padding: 8px 12px; white-space: nowrap; }
 }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; animation-duration: .01s !important; } html { scroll-behavior: auto; } #fotos img { transform: none; transition: opacity .35s !important; } }
 /* telas do meio e celulares estreitos: tudo cabe na cápsula e a foto não encosta na frase */
 @media (min-width: 861px) and (max-width: 1240px) { .linha1 { gap: 10px; } #deps > * { padding: 0 9px; } #busca { min-width: 150px; } .cd img { height: 56%; } }
 @media (max-width: 370px) { .cd img { height: 54%; } #barra { padding: 0 2px; font-size: .8rem; } #barra > * { font-size: .8rem; } }
 @media (min-width: 861px) and (max-width: 990px) { #deps { display: none; } }
+/* notebook: o contador do pedido não sai mais da barra */
+@media (min-width: 1241px) and (max-width: 1420px) { .linha1 { gap: 12px; } #deps > * { padding: 0 10px; } #busca { min-width: 180px; } }

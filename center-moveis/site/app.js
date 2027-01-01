@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), M = window.PRODUTOS, C = window.CORES,
 const reais = v => 'R$ ' + v.toLocaleString('pt-BR'), met = v => v.toFixed(2).replace('.', ',') + ' m', cm = v => Math.round(v * 100) + ' cm';
 const SEM = 'Consultar preço', preco = (m, c) => (m.precos && m.precos[c]) || m.preco || 0, valorDe = v => v ? reais(v) : SEM, foto = (id, c, mini, n) => `assets/fotos2/${id}-${id === 'tv' ? 55 : c}${n ? '-' + (n + 1) : ''}${mini ? '-m' : ''}.webp`, zap = t => `https://wa.me/${L.whatsapp}?text=${encodeURIComponent(t)}`;
 const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const k in a) k in e && k !== 'style' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...f); return e; };
-const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calmo = false;
 let tRec; const recado = t => { const r = $('#recado'); r.textContent = t; r.classList.add('vem'); clearTimeout(tRec); tRec = setTimeout(() => r.classList.remove('vem'), 2600); };
 /** botões de opção: bolinha para cor, texto para tamanho */
 function opcoes(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c => el('button', { type: 'button', className: C[c][1] ? 'cor' : 'tam', 'aria-pressed': c === atual, ...(C[c][1] ? { style: `--c:${C[c][1]}` } : {}), onclick: e => { alvo.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); muda(c); } }, C[c][1] ? C[c][0] : c + '″'))); }

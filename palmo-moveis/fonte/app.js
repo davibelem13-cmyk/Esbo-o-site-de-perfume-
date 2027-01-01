@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), M = window.MOVEIS, C = window.CORES, L
 const reais = v => 'R$ ' + v.toLocaleString('pt-BR'), met = v => v.toFixed(2).replace('.', ',') + ' m', cm = v => Math.round(v * 100) + ' cm';
 const foto = (id, cor, mini) => `assets/fotos/${id}-${cor}${mini ? '-m' : ''}.webp`, zap = t => `https://wa.me/${L.whatsapp}?text=${encodeURIComponent(t)}`;
 const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const k in a) k in e && k !== 'style' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...f); return e; };
-const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calmo = false;
 let tRec; const recado = t => { const r = $('#recado'); r.textContent = t; r.classList.add('vem'); clearTimeout(tRec); tRec = setTimeout(() => r.classList.remove('vem'), 2600); };
 function tintas(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c => el('button', { type: 'button', style: `--c:${C[c][1]}`, title: C[c][0], 'aria-label': C[c][0], 'aria-pressed': c === atual, onclick: e => { alvo.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); muda(c); } }))); }
 
@@ -22,7 +22,7 @@ function tintas(alvo, cores, atual, muda) { alvo.replaceChildren(...cores.map(c 
   if (calmo || scrollY > 200) pronto();
   else { V.poster = `assets/sala/${modo()}-vazia.webp`; V.src = `assets/sala/${modo()}.mp4`; V.onended = pronto; V.onerror = pronto; let andou = false; V.ontimeupdate = () => { andou = true; }; const p = V.play(); p && p.catch(pronto); setTimeout(() => { if (!andou) pronto(); }, 4500); setTimeout(pronto, 9000); }
 }
-addEventListener('scroll', () => $('#topo').classList.toggle('solido', scrollY > $('#inicio').offsetHeight - 70), { passive: true });
+addEventListener('scroll', () => $('#topo').classList.toggle('solido', scrollY > $('#inicio').offsetHeight - (innerWidth > 760 ? 150 : 70)), { passive: true });
 
 // ---------- catálogo
 const grade = $('#grade');

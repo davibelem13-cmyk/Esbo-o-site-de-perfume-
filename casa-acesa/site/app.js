@@ -2,7 +2,7 @@ import { LOJA, COMODOS, APARELHOS, CIRCUITO, SINAIS } from './config.js';
 import { CIRCUITOS, criaCasa } from './casa.js';
 
 const $ = (s) => document.querySelector(s);
-const suave = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const suave = false;
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const link = (t) => `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(t)}`;
 const novo = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };

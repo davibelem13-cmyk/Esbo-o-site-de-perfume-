@@ -231,7 +231,7 @@
   telaPc.addEventListener("change", () => { if (!ocupado) { pararLoop(); assentar(P[atual]); } });
 
   /* ---------- imersão: a cena acompanha o mouse e tem poeira de luz ---------- */
-  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calmo = false;
   palco.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || calmo) return;
     const r = palco.getBoundingClientRect();

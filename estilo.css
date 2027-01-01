@@ -227,4 +227,3 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
   .modal-foto img{max-height:42vh;object-position:50% 40%}
   @keyframes sobeBaixo{from{transform:translateY(100%)}}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -264,7 +264,7 @@ fieldset{border:0;padding:0;min-width:0}legend,.campo{font-weight:700}
   .filtro{grid-template-columns:auto minmax(200px,320px);justify-content:space-between;gap:6px 24px;padding:12px var(--lado) 6px;max-width:none;margin-top:26px}
   .lados{margin:0;justify-self:start;grid-template-columns:repeat(3,auto)}.lados button{padding:0 26px;font-size:1.2rem}
   .busca{order:0;grid-area:1/2;margin:0;align-self:center}
-  .tipos{grid-column:1/-1;padding:0;flex-wrap:wrap}
+  .tipos{grid-column:1/-1;padding:0;flex-wrap:wrap;margin-left:-11px}.tipos button:first-child{margin-left:0}
   .grupo{margin-top:60px}.grupo h3{font-size:2.2rem;margin-bottom:20px}
   .grupo ul{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:36px 24px}
   .item img{transition:scale .4s var(--sai)}.item:hover img{scale:1.03}
